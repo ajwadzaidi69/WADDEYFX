@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--line:#252b38;--tx:#eceef3;--mut:#8a91a3;--gold:#d4af37;--bull:#22c55e;--bear:#ef4444;--blue:#3b82f6;--orange:#f97316;--purple:#a855f7;--yellow:#facc15}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -196,13 +198,94 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
 .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px}.pager button{min-width:38px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2a3140);background:transparent;color:inherit;font-weight:700}.pager button.on{background:#d4af37;color:#111;border-color:#d4af37}.pager button:disabled{opacity:.35}
 .atf{display:flex;flex-direction:column;gap:6px}.arow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 10px;min-height:40px;border-radius:10px;border:1px solid rgba(148,163,184,.15)}.arow.on.b{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}.arow.on.s{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}.arow.on.w{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}.atfk{min-width:34px}.apx{font-size:12px;min-width:0;flex:1;line-height:1.35}.arow .pill{flex:none;font-size:10.5px;padding:2px 7px}.arow.cur{box-shadow:inset 3px 0 0 var(--gold)}.arow .arr .k{font-size:10.5px}.arow .arr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25}
 @media(max-width:700px){.chartcard>.ttl{flex-wrap:wrap;row-gap:6px}#setupF,#patF{margin-left:0!important;flex:1 1 45%;order:9}}
+
+/* ===== v32 PREMIUM ===== */
+:root{--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--gold2:#f3d27a;--glass:rgba(255,255,255,.07)}
+html,body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1}
+body{background:radial-gradient(900px 420px at 50% -160px,rgba(212,175,55,.09),transparent 65%),radial-gradient(700px 400px at 100% 30%,rgba(59,130,246,.04),transparent 60%),var(--bg);background-attachment:fixed}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ttl h2 .ico{color:var(--gold);opacity:.85;margin-right:2px}
+.bnav button .ic .ico{width:22px;height:22px;stroke-width:1.7}
+.airead .ar>b:first-child .ico{width:18px;height:18px;color:var(--mut);margin-top:2px}
+.aiconc .ico{color:var(--gold2)}
+.logo{width:34px;height:34px;background:none;border-radius:10px;box-shadow:0 4px 14px -4px rgba(212,175,55,.45)}.logo svg{width:34px;height:34px;display:block}
+.brand small{display:block;color:var(--gold);font-size:9.5px;letter-spacing:2.6px;font-weight:700}.brand b{display:inline;font-size:15px;letter-spacing:.2px;font-weight:800}
+.pro{font:800 9px/1 'Inter',system-ui;font-style:normal;color:#0b0d12;background:linear-gradient(135deg,#f8e7ae,#c9a22e);border-radius:4px;padding:2px 5px;vertical-align:2px;margin-left:3px;letter-spacing:.6px}
+header{background:linear-gradient(180deg,rgba(15,18,26,.97),rgba(11,13,18,.93));border-bottom:1px solid rgba(212,175,55,.14);box-shadow:0 8px 24px -16px rgba(0,0,0,.8)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 38%),var(--card);border:1px solid var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px -16px rgba(0,0,0,.75)}
+.card .card,#chartWrap{box-shadow:none}
+.verdict{border-width:1px}
+.price,.timer,#atr,.stat .v,.apx,.px,#rsiLeg,.sigrow .sg,.sbar .st,#hist td,#logList .r,.vscore,#vScore{font-family:var(--mono);letter-spacing:-.2px}
+.price{font-weight:800;letter-spacing:-1px}
+/* emas digunakan secara jimat */
+.seg button.on{background:rgba(212,175,55,.13);color:var(--gold2);border-color:rgba(212,175,55,.5);box-shadow:inset 0 0 12px rgba(212,175,55,.08)}
+.chips button.on{background:rgba(255,255,255,.1);color:var(--tx);border-color:rgba(255,255,255,.24)}
+.tog button.on{color:var(--tx);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+.method span{background:rgba(255,255,255,.05);color:var(--tx);border-color:rgba(255,255,255,.1)}
+.bnav{background:rgba(13,16,22,.94);border-top:1px solid rgba(212,175,55,.12)}
+.bnav button.on{color:var(--gold2);background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
+.tabbar{border-color:var(--glass)}
+select,button,input{border-color:rgba(255,255,255,.09)}
+/* animasi */
+@keyframes flU{0%{color:#4ade80;text-shadow:0 0 22px rgba(34,197,94,.6)}100%{}}
+@keyframes flD{0%{color:#f87171;text-shadow:0 0 22px rgba(239,68,68,.6)}100%{}}
+.price.fu{animation:flU .8s ease-out}.price.fd{animation:flD .8s ease-out}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,0)}35%{box-shadow:0 0 0 2px rgba(212,175,55,.6),0 0 34px rgba(212,175,55,.35)}}
+.glow{animation:glow 1.3s ease-in-out 3}
+@keyframes shim{to{background-position:-200% 0}}
+.skel{color:transparent!important;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.04) 75%)!important;background-size:200% 100%!important;animation:shim 1.3s linear infinite;border-radius:8px;border-color:transparent!important}
+/* skrin pembuka */
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(600px 380px at 50% 40%,rgba(212,175,55,.12),transparent 70%),#07090d;transition:opacity .55s ease,visibility .55s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .slogo{width:92px;height:92px;filter:drop-shadow(0 10px 30px rgba(212,175,55,.35));animation:pop .8s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .sname{margin-top:14px;color:var(--gold);font:700 12px 'Inter',system-ui;letter-spacing:5px;animation:fin .8s .15s both}
+#splash .ssub{color:var(--tx);font:800 22px 'Inter',system-ui;letter-spacing:.3px;animation:fin .8s .25s both}
+#splash .sload{margin-top:18px;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#splash .sload i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:ld 1.1s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#8f6d18"/></linearGradient>
+<linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2331"/><stop offset="1" stop-color="#090b10"/></linearGradient>
+<symbol id="logo" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#wb)"/><rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.3" fill="none" stroke="url(#wg)" stroke-width="1.5" opacity=".9"/><path d="M13 21 22.5 44 32 28.5 41.5 44 51 21" fill="none" stroke="url(#wg)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="21" r="3.6" fill="#fbeec4"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M7 16h7"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-scope" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="i-candle" viewBox="0 0 24 24"><path d="M8 3v4M8 15v6M16 5v3M16 17v4"/><rect x="5.5" y="7" width="5" height="8" rx="1"/><rect x="13.5" y="8" width="5" height="9" rx="1"/></symbol>
+<symbol id="i-shape" viewBox="0 0 24 24"><path d="M3 18l5-9 4 6 4-10 5 13"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-hour" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12"/><path d="M7 3c0 4 5 6 5 9s-5 5-5 9M17 3c0 4-5 6-5 9s5 5 5 9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+<div id="splash"><svg class="slogo"><use href="#logo"/></svg><div class="sname">WADDEY FX</div><div class="ssub">Signal Zone · PRO</div><div class="sload"><i></i></div></div>
+
 <header>
   <div class="hrow">
-    <div class="logo">W</div>
-    <div class="brand"><b>SIGNAL ZONE</b><small>+ BBMA DASHBOARD</small></div>
+    <div class="logo"><svg><use href="#logo"/></svg></div>
+    <div class="brand"><small>WADDEY FX</small><b>Signal Zone <i class="pro">PRO</i></b></div>
     <span class="sp"></span>
     <span id="connDot" class="dot" title="Sambungan data"></span>
     <select id="sym" aria-label="Simbol">
@@ -211,7 +294,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </select>
   </div>
   <div class="seg" id="tfSeg"></div>
-  <div class="sbar"><span id="stBar" class="st">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
+  <div class="sbar"><span id="stBar" class="st skel">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
 </header>
 
 <main>
@@ -221,7 +304,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
    <div class="dside">
   <!-- HARGA -->
   <div class="card pricebar">
-    <div><div class="k">Harga live</div><div id="price" class="price gold">—</div><div id="chg" class="chg mut">—</div></div>
+    <div><div class="k">Harga live</div><div id="price" class="price gold skel">0000.00</div><div id="chg" class="chg mut">—</div></div>
     <div><div class="k" id="timerLbl">Candle tutup dalam</div><div id="timer" class="timer">—</div><div id="sess" class="k">—</div><div id="fresh" class="fresh"></div></div>
     <div class="tf3"><div class="k">ATR (purata gerakan)</div><div id="atr" class="timer">—</div><div class="k">setiap candle</div></div>
   </div>
@@ -250,7 +333,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
 
   <!-- TRADE SEMUA TF -->
   <div class="card" id="allTfCard">
-    <div class="ttl"><h2>📋 Trade semua timeframe</h2><span class="sp"></span><span id="atfCount" class="pill n">—</span></div>
+    <div class="ttl"><h2><svg class="ico"><use href="#i-list"/></svg> Trade semua timeframe</h2><span class="sp"></span><span id="atfCount" class="pill n">—</span></div>
     <div id="allTf" class="atf"></div>
     <div class="help">Garis emas di kiri = TF yang sedang dibuka. Trade kekal sehingga kena TP atau SL (atau dibatalkan signal lawan). R ikut harga live.</div>
   </div>
@@ -259,10 +342,10 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
    <div class="dchart">
   <!-- CHART -->
   <div class="card chartcard" style="padding:12px">
-    <div class="ttl" style="margin-bottom:8px"><h2>Chart</h2><button id="fsBtn" class="jbtn" style="margin:0 0 0 8px">⛶ Penuh</button><span class="sp"></span>
+    <div class="ttl" style="margin-bottom:8px"><h2>Chart</h2><button id="fsBtn" class="jbtn" style="margin:0 0 0 8px"><svg class="ico"><use href="#i-expand"/></svg> Penuh</button><span class="sp"></span>
       <div class="tog" id="tog">
         <button data-k="ema" class="on">EMA</button><button data-k="bb" class="on">BB</button><button data-k="ma">MA5/10</button>
-        <button data-k="e50" class="on">EMA50</button><button data-k="zone" class="on">Zon</button><button data-k="rsi" class="on">RSI</button><button data-p="clean" class="pre" title="Pilih cepat: zon, BBMA (BB, MA5/10, EMA50) dan signal sahaja">✨ Zon + BBMA</button><button data-p="all" class="pre" title="Hidupkan semua paparan">☰ Semua</button>
+        <button data-k="e50" class="on">EMA50</button><button data-k="zone" class="on">Zon</button><button data-k="rsi" class="on">RSI</button><button data-p="clean" class="pre" title="Pilih cepat: zon, BBMA (BB, MA5/10, EMA50) dan signal sahaja"><svg class="ico"><use href="#i-spark"/></svg> Zon + BBMA</button><button data-p="all" class="pre" title="Hidupkan semua paparan"><svg class="ico"><use href="#i-menu"/></svg> Semua</button>
       </div><select id="setupF" hidden style="display:none"><option value="all">Setup: semua</option><option value="trend">Searah trend</option><option value="g2">★★ ke atas</option><option value="g3">★★★ sahaja</option><option value="len">Lengkap sahaja</option></select><select id="patF" hidden style="display:none"><option value="proven">Corak: terbukti sahaja</option><option value="zone">Corak: di zon sahaja</option><option value="loc">Corak: lokasi baik</option><option value="all">Corak: semua</option><option value="chart">Corak chart sahaja</option><option value="off">Corak: tutup</option></select>
     </div>
     <div class="card" id="chartWrap"><div id="chart"></div><canvas id="ov"></canvas></div>
@@ -278,16 +361,16 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
    </div>
    <div class="dtabs">
     <div class="tabbar" id="tabbar">
-      <button data-t="zb" class="on"><span class="tl">Zon &amp; BBMA</span><span class="tl2">🎯 Zon</span></button><button data-t="mtf"><span class="tl">Semua TF</span><span class="tl2">📊 TF</span></button><button data-t="perf"><span class="tl">Prestasi</span><span class="tl2">📈 Prestasi</span></button>
-      <button data-t="lot"><span class="tl">Kalkulator lot</span><span class="tl2">🧮 Lot</span></button><button data-t="news"><span class="tl">Berita</span><span class="tl2">📰 Berita</span> <span id="newsDot"></span></button><button data-t="opt"><span class="tl">🧪 Uji Strategi</span><span class="tl2">🧪 Uji</span></button><button data-t="set">⚙️ Setting</button>
+      <button data-t="zb" class="on"><span class="tl">Zon &amp; BBMA</span><span class="tl2"><svg class="ico"><use href="#i-target"/></svg> Zon</span></button><button data-t="mtf"><span class="tl">Semua TF</span><span class="tl2"><svg class="ico"><use href="#i-layers"/></svg> TF</span></button><button data-t="perf"><span class="tl">Prestasi</span><span class="tl2"><svg class="ico"><use href="#i-trend"/></svg> Prestasi</span></button>
+      <button data-t="lot"><span class="tl">Kalkulator lot</span><span class="tl2"><svg class="ico"><use href="#i-calc"/></svg> Lot</span></button><button data-t="news"><span class="tl">Berita</span><span class="tl2"><svg class="ico"><use href="#i-news"/></svg> Berita</span> <span id="newsDot"></span></button><button data-t="opt"><span class="tl"><svg class="ico"><use href="#i-flask"/></svg> Uji Strategi</span><span class="tl2"><svg class="ico"><use href="#i-flask"/></svg> Uji</span></button><button data-t="set"><svg class="ico"><use href="#i-gear"/></svg> Setting</button>
     </div>
     <div class="tpane" data-p="zb">
   <!-- BACAAN AI -->
-  <div class="card" id="aiCard"><div class="ttl"><h2>🤖 Bacaan AI</h2><span class="sp"></span><span id="aiBias" class="pill n">—</span></div>
+  <div class="card" id="aiCard"><div class="ttl"><h2><svg class="ico"><use href="#i-cpu"/></svg> Bacaan AI</h2><span class="sp"></span><span id="aiBias" class="pill n">—</span></div>
     <div id="aiRead" class="airead"></div>
-    <div class="aibtns"><button id="aiCopy" class="jbtn">📋 Salin untuk AI</button><button id="aiShot" class="jbtn">📷 Kongsi gambar chart</button><button id="aiOpen" class="jbtn">💬 Buka Claude</button></div>
+    <div class="aibtns"><button id="aiCopy" class="jbtn"><svg class="ico"><use href="#i-copy"/></svg> Salin untuk AI</button><button id="aiShot" class="jbtn"><svg class="ico"><use href="#i-camera"/></svg> Kongsi gambar chart</button><button id="aiOpen" class="jbtn"><svg class="ico"><use href="#i-chat"/></svg> Buka Claude</button></div>
     <div id="aiMsg" class="k" style="min-height:16px;margin-top:4px"></div>
-    <details style="margin-top:8px"><summary class="k" style="cursor:pointer">📊 Kadar menang setiap corak candle (data di chart)</summary><div id="patStats" style="overflow-x:auto;margin-top:6px"></div>
+    <details style="margin-top:8px"><summary class="k" style="cursor:pointer"><svg class="ico"><use href="#i-dash"/></svg> Kadar menang setiap corak candle (data di chart)</summary><div id="patStats" style="overflow-x:auto;margin-top:6px"></div>
       <div class="help">Ujian: masuk di harga tutup candle corak, SL 1 ATR, TP 1 ATR, dalam 30 candle. 50% = sama macam teka. ✓ = terbukti (≥55% dengan ≥20 kali): hanya corak terbukti dipaparkan dengan pilihan "Corak: terbukti sahaja". "Di zon" = corak BUY dalam zon Demand / corak SELL dalam zon Supply. "Lokasi baik" = BUY di BB bawah / SELL di BB atas.</div></details>
     <div class="help">Bacaan ini dikira automatik oleh app (percuma). Ia sokongan sahaja, bukan signal entry. Tekan <b>Salin untuk AI</b> kemudian tampal dalam app Claude untuk pendapat lebih mendalam.</div>
   </div>
@@ -357,17 +440,17 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
           <label class="k" style="display:flex;gap:6px;align-items:center">Signal minimum <input id="optMin" type="number" value="20" style="width:64px"></label>
           <label class="k" style="display:flex;gap:6px;align-items:center">Panjang data <select id="optLen"><option value="1500">≈1,500 candle</option><option value="3000" selected>≈3,000 candle</option><option value="6000">≈6,000 candle</option></select></label>
           <label class="k" style="display:flex;gap:6px;align-items:center">Pencetus entry <select id="optSrc"><option value="ema">EMA 5/13 (kaedah sekarang)</option><option value="re">RE BBMA</option><option value="csa_ext">CSA selepas EXT</option><option value="ema_re">EMA + RE</option><option value="lengkap">BBMA lengkap (EXT→MHV→CSA→RE)</option><option value="allsrc">⭐ Banding semua pencetus</option></select></label>
-          <button id="optAll" style="font-weight:800">⚡ Uji semua TF (M5 + M15 + H1)</button>
+          <button id="optAll" style="font-weight:800"><svg class="ico"><use href="#i-bolt"/></svg> Uji semua TF (M5 + M15 + H1)</button>
           <span id="optProg" class="k"></span>
         </div>
       </div>
-      <div class="card" id="resCard"><div class="ttl"><h2>🔬 Kajian Auto: naikkan kadar menang</h2></div>
+      <div class="card" id="resCard"><div class="ttl"><h2><svg class="ico"><use href="#i-scope"/></svg> Kajian Auto: naikkan kadar menang</h2></div>
         <div class="help">Uji 16 idea penambahbaikan pada setting anda sekarang, guna data emas sebenar M5, M15 dan H1 (≈6,000 candle setiap TF). 70% data lama untuk cari, 30% data baru untuk sahkan. Ambil 1–3 minit. Bila siap, ambil screenshot jadual dan hantar kepada Waddey.</div>
-        <button id="resRun" style="width:100%;font-weight:800;margin-top:8px">🔬 Mula Kajian Auto</button><div id="resProg" class="k" style="margin-top:6px"></div>
+        <button id="resRun" style="width:100%;font-weight:800;margin-top:8px"><svg class="ico"><use href="#i-scope"/></svg> Mula Kajian Auto</button><div id="resProg" class="k" style="margin-top:6px"></div>
         <div id="resOut" style="overflow-x:auto;margin-top:8px"></div></div>
       <div class="card" style="overflow-x:auto"><table id="optTbl"><thead id="optHead"><tr><th>#</th><th>Gabungan penapis</th><th>SL</th><th>TP</th><th>BE</th><th>Signal</th><th>Menang</th><th>Jumlah R</th><th>PF</th><th>Rugi berturut</th><th></th></tr></thead><tbody id="optBody"><tr><td colspan="11" class="k">Tekan "Jalankan ujian" untuk mula.</td></tr></tbody></table>
         <div class="help">"Menang" = kena TP (BE tidak dikira kalah). PF (profit factor) = jumlah R menang ÷ jumlah R rugi. Di atas 1.3 dikira baik. "Rugi berturut" = rugi berturut-turut paling panjang. Penting kalau guna martingale.<br>
-        ⚠️ Keputusan masa lalu bukan jaminan. Pilih gabungan yang ada <b>banyak signal</b> (sekurang-kurangnya 20) dan keputusan baik di <b>beberapa timeframe</b>, bukan satu sahaja.</div>
+        <svg class="ico"><use href="#i-alert"/></svg> Keputusan masa lalu bukan jaminan. Pilih gabungan yang ada <b>banyak signal</b> (sekurang-kurangnya 20) dan keputusan baik di <b>beberapa timeframe</b>, bukan satu sahaja.</div>
       </div>
     </div>
     <div class="tpane" data-p="set" hidden>
@@ -387,7 +470,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     <div class="card sbig"><div class="k" id="sSym">—</div><div class="p gold" id="sPrice">—</div><div class="k">Candle tutup dalam <b id="sTimer">—</b></div></div>
     <div class="card sbig" id="sVerdictCard"><div class="k">KEPUTUSAN</div><div class="vv" id="sVerdict">—</div><div id="sScore" class="k"></div><div id="sMethod" class="method" style="justify-content:center"></div><div id="sAct" class="action" style="text-align:left"></div></div>
     <div class="card" id="sTrade"></div>
-    <div class="card"><div class="ttl"><h2>📋 Trade semua TF</h2><span class="sp"></span><span id="satfCount" class="pill n">—</span></div><div id="sAllTf" class="atf"></div></div>
+    <div class="card"><div class="ttl"><h2><svg class="ico"><use href="#i-list"/></svg> Trade semua TF</h2><span class="sp"></span><span id="satfCount" class="pill n">—</span></div><div id="sAllTf" class="atf"></div></div>
     <div id="sNews"></div>
   </section>
 
@@ -398,18 +481,18 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
       <div class="filt">
         <div class="chips" id="fRes">
           <button data-v="tpsl" class="on">TP &amp; SL</button><button data-v="tp">TP sahaja</button><button data-v="sl">SL sahaja</button>
-          <button data-v="be">BE</button><button data-v="inv">INV</button><button data-v="run">Berjalan</button><button data-v="all">Semua</button><button data-v="jur">📓 Jurnal saya</button>
+          <button data-v="be">BE</button><button data-v="inv">INV</button><button data-v="run">Berjalan</button><button data-v="all">Semua</button><button data-v="jur"><svg class="ico"><use href="#i-pen"/></svg> Jurnal saya</button>
         </div>
         <div class="chips" id="fTf"><button data-v="all" class="on">Semua TF</button><button data-v="M5">M5</button><button data-v="M15">M15</button><button data-v="H1">H1</button><button data-v="H4">H4</button><button data-v="D1">D1</button><button data-v="W1">W1</button></div>
         <div class="chips" id="fSym"><button data-v="cur" class="on">Simbol semasa</button><button data-v="all">Semua simbol</button></div>
-        <div class="chips" id="fD1"><button data-v="all" class="on">Semua signal</button><button data-v="s">⭐ Searah D1</button><button data-v="l">Lawan D1</button></div>
+        <div class="chips" id="fD1"><button data-v="all" class="on">Semua signal</button><button data-v="s"><svg class="ico"><use href="#i-star"/></svg> Searah D1</button><button data-v="l">Lawan D1</button></div>
       </div>
       <div class="stats" id="logStats"></div>
       <div class="k">Graf jumlah R (ikut tapisan)</div><svg id="eqLog" class="eq"></svg>
     </div>
-    <div class="card"><div class="ttl"><h2>📊 Prestasi setiap timeframe</h2></div><div style="overflow-x:auto"><table style="font-size:12px"><thead><tr><th>TF</th><th>Hari ini</th><th>Minggu ini</th><th>Bulan ini</th></tr></thead><tbody id="tfStats"></tbody></table></div>
+    <div class="card"><div class="ttl"><h2><svg class="ico"><use href="#i-dash"/></svg> Prestasi setiap timeframe</h2></div><div style="overflow-x:auto"><table style="font-size:12px"><thead><tr><th>TF</th><th>Hari ini</th><th>Minggu ini</th><th>Bulan ini</th></tr></thead><tbody id="tfStats"></tbody></table></div>
       <div class="help">Setiap petak: kadar menang (TP vs SL) · jumlah R · bilangan signal. Minggu bermula Isnin. Ikut tapisan simbol dan D1 di atas.</div></div>
-    <div class="card"><div class="ttl"><h2>⭐ Searah D1 vs Lawan D1</h2></div>
+    <div class="card"><div class="ttl"><h2><svg class="ico"><use href="#i-star"/></svg> Searah D1 vs Lawan D1</h2></div>
       <table><thead><tr><th>Jenis</th><th>TP</th><th>SL</th><th>Menang</th><th>Jumlah R</th></tr></thead><tbody id="d1Stats"></tbody></table>
       <div class="help">"Searah D1" = signal ikut arah harga D1 berbanding EMA50 D1. Kajian 7 Dis: menang ±60% bagi Searah D1, ±50% bagi Lawan D1. Jadual ini tunjuk keputusan sebenar dari log anda.</div></div>
     <div class="card"><div class="ttl"><h2>Prestasi ikut jenis signal</h2></div>
@@ -423,7 +506,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v31 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v32 Premium · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -434,7 +517,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
   <div style="display:flex;gap:8px;margin-top:14px"><button value="save" id="jSave" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan</button><button value="del" id="jDel">Buang</button><button value="cancel">Batal</button></div>
 </form></dialog>
 
-<nav class="bnav"><button id="navDash" class="on"><span class="ic">📊</span>Dashboard</button><button id="navSimple"><span class="ic">🎯</span>Ringkas</button><button id="navLog"><span class="ic">📒</span><span>Log Signal<span id="logBadge"></span></span></button></nav>
+<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navSimple"><span class="ic"><svg class="ico"><use href="#i-target"/></svg></span>Ringkas</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
 
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="sz-engine.js"></script>
@@ -448,6 +531,8 @@ const HTF={M5:'H1',M15:'H1',H1:'H4',H4:'D1',D1:'W1',W1:'W1'};
 const WOFF=345600; // minggu bermula Isnin 00:00 UTC
 const bucket=(t,sec)=>sec===604800?Math.floor((t-WOFF)/sec)*sec+WOFF:Math.floor(t/sec)*sec;
 const $=id=>document.getElementById(id);
+const hideSplash=()=>{const e=document.getElementById('splash');if(e&&!e.classList.contains('out')){e.classList.add('out');setTimeout(()=>e.remove(),600);}};setTimeout(hideSplash,2600);
+const ICO=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
 const store={get(k,d){try{const v=localStorage.getItem('wsz_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('wsz_'+k,JSON.stringify(v));}catch(e){}}};
 // Kaedah pilihan (#4 dari Uji Strategi): EMA + Pullback + Tak terlalu jauh, TP 1.5R
 // v29 (kajian 7 Dis, data Deriv M5/M15/H1): EMA + RE BBMA, Pullback EMA13 (tunggu 6 candle), Masuk semula lebih kerap, TP 1.2R. Bias D1 = label sahaja (tidak sekat)
@@ -708,11 +793,11 @@ function aiData(an){const k=R.C.length-1,c=an.c,a=an.a,out={};
   return out;}
 function renderAI(an){const d=aiData(an);const el=$('aiRead');
   const row=(i,t)=>`<div class="ar"><b>${i}</b><span>${t}</span></div>`;
-  el.innerHTML=row('📈',d.trend)+row('📍',d.loc)+
-    row('🕯️',d.cand.length?d.cand.map(c=>c.txt).join('<br>'):'Tiada corak candle penting dalam 3 candle terakhir.')+
-    row('📐',d.chart.length?d.chart.map(c=>c.txt).join('<br>'):'Tiada corak chart (Double Top/Bottom, Triangle, Break & Retest) yang jelas sekarang.')+
-    row('🎯',d.sig)+(an.warns.length?row('⚠️',an.warns.join('<br>')):'')+
-    `<div class="aiconc"><b>🧠 Kesimpulan:</b> ${d.conc}${d.why.length?`<div class="k" style="margin-top:4px">Faktor: ${d.why.join(' · ')}</div>`:''}</div>`;
+  el.innerHTML=row(ICO('trend'),d.trend)+row(ICO('pin'),d.loc)+
+    row(ICO('candle'),d.cand.length?d.cand.map(c=>c.txt).join('<br>'):'Tiada corak candle penting dalam 3 candle terakhir.')+
+    row(ICO('shape'),d.chart.length?d.chart.map(c=>c.txt).join('<br>'):'Tiada corak chart (Double Top/Bottom, Triangle, Break & Retest) yang jelas sekarang.')+
+    row(ICO('target'),d.sig)+(an.warns.length?row(ICO('alert'),an.warns.join('<br>')):'')+
+    `<div class="aiconc"><b>${ICO('bulb')} Kesimpulan:</b> ${d.conc}${d.why.length?`<div class="k" style="margin-top:4px">Faktor: ${d.why.join(' · ')}</div>`:''}</div>`;
   const b=$('aiBias');b.textContent=d.bias;b.className='pill '+(d.sc>=2?'b':d.sc<=-2?'s':'n');
   const st=PAT.st,keys=WaddeyPat.ORDER.filter(x=>st[x]);
   const cell=v=>v&&v[1]?`<b class="${v[0]/v[1]>=.55?'bull':v[0]/v[1]>=.45?'gold':'bear'}">${Math.round(v[0]/v[1]*100)}%</b> <span class="k">(${v[1]})</span>${v[1]>=PROVEN_N&&v[0]/v[1]>=PROVEN_WR?' ✓':''}`:'<span class="k">—</span>';
@@ -1103,7 +1188,7 @@ let liveHit=null,lastDataAt=Date.now();
 function renderBars(){if(!R)return;const st=$('stBar'),p=R.pos;
   if(liveHit){st.className='st '+(liveHit.type==='tp'?'b':'s');st.textContent=liveHit.type==='tp'?'✅ TP kena (harga live)':'❌ SL kena (harga live)';}
   else if(p){const c=live??R.C[R.C.length-1],risk=p.risk||Math.abs(p.entry-p.sl),r=(c-p.entry)*p.dir/risk;st.className='st '+(p.dir>0?'b':'s');st.textContent=`${tf} ${p.dir>0?'BUY':'SELL'} ${r>=0?'+':''}${r.toFixed(2)}R`;}
-  else if(R.pend){st.className='st p';st.textContent=`⏳ ${tf} ${R.pend.dir>0?'BUY':'SELL'} @ ${fx(R.pend.level)}`;st.title='Menunggu pullback ke paras ini';}
+  else if(R.pend){st.className='st p';st.innerHTML=`${ICO('hour')} ${tf} ${R.pend.dir>0?'BUY':'SELL'} @ ${fx(R.pend.level)}`;st.title='Menunggu pullback ke paras ini';}
   else{st.className='st';st.textContent=tf+' tiada posisi';}
   const tfs=['M5','M15','H1','H4'];
   $('tfBar').innerHTML=tfs.map(k=>{const m=k===tf?{trend:R.trend}:mtfData[k];const v=m?m.trend:0;return `<span class="${v>0?'b':v<0?'s':''}">${k} ${v>0?'▲':v<0?'▼':'·'}</span>`;}).join('');}
@@ -1222,7 +1307,7 @@ function tfState(k){if(k===tf&&R)return{pos:R.pos,pend:R.pend,last:lastTrade(R),
 const shortAgo=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<60?m+' min lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
 function allTfHtml(){let n=0;const px=live??(R?R.C[R.C.length-1]:null);
   const rows=Object.keys(TFS).map(k=>{const st=tfState(k);const tfb=`<b class="atfk">${k}</b>`,cu=k===tf?' cur':'';
-    if(!st)return`<div class="arow">${tfb}<span class="k">memuatkan…</span></div>`;
+    if(!st)return`<div class="arow">${tfb}<span class="k skel" style="flex:1">memuatkan…</span></div>`;
     if(st.pos){n++;const p=st.pos,risk=p.risk||Math.abs(p.entry-p.sl);let rr=px!=null&&risk?(px-p.entry)*p.dir/risk:0;
       const hit=px==null?null:(p.dir>0?(px>=p.tp?'tp':px<=p.sl?'sl':null):(px<=p.tp?'tp':px>=p.sl?'sl':null));
       if(hit)rr=hit==='tp'?(p.tp-p.entry)*p.dir/risk:-1;
@@ -1252,6 +1337,7 @@ function notify(){const f=R.last||{};let msg='';const k=R.T[R.T.length-1];
   else if(f.news)msg='Signal disekat: berita USD impak tinggi dalam 30 minit. Jangan buka trade baru.';
   else if(st)msg=stTxt(st);
   if(!msg)return;const key=sym+tf+k+msg;if(key===lastAlertKey)return;const first=lastAlertKey==='';lastAlertKey=key;store.set('lastAlert',key);if(first)return;
+  if(f.buy||f.sell)['verdictCard','tradeCard'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');});
   const full=`${symName()} ${tf}: ${msg}`;banner('🔔 '+full);beep(f.sl?'sl':f.tp?'tp':'sig');
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}
   try{if('Notification'in window&&Notification.permission==='granted'){(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null)).then(r=>r?r.showNotification('Waddey Signal Zone',{body:full,icon:'icon-192.png',tag:'wsz'}):new Notification('Waddey Signal Zone',{body:full}));}}catch(e){}}
@@ -1271,12 +1357,12 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     cs.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));
     const z=all[all.length-1];cur={time:z.t,open:z.o,high:z.h,low:z.l,close:z.c};
     lastDataAt=Date.now();if(liveHit&&!(R.pos&&liveHit.key===(R.pos.t+'|'+R.pos.entry)))liveHit=null;
-    computePat();setLines();setMarkers();render();drawOv();setRsi();notify();
+    computePat();setLines();setMarkers();render();drawOv();setRsi();notify();hideSplash();
     const firstLoad=Object.keys(logDB).length===0;const added=logUpsert(R,tf);
     if(!firstLoad&&added>0&&$('viewLog').hidden){unseen+=added;store.set('unseen',unseen);setBadge();}
     if(!$('viewLog').hidden)renderLog();
     if(!tickSub){try{const r=await send({ticks:sym,subscribe:1});tickSub=r.subscription&&r.subscription.id;tickErr='';if(r.tick)onTick(+r.tick.epoch,+r.tick.quote);}catch(e){tickErr=e.message||'tick gagal';}}
-    if(live==null&&bars.length){$('price').textContent=fx(all[all.length-1].c);showStale();}
+    if(live==null&&bars.length){$('price').classList.remove('skel');$('price').textContent=fx(all[all.length-1].c);showStale();}
     try{if(dayOpen==null||force){const d=await candles(86400,2);dayOpen=d.length?d[d.length-1].o:null;if(live!=null)updChg();}}catch(e){}
     conn('ok');if(!$('banner').textContent.startsWith('🔔'))banner('');
     loadMTF(force);
@@ -1291,7 +1377,8 @@ const fMYT=t=>new Date(t*1000).toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lump
 function showStale(){if(live!=null&&Date.now()-lastTickAt<120000)return;const lt=all.length?all[all.length-1].t:0;
   const op=mktOpenAt();const msg=op&&op>nowS()?('🔒 PASARAN TUTUP · buka semula '+fMYT(op)+' (waktu Malaysia). Harga candle terakhir dipaparkan.'):/closed/i.test(tickErr)?'🔒 PASARAN TUTUP (cuti / hujung minggu). Harga candle terakhir dipaparkan.':tickErr?('⚠️ Tiada harga live: '+tickErr):(lt?'⚠️ Tiada harga live sejak '+ago(lastTickAt?lastTickAt/1000:lt)+'. Pasaran mungkin tutup (cuti / hujung minggu). Harga candle terakhir dipaparkan.':'⚠️ Menunggu harga live…');
   $('chg').textContent=msg;$('chg').className='chg gold';}
-function onTick(ep,p){live=p;lastTickAt=Date.now();lastDataAt=Date.now();checkLiveHit(p);$('price').textContent=fx(p);updChg();
+function onTick(ep,p){live=p;lastTickAt=Date.now();lastDataAt=Date.now();checkLiveHit(p);const pe=$('price'),pv=pe._p;pe._p=p;pe.classList.remove('skel');pe.textContent=fx(p);
+  if(pv!=null&&p!==pv){pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(p>pv?'fu':'fd');}updChg();
   if(!cur)return;const sec=TFS[tf],bs=bucket(ep,sec);
   if(bs>cur.time){cur={time:bs,open:p,high:p,low:p,close:p};cs.update(cur);setTimeout(()=>refresh(),1500);return;}
   if(bs<cur.time)return;cur.high=Math.max(cur.high,p);cur.low=Math.min(cur.low,p);cur.close=p;cs.update(cur);
@@ -1304,7 +1391,7 @@ function renderSigRow(){const el=$('sigRow');if(!el)return;const n=nowS(),closed
     const sg=k===tf&&R?lastSigOf(R):(mtfData[k]&&mtfData[k].sig);
     const am=sg?Math.max(0,Math.round((n-(sg.t+sec))/60)):0,agoS=am<60?am+'m':am<1440?Math.floor(am/60)+'j'+(am%60?String(am%60).padStart(2,'0'):''):Math.floor(am/1440)+'h';
     const st=sg?`<b class="${sg.d>0?'bull':'bear'}">${sg.d>0?'BUY':'SELL'}</b> ${agoS}`:'<span class="k">—</span>';
-    return`<span class="sg" title="${k}: trend EMA · masa ke candle tutup · signal terakhir"><b>${k}</b>${trOf(k)} ${closed?'🔒':'⏱'+mm+':'+String(ss).padStart(2,'0')} · ${st}</span>`;}).join('')+`<span class="sg" title="Trend H4"><b>H4</b>${trOf('H4')}</span>`;}
+    return`<span class="sg" title="${k}: trend EMA · masa ke candle tutup · signal terakhir"><b>${k}</b>${trOf(k)} ${closed?ICO('lock'):ICO('clock')+mm+':'+String(ss).padStart(2,'0')} · ${st}</span>`;}).join('')+`<span class="sg" title="Trend H4"><b>H4</b>${trOf('H4')}</span>`;}
 setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTickAt>120000))showStale();const sec=TFS[tf],n=nowS();let left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n));
   const op=(live==null||Date.now()-lastTickAt>120000)?mktOpenAt():0,closed=op>n;if(closed)left=Math.ceil(op-n);$('timerLbl').textContent=closed?'🔒 Pasaran buka dalam':'Candle tutup dalam';
   const dd=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),s=left%60;$('timer').textContent=(dd?dd+'h ':'')+(h||dd?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
