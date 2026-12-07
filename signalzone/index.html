@@ -161,7 +161,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 .sbar .st.p{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
 .tfm{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tfm span{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:var(--card2);color:var(--mut)}
 .sigrow{display:flex;gap:5px;padding:0 14px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sigrow::-webkit-scrollbar{display:none}.sigrow .sg{flex:1 0 auto;font-size:10.5px;border-radius:8px;padding:3px 7px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}.sigrow .sg>b{color:var(--tx)}
-#rsiWrap{position:relative;height:110px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0f131b;border:1px solid var(--line);flex:none}#rsiChart{position:absolute;inset:0}#rsiLeg{position:absolute;left:8px;top:4px;z-index:3;font:11px ui-monospace,monospace;pointer-events:none}#rsiLeg span{margin-right:8px}.rst{font:700 10px system-ui;border-radius:5px;padding:1px 5px}.rst.b{color:var(--bull);background:rgba(34,197,94,.14)}.rst.s{color:var(--bear);background:rgba(239,68,68,.14)}
+#rsiWrap{position:relative;height:120px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0f131b;border:1px solid var(--line);flex:none}#rsiChart{position:absolute;inset:0}#rsiLeg{position:absolute;left:6px;top:4px;right:76px;z-index:3;font:10px ui-monospace,monospace;pointer-events:none;display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center}#rsiLeg>span{background:rgba(15,19,27,.78);border-radius:4px;padding:0 3px}#rsiLeg .rst{font:700 9.5px system-ui;border-radius:5px;padding:0 5px}#rsiLeg .rst.b{color:var(--bull);background:rgba(20,40,28,.9)}#rsiLeg .rst.s{color:var(--bear);background:rgba(45,20,20,.9)}
 .tfm span.b{color:var(--bull)}.tfm span.s{color:var(--bear)}
 .fresh{font-size:11px;color:var(--mut);margin-top:3px}.fresh.bad{color:var(--bear);font-weight:700}
 /* ---- keputusan ringkas ---- */
@@ -521,14 +521,14 @@ try{new ResizeObserver(()=>sizeAll()).observe($('chartWrap'));}catch(e){}
 chart.timeScale().subscribeVisibleLogicalRangeChange(()=>drawOv());
 // ---------- panel RSI (v30): RSI(8) Close, aras 10/20/80/90; MA(11) & MA(1) Simple atas Close dengan skala sendiri (sama seperti tetingkap MT5)
 const rsiC=LightweightCharts.createChart($('rsiChart'),{layout:{background:{color:'#0f131b'},textColor:'#aab1c2',fontSize:10},grid:{vertLines:{visible:false},horzLines:{visible:false}},
-  timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,scaleMargins:{top:.1,bottom:.06}},leftPriceScale:{visible:false},
+  timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,scaleMargins:{top:.18,bottom:.05}},leftPriceScale:{visible:false},
   crosshair:{mode:0,horzLine:{visible:false,labelVisible:false},vertLine:{labelVisible:false}},handleScroll:false,handleScale:false});
 chart.applyOptions({rightPriceScale:{minimumWidth:70}});
 const rsiS=rsiC.addLineSeries({color:'#e5e7eb',lineWidth:1,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
 [10,20,80,90].forEach(v=>rsiS.createPriceLine({price:v,color:'rgba(148,163,184,.45)',lineWidth:1,lineStyle:2,axisLabelVisible:v===20||v===80,title:''}));
 const maOpt=c=>({color:c,lineWidth:2,priceScaleId:'ma',priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const ma11S=rsiC.addLineSeries(maOpt('#e0442f')),ma1S=rsiC.addLineSeries(maOpt('#7cb342'));
-rsiC.priceScale('ma').applyOptions({visible:false,scaleMargins:{top:.1,bottom:.06}});
+rsiC.priceScale('ma').applyOptions({visible:false,scaleMargins:{top:.18,bottom:.05}});
 let rsiD=null;
 function rsiCalc(b){const n=b.length,C=b.map(x=>x.c),rsi=new Array(n).fill(null),m11=new Array(n).fill(null),P=8;let ag=0,al=0;
   for(let i=1;i<n;i++){const ch=C[i]-C[i-1],g=Math.max(ch,0),l=Math.max(-ch,0);
@@ -540,7 +540,7 @@ const wsOr=(T,a)=>T.map((t,i)=>a[i]==null?{time:t}:{time:t,value:a[i]});
 function rsiLegend(i){if(!rsiD)return;const n=rsiD.T.length;if(i==null||i<0||i>=n)i=n-1;const r=rsiD.rsi[i],m=rsiD.m11[i];
   const c=rsiD.C[i],ob=r!=null&&r>=80,os=r!=null&&r<=20,xo=m!=null&&i>0&&rsiD.m11[i-1]!=null?Math.sign(c-m)!==Math.sign(rsiD.C[i-1]-rsiD.m11[i-1]):false;
   const st=r==null?'':ob?`<span class="rst s">${r>=90?'Overbought kuat':'Overbought'}</span>`:os?`<span class="rst b">${r<=10?'Oversold kuat':'Oversold'}</span>`:'';
-  const tr=m==null?'':`<span class="rst ${c>=m?'b':'s'}">${xo?'✕ ':''}Harga ${c>=m?'atas':'bawah'} MA11</span>`;
+  const tr=m==null?'':`<span class="rst ${c>=m?'b':'s'}">${xo?'✕ ':''}${c>=m?'▲':'▼'} MA11</span>`;
   $('rsiLeg').innerHTML=`<span style="color:#e5e7eb">RSI(8) ${r==null?'—':r.toFixed(2)}</span><span style="color:#e0442f">MA(11) ${m==null?'—':fx(m)}</span><span style="color:#7cb342">MA(1) ${fx(c)}</span>${st}${tr}`;}
 function syncRsiRange(){if(!show.rsi)return;const r=chart.timeScale().getVisibleLogicalRange();if(r)rsiC.timeScale().setVisibleLogicalRange(r);}
 function sizeRsi(){const w=$('rsiWrap');if(w.hidden||!w.clientWidth)return;rsiC.applyOptions({width:w.clientWidth,height:w.clientHeight});syncRsiRange();}
