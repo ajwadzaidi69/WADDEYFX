@@ -32,6 +32,12 @@ const CFG = {
   reEntry: env('SZ_REENTRY', 'true') === 'true',
   rr: parseFloat(env('SZ_RR', '3')) || 3
 };
+// v29: kaedah tetap sama dengan dashboard v29. Variables lama di GitHub (SZ_RR, SZ_PULLBACK dll) diabaikan
+// supaya notifikasi tidak tersangkut pada kaedah lama. Letak SZ_METHOD=custom untuk guna variables semula.
+const METHOD_V29 = { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: false, bbwFilter: false, slStruct: false, beR: 0,
+  pullback: true, pbDeep: true, pbBars: 6, extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1,
+  requireBias: env('SZ_REQUIRE_BIAS', 'false') === 'true', rr: 1.2 };
+if (env('SZ_METHOD', 'v29') !== 'custom') Object.assign(CFG, METHOD_V29);
 const ALERT_TPSL = env('SZ_ALERT_TPSL', 'true') === 'true';
 const ALERT_NEWS = env('SZ_ALERT_NEWS', 'true') === 'true';
 const SETUP_ALERT = env('SZ_SETUP_ALERT', 'off');   // off | re3 | lengkap | all3 | all
@@ -117,6 +123,13 @@ async function main() {
 
   // waktu berita USD impak tinggi untuk tapis berita
   try { CFG.newsT = (JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')).events || []).filter(n => n.impact === 'High' && String(n.country).toUpperCase() === 'USD').map(n => n.t); } catch (e) { CFG.newsT = []; }
+  // v29: bias D1 (harga tutup candle D1 vs EMA50 D1) untuk label Searah D1 / Lawan D1
+  let bias = null;
+  try {
+    const dr = await send({ ticks_history: SYMBOL, end: 'latest', style: 'candles', granularity: 86400, count: 600, adjust_start_time: 1 });
+    const a = 2 / 51; let e = null; bias = [];
+    (dr.candles || []).map(b => ({ t: +b.epoch, c: +b.close })).filter(b => b.t + 86400 <= now + 1).forEach(b => { e = e == null ? b.c : b.c * a + e * (1 - a); bias.push({ t: b.t + 86400, d: b.c > e ? 1 : b.c < e ? -1 : 0 }); });
+  } catch (e) { console.log('gagal ambil D1 untuk bias:', e.message); }
   state.tf = state.tf || {};
   for (const tf of TFLIST) {
     const sec = TFS[tf]; if (!sec) continue;
@@ -140,7 +153,7 @@ async function main() {
         });
       } catch (e) { console.log(tf, 'gagal ambil TF besar:', e.message); }
     }
-    const R = SZ.compute(bars, Object.assign({}, CFG, { tfSec: sec, htf }), 1500);
+    const R = SZ.compute(bars, Object.assign({}, CFG, { tfSec: sec, htf, bias: sec < 86400 ? bias : null }), 1500);
     const st = state.tf[tf] = state.tf[tf] || {};
     // peristiwa baru sejak candle terakhir yang disemak. GitHub selalunya jalankan workflow ~sekali sejam
     // (bukan setiap 5 minit), jadi semak semua candle sejak run lepas, maksimum 3 jam ke belakang.
@@ -153,8 +166,8 @@ async function main() {
     for (const m of fresh) {
       if (m.type === 'buy' || m.type === 'sell') {
         const d = m.type === 'buy' ? 'BUY' : 'SELL';
-        const KIND = ['Sah lewat', 'Masuk semula'], kind = m.tags.find(t => KIND.includes(t)), tg = m.tags.filter(t => !KIND.includes(t));
-        const sup = (kind ? kind + ' · ' : '') + (tg.length ? tg.join(' · ') : 'EMA sahaja');
+        const KIND = ['Sah lewat', 'Masuk semula'], kind = m.tags.find(t => KIND.includes(t)), lawan = m.tags.includes('Lawan D1'), tg = m.tags.filter(t => !KIND.includes(t) && t !== 'Lawan D1');
+        const sup = (kind ? kind + ' · ' : '') + (tg.length ? tg.join(' · ') : 'EMA sahaja') + (lawan ? '\n⚠️ Lawan arah D1: kadar menang lebih rendah' : '');
         const stars = tg.length >= 2 ? '⭐⭐⭐' : tg.length === 1 ? '⭐⭐' : '⭐';
         const st = fresh.find(x => x.k === m.k && x.type === (m.type === 'buy' ? 'bbB' : 'bbS'));
         const stTxt = st ? `\n${st.lengkap ? '⭐ Setup BBMA lengkap' : 'Setup BBMA'}: ${st.list.join(' · ')} ${'⭐'.repeat(st.grade)}` : '';
