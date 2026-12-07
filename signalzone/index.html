@@ -422,7 +422,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v30.3 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v30.2 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -520,13 +520,13 @@ window.addEventListener('resize',sizeAll);
 try{new ResizeObserver(()=>sizeAll()).observe($('chartWrap'));}catch(e){}
 chart.timeScale().subscribeVisibleLogicalRangeChange(()=>drawOv());
 // ---------- panel RSI (v30): RSI(8) Close, aras 10/20/80/90; MA(11) & MA(1) Simple atas Close dengan skala sendiri (sama seperti tetingkap MT5)
-const rsiC=LightweightCharts.createChart($('rsiChart'),{layout:{background:{color:'#0f131b'},textColor:'#aab1c2',fontSize:10},grid:{vertLines:{visible:false},horzLines:{visible:false}},
-  timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,scaleMargins:{top:.18,bottom:.05}},leftPriceScale:{visible:false},
+const rsiC=LightweightCharts.createChart($('rsiChart'),{layout:{background:{color:'#0f131b'},textColor:'rgba(0,0,0,0)',fontSize:10},grid:{vertLines:{visible:false},horzLines:{visible:false}},
+  timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,ticksVisible:false,scaleMargins:{top:.18,bottom:.05}},leftPriceScale:{visible:false},
   crosshair:{mode:0,horzLine:{visible:false,labelVisible:false},vertLine:{labelVisible:false}},handleScroll:false,handleScale:false});
 chart.applyOptions({rightPriceScale:{minimumWidth:70}});
 // garisan RSI disembunyikan (sama seperti MT5 pengguna); skala 0-100 & aras 10/20/80/90 kekal, nilai RSI(8) dipapar di legend
 const rsiS=rsiC.addLineSeries({color:'rgba(0,0,0,0)',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
-[10,20,80,90].forEach(v=>rsiS.createPriceLine({price:v,color:'rgba(148,163,184,.45)',lineWidth:1,lineStyle:2,axisLabelVisible:v===20||v===80,title:''}));
+// v30.2: panel hanya garisan hijau (MA1) & merah (MA11); garisan RSI dan aras disembunyikan
 const maOpt=c=>({color:c,lineWidth:2,priceScaleId:'ma',priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const ma11S=rsiC.addLineSeries(maOpt('#e0442f')),ma1S=rsiC.addLineSeries(maOpt('#7cb342'));
 rsiC.priceScale('ma').applyOptions({visible:false,scaleMargins:{top:.18,bottom:.05}});
@@ -542,7 +542,7 @@ function rsiLegend(i){if(!rsiD)return;const n=rsiD.T.length;if(i==null||i<0||i>=
   const c=rsiD.C[i],ob=r!=null&&r>=80,os=r!=null&&r<=20,xo=m!=null&&i>0&&rsiD.m11[i-1]!=null?Math.sign(c-m)!==Math.sign(rsiD.C[i-1]-rsiD.m11[i-1]):false;
   const st=r==null?'':ob?`<span class="rst s">${r>=90?'Overbought kuat':'Overbought'}</span>`:os?`<span class="rst b">${r<=10?'Oversold kuat':'Oversold'}</span>`:'';
   const tr=m==null?'':`<span class="rst ${c>=m?'b':'s'}">${xo?'✕ ':''}${c>=m?'▲':'▼'} MA11</span>`;
-  $('rsiLeg').innerHTML=`<span style="color:#e5e7eb">RSI(8) ${r==null?'—':r.toFixed(2)}</span><span style="color:#e0442f">MA(11) ${m==null?'—':fx(m)}</span><span style="color:#7cb342">MA(1) ${fx(c)}</span>${st}${tr}`;}
+  $('rsiLeg').innerHTML=`<span style="color:#e0442f">MA(11) ${m==null?'—':fx(m)}</span><span style="color:#7cb342">MA(1) ${fx(c)}</span>${tr}`;}
 function syncRsiRange(){if(!show.rsi)return;const r=chart.timeScale().getVisibleLogicalRange();if(r)rsiC.timeScale().setVisibleLogicalRange(r);}
 function sizeRsi(){const w=$('rsiWrap');if(w.hidden||!w.clientWidth)return;rsiC.applyOptions({width:w.clientWidth,height:w.clientHeight});syncRsiRange();}
 function setRsi(){try{setRsi0();}catch(e){console.log('RSI',e);}}
