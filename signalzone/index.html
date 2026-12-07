@@ -160,7 +160,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 .sbar .st.b{color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}.sbar .st.s{color:var(--bear);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
 .sbar .st.p{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
 .tfm{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tfm span{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:var(--card2);color:var(--mut)}
-.sigrow{display:flex;gap:6px;padding:0 14px 9px;flex-wrap:wrap}.sigrow .sg{font-size:11px;border-radius:8px;padding:4px 8px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}.sigrow .sg>b{color:var(--tx)}
+.sigrow{display:flex;gap:5px;padding:0 14px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sigrow::-webkit-scrollbar{display:none}.sigrow .sg{flex:1 0 auto;font-size:10.5px;border-radius:8px;padding:3px 7px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}.sigrow .sg>b{color:var(--tx)}
 #rsiWrap{position:relative;height:110px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0f131b;border:1px solid var(--line);flex:none}#rsiChart{position:absolute;inset:0}#rsiLeg{position:absolute;left:8px;top:4px;z-index:3;font:11px ui-monospace,monospace;pointer-events:none}#rsiLeg span{margin-right:8px}.rst{font:700 10px system-ui;border-radius:5px;padding:1px 5px}.rst.b{color:var(--bull);background:rgba(34,197,94,.14)}.rst.s{color:var(--bear);background:rgba(239,68,68,.14)}
 .tfm span.b{color:var(--bull)}.tfm span.s{color:var(--bear)}
 .fresh{font-size:11px;color:var(--mut);margin-top:3px}.fresh.bad{color:var(--bear);font-weight:700}
@@ -1295,8 +1295,9 @@ const SIGTF=['M5','M15','H1'];
 function renderSigRow(){const el=$('sigRow');if(!el)return;const n=nowS(),closed=(live==null||Date.now()-lastTickAt>120000)&&mktOpenAt()>n;
   el.innerHTML=SIGTF.map(k=>{const sec=TFS[k],left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n)),mm=Math.floor(left/60),ss=left%60;
     const sg=k===tf&&R?lastSigOf(R):(mtfData[k]&&mtfData[k].sig);
-    const st=sg?`<b class="${sg.d>0?'bull':'bear'}">${sg.d>0?'BUY':'SELL'}</b> ${ago(sg.t+sec)}`:'<span class="k">belum ada</span>';
-    return`<span class="sg"><b>${k}</b> · ${closed?'🔒':'⏱ '+mm+':'+String(ss).padStart(2,'0')} · 🔔 ${st}</span>`;}).join('');}
+    const am=sg?Math.max(0,Math.round((n-(sg.t+sec))/60)):0,agoS=am<60?am+'m':am<1440?Math.floor(am/60)+'j'+(am%60?String(am%60).padStart(2,'0'):''):Math.floor(am/1440)+'h';
+    const st=sg?`<b class="${sg.d>0?'bull':'bear'}">${sg.d>0?'BUY':'SELL'}</b> ${agoS}`:'<span class="k">—</span>';
+    return`<span class="sg" title="${k}: masa ke candle tutup · signal terakhir"><b>${k}</b> ${closed?'🔒':'⏱'+mm+':'+String(ss).padStart(2,'0')} · ${st}</span>`;}).join('');}
 setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTickAt>120000))showStale();const sec=TFS[tf],n=nowS();let left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n));
   const op=(live==null||Date.now()-lastTickAt>120000)?mktOpenAt():0,closed=op>n;if(closed)left=Math.ceil(op-n);$('timerLbl').textContent=closed?'🔒 Pasaran buka dalam':'Candle tutup dalam';
   const dd=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),s=left%60;$('timer').textContent=(dd?dd+'h ':'')+(h||dd?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
