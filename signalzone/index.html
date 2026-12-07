@@ -422,7 +422,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v30 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v30.1 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -524,7 +524,8 @@ const rsiC=LightweightCharts.createChart($('rsiChart'),{layout:{background:{colo
   timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,scaleMargins:{top:.18,bottom:.05}},leftPriceScale:{visible:false},
   crosshair:{mode:0,horzLine:{visible:false,labelVisible:false},vertLine:{labelVisible:false}},handleScroll:false,handleScale:false});
 chart.applyOptions({rightPriceScale:{minimumWidth:70}});
-const rsiS=rsiC.addLineSeries({color:'#e5e7eb',lineWidth:1,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
+// garisan RSI disembunyikan (sama seperti MT5 pengguna); skala 0-100 & aras 10/20/80/90 kekal, nilai RSI(8) dipapar di legend
+const rsiS=rsiC.addLineSeries({color:'rgba(0,0,0,0)',lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
 [10,20,80,90].forEach(v=>rsiS.createPriceLine({price:v,color:'rgba(148,163,184,.45)',lineWidth:1,lineStyle:2,axisLabelVisible:v===20||v===80,title:''}));
 const maOpt=c=>({color:c,lineWidth:2,priceScaleId:'ma',priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const ma11S=rsiC.addLineSeries(maOpt('#e0442f')),ma1S=rsiC.addLineSeries(maOpt('#7cb342'));
