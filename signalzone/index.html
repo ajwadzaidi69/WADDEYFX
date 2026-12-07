@@ -149,18 +149,20 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
   .foot{padding-bottom:12px}
   nav.bnav{justify-content:center}nav.bnav button{flex:none;width:170px}
 }
-@media (max-width:1099px){#chartWrap{height:400px;flex:none}}
+@media (max-width:1099px){#chartWrap{height:400px;flex:none}
+  /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}#verdictCard{order:2}.dchart{order:3}#tradeCard{order:4}#allTfCard{order:5}.dtabs{order:6}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
-.method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}
+.method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
-.eq{width:100%;height:120px;display:block;margin:6px 0 10px}
+.eq{width:100%;height:140px;display:block;margin:6px 0 10px}
 /* ---- jalur status & TF ---- */
-.sbar{display:flex;align-items:center;gap:8px;padding:0 14px 9px;flex-wrap:wrap}
+.sbar{display:flex;align-items:center;gap:6px;padding:0 14px 9px;flex-wrap:nowrap}.sbar .st{flex:none}.sigrow .sg i{font-style:normal;font-weight:800}.sigrow .sg i.b{color:var(--bull)}.sigrow .sg i.s{color:var(--bear)}
 .sbar .st{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .sbar .st.b{color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}.sbar .st.s{color:var(--bear);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
 .sbar .st.p{color:var(--gold);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
 .tfm{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tfm span{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:var(--card2);color:var(--mut)}
-.sigrow{display:flex;gap:5px;padding:0 14px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sigrow::-webkit-scrollbar{display:none}.sigrow .sg{flex:1 0 auto;font-size:10.5px;border-radius:8px;padding:3px 7px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}.sigrow .sg>b{color:var(--tx)}
+.sigrow{display:flex;gap:5px;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sigrow::-webkit-scrollbar{display:none}.sigrow .sg{flex:1 0 auto;font-size:10.5px;border-radius:8px;padding:3px 7px;background:var(--card2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}.sigrow .sg>b{color:var(--tx)}
 #rsiWrap{position:relative;height:120px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0f131b;border:1px solid var(--line);flex:none}#rsiChart{position:absolute;inset:0}#rsiLeg{position:absolute;left:6px;top:4px;right:76px;z-index:3;font:10px ui-monospace,monospace;pointer-events:none;display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center}#rsiLeg>span{background:rgba(15,19,27,.78);border-radius:4px;padding:0 3px}#rsiLeg .rst{font:700 9.5px system-ui;border-radius:5px;padding:0 5px}#rsiLeg .rst.b{color:var(--bull);background:rgba(20,40,28,.9)}#rsiLeg .rst.s{color:var(--bear);background:rgba(45,20,20,.9)}
 .tfm span.b{color:var(--bull)}.tfm span.s{color:var(--bear)}
 .fresh{font-size:11px;color:var(--mut);margin-top:3px}.fresh.bad{color:var(--bear);font-weight:700}
@@ -192,7 +194,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
 .tog .pre{border-style:dashed}
 .airead{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}.airead .ar{display:flex;gap:8px}.airead .ar>b:first-child{flex:0 0 22px}.aibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.aibtns .jbtn{margin:0}.aiconc{padding:10px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35)}
 .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px}.pager button{min-width:38px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2a3140);background:transparent;color:inherit;font-weight:700}.pager button.on{background:#d4af37;color:#111;border-color:#d4af37}.pager button:disabled{opacity:.35}
-.atf{display:flex;flex-direction:column;gap:6px}.arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.15)}.arow.on.b{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}.arow.on.s{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}.arow.on.w{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}.atfk{min-width:34px}.apx{font-size:13px}.ar{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:13px}
+.atf{display:flex;flex-direction:column;gap:6px}.arow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 10px;min-height:40px;border-radius:10px;border:1px solid rgba(148,163,184,.15)}.arow.on.b{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}.arow.on.s{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}.arow.on.w{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}.atfk{min-width:34px}.apx{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.arow .pill{flex:none;font-size:10.5px;padding:2px 7px}.arow.cur{box-shadow:inset 3px 0 0 var(--gold)}.arow .arr .k{font-size:10.5px}.arow .arr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25}
 @media(max-width:700px){.chartcard>.ttl{flex-wrap:wrap;row-gap:6px}#setupF,#patF{margin-left:0!important;flex:1 1 45%;order:9}}
 </style>
 </head>
@@ -209,8 +211,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </select>
   </div>
   <div class="seg" id="tfSeg"></div>
-  <div class="sbar"><span id="stBar" class="st">Memuatkan…</span><div id="tfBar" class="tfm"></div></div>
-  <div id="sigRow" class="sigrow"></div>
+  <div class="sbar"><span id="stBar" class="st">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
 </header>
 
 <main>
@@ -251,7 +252,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
   <div class="card" id="allTfCard">
     <div class="ttl"><h2>📋 Trade semua timeframe</h2><span class="sp"></span><span id="atfCount" class="pill n">—</span></div>
     <div id="allTf" class="atf"></div>
-    <div class="help">Trade kekal dipaparkan sehingga kena TP atau SL (atau dibatalkan oleh signal arah lawan). R dikira dengan harga live.</div>
+    <div class="help">Garis emas di kiri = TF yang sedang dibuka. Trade kekal sehingga kena TP atau SL (atau dibatalkan signal lawan). R ikut harga live.</div>
   </div>
 
    </div>
@@ -422,7 +423,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v30.3 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v31 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1080,14 +1081,17 @@ $('optBody').addEventListener('click',e=>{const b=e.target.closest('[data-oi]');
 function methodParts(c){const p=[];p.push(srcName(c));if(c.pullback)p.push(c.pbDeep?'Pullback EMA13':'Pullback');if(c.extFilter)p.push('Tak terlalu jauh');if(+c.lateConfirm)p.push('Sah lewat');if(c.reEntry)p.push('Masuk semula');if(c.requireZone)p.push('Zon');if(c.requireHTF)p.push('TF besar');if(c.requireBBMA)p.push('BBMA');
   if(c.roomFilter)p.push('Ruang ke TP');if(c.sessLN)p.push('London+NY');if(c.asiaFilter)p.push('Tanpa Asia');if(c.bbwFilter)p.push('BB tak sempit');if(c.newsFilter)p.push('Tapis berita');p.push(c.requireBias?'Wajib searah D1':'Label bias D1');p.push('TP '+c.rr+'R');p.push(c.slStruct?'SL struktur':'SL ATR');if(+c.beR)p.push('BE '+c.beR+'R');return p;}
 const nrm=v=>v===true?1:v===false||v==null||v===''?0:isNaN(+v)?String(v):+v;
-function renderMethod(){const isM=Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k]));
-  const h='<span class="lab">Kaedah:</span>'+methodParts(cfg).map(x=>`<span>${x}</span>`).join('')+(isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah v29</span>':'');
+let methOpen=false;
+function renderMethod(){const isM=Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k])),parts=methodParts(cfg);
+  const badge=isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah v29</span>':`<span>⚙ Kaedah tersuai</span>`;
+  const h='<span class="lab">Kaedah:</span>'+badge+(methOpen?parts.map(x=>`<span>${x}</span>`).join('')+'<span class="mtog">tutup ▴</span>':`<span class="mtog">${parts.length} tetapan ▾</span>`);
   $('vMethod').innerHTML=h;$('sMethod').innerHTML=h;}
+['vMethod','sMethod'].forEach(id=>$(id).addEventListener('click',()=>{methOpen=!methOpen;renderMethod();}));
 
 // ---------- GRAF EKUITI (jumlah R terkumpul)
-function drawEq(id,list){const el=$(id);if(!el)return;const W=el.clientWidth||600,H=120;let cum=0;const pts=[0];list.forEach(x=>{cum+=x;pts.push(cum);});
+function drawEq(id,list){const el=$(id);if(!el)return;const W=el.clientWidth||600,H=140;let cum=0;const pts=[0];list.forEach(x=>{cum+=x;pts.push(cum);});
   if(pts.length<2){el.innerHTML=`<text x="8" y="60" fill="#8a91a3" font-size="12">Belum cukup data</text>`;return;}
-  const mn=Math.min(0,...pts),mx=Math.max(0,...pts),sp=(mx-mn)||1,X=i=>8+(W-16)*i/(pts.length-1),Y=v=>8+(H-16)*(mx-v)/sp;
+  const mn=Math.min(0,...pts),mx=Math.max(0,...pts),sp=(mx-mn)||1,X=i=>8+(W-16)*i/(pts.length-1),Y=v=>42+(H-50)*(mx-v)/sp;
   const d=pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' '),last=pts[pts.length-1],col=last>=0?'#22c55e':'#ef4444';
   let peak=-1e9,dd=0;pts.forEach(v=>{peak=Math.max(peak,v);dd=Math.max(dd,peak-v);});
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1215,19 +1219,20 @@ function lastTrade(r){const i=r.marks.map(m=>m.type).lastIndexOf('buy')>r.marks.
   if(i<0)return null;const s=r.marks[i],res=r.marks.slice(i+1).find(m=>['tp','sl','be','inv'].includes(m.type));
   return{d:s.type==='buy'?1:-1,t:s.t,price:s.price,sl:s.sl,tp:s.tp,res:res?res.type:null,resT:res?res.t:null};}
 function tfState(k){if(k===tf&&R)return{pos:R.pos,pend:R.pend,last:lastTrade(R),cur:true};return mtfData[k]?Object.assign({cur:false},mtfData[k]):null;}
+const shortAgo=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<60?m+' min lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
 function allTfHtml(){let n=0;const px=live??(R?R.C[R.C.length-1]:null);
-  const rows=Object.keys(TFS).map(k=>{const st=tfState(k);const tfb=`<b class="atfk">${k}</b>`;
+  const rows=Object.keys(TFS).map(k=>{const st=tfState(k);const tfb=`<b class="atfk">${k}</b>`,cu=k===tf?' cur':'';
     if(!st)return`<div class="arow">${tfb}<span class="k">memuatkan…</span></div>`;
     if(st.pos){n++;const p=st.pos,risk=p.risk||Math.abs(p.entry-p.sl);let rr=px!=null&&risk?(px-p.entry)*p.dir/risk:0;
       const hit=px==null?null:(p.dir>0?(px>=p.tp?'tp':px<=p.sl?'sl':null):(px<=p.tp?'tp':px>=p.sl?'sl':null));
       if(hit)rr=hit==='tp'?(p.tp-p.entry)*p.dir/risk:-1;
-      return`<div class="arow on ${p.dir>0?'b':'s'}">${tfb}<span class="pill ${p.dir>0?'b':'s'}">${p.dir>0?'BUY':'SELL'}</span>
+      return`<div class="arow on ${p.dir>0?'b':'s'}${cu}">${tfb}<span class="pill ${p.dir>0?'b':'s'}">${p.dir>0?'BUY':'SELL'}</span>
         <span class="apx">E <b class="gold">${fx(p.entry)}</b> · SL <b class="bear">${fx(p.sl)}</b> · TP <b class="bull">${fx(p.tp)}</b></span>
-        <span class="ar"><b class="${rr>=0?'bull':'bear'}">${rr>=0?'+':''}${rr.toFixed(2)}R</b><span class="k">${hit==='tp'?'✅ TP kena (tunggu candle tutup)':hit==='sl'?'❌ SL kena (tunggu candle tutup)':'berjalan · '+ago(p.t)}</span></span></div>`;}
-    if(st.pend){n++;const q=st.pend;return`<div class="arow on w">${tfb}<span class="pill n">${q.dir>0?'BUY LIMIT':'SELL LIMIT'}</span>
-        <span class="apx">Menunggu harga ke <b class="gold">${fx(q.level)}</b> · SL <b class="bear">${fx(q.sl)}</b></span><span class="ar"><span class="k">sah ${q.left} candle lagi</span></span></div>`;}
+        <span class="arr"><b class="${rr>=0?'bull':'bear'}">${rr>=0?'+':''}${rr.toFixed(2)}R</b><span class="k">${hit==='tp'?'✅ TP kena':hit==='sl'?'❌ SL kena':shortAgo(p.t)}</span></span></div>`;}
+    if(st.pend){n++;const q=st.pend;return`<div class="arow on w${cu}">${tfb}<span class="pill n">${q.dir>0?'BUY LIMIT':'SELL LIMIT'}</span>
+        <span class="apx">@ <b class="gold">${fx(q.level)}</b> · SL <b class="bear">${fx(q.sl)}</b></span><span class="arr"><span class="k">${q.left} candle</span></span></div>`;}
     const l=st.last,rl={tp:'✅ kena TP',sl:'❌ kena SL',be:'⚪ breakeven',inv:'⚠️ dibatalkan'};
-    return`<div class="arow">${tfb}<span class="k">Tiada trade${l?` · terakhir <b class="${l.d>0?'bull':'bear'}">${l.d>0?'BUY':'SELL'}</b> ${ago(l.t)}${l.res?' ('+rl[l.res]+')':''}`:''}</span></div>`;});
+    return`<div class="arow${cu}">${tfb}<span class="apx k">Tiada trade${l?` · terakhir <b class="${l.d>0?'bull':'bear'}">${l.d>0?'BUY':'SELL'}</b> ${shortAgo(l.t)}${l.res?' '+rl[l.res]:''}`:''}</span></div>`;});
   return{html:rows.join(''),n};}
 function renderAllTf(){const o=allTfHtml();$('allTf').innerHTML=o.html;$('atfCount').textContent=o.n?o.n+' aktif':'tiada';$('atfCount').className='pill '+(o.n?'b':'n');
   if(!$('viewSimple').hidden){$('sAllTf').innerHTML=o.html;$('satfCount').textContent=$('atfCount').textContent;$('satfCount').className=$('atfCount').className;}}
@@ -1293,12 +1298,13 @@ function onTick(ep,p){live=p;lastTickAt=Date.now();lastDataAt=Date.now();checkLi
   if(R&&Date.now()-lastRender>3000){lastRender=Date.now();renderTrade();renderBars();setRsi();if(!$('viewSimple').hidden)renderSimple();}}
 // ---------- jalur signal terakhir + kiraan masa candle tutup (v30): M5, M15, H1
 const SIGTF=['M5','M15','H1'];
+const trOf=k=>{const m=k===tf&&R?{trend:R.trend}:mtfData[k];const v=m?m.trend:0;return v>0?'<i class="b">▲</i>':v<0?'<i class="s">▼</i>':'<i>·</i>';};
 function renderSigRow(){const el=$('sigRow');if(!el)return;const n=nowS(),closed=(live==null||Date.now()-lastTickAt>120000)&&mktOpenAt()>n;
   el.innerHTML=SIGTF.map(k=>{const sec=TFS[k],left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n)),mm=Math.floor(left/60),ss=left%60;
     const sg=k===tf&&R?lastSigOf(R):(mtfData[k]&&mtfData[k].sig);
     const am=sg?Math.max(0,Math.round((n-(sg.t+sec))/60)):0,agoS=am<60?am+'m':am<1440?Math.floor(am/60)+'j'+(am%60?String(am%60).padStart(2,'0'):''):Math.floor(am/1440)+'h';
     const st=sg?`<b class="${sg.d>0?'bull':'bear'}">${sg.d>0?'BUY':'SELL'}</b> ${agoS}`:'<span class="k">—</span>';
-    return`<span class="sg" title="${k}: masa ke candle tutup · signal terakhir"><b>${k}</b> ${closed?'🔒':'⏱'+mm+':'+String(ss).padStart(2,'0')} · ${st}</span>`;}).join('');}
+    return`<span class="sg" title="${k}: trend EMA · masa ke candle tutup · signal terakhir"><b>${k}</b>${trOf(k)} ${closed?'🔒':'⏱'+mm+':'+String(ss).padStart(2,'0')} · ${st}</span>`;}).join('')+`<span class="sg" title="Trend H4"><b>H4</b>${trOf('H4')}</span>`;}
 setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTickAt>120000))showStale();const sec=TFS[tf],n=nowS();let left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n));
   const op=(live==null||Date.now()-lastTickAt>120000)?mktOpenAt():0,closed=op>n;if(closed)left=Math.ceil(op-n);$('timerLbl').textContent=closed?'🔒 Pasaran buka dalam':'Candle tutup dalam';
   const dd=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),s=left%60;$('timer').textContent=(dd?dd+'h ':'')+(h||dd?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
