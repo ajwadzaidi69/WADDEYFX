@@ -412,7 +412,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v29 · 7 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v29.1 · 8 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -813,6 +813,8 @@ function renderMTF(){const rows=Object.keys(TFS).map(k=>{const m=k===tf?{trend:R
   $('mtf').innerHTML=rows.join('');}
 // ---------- LOG
 let logDB=store.get('log',{});const LOGMAX=1500;
+// v29.1: padam log lama (kaedah v27/v28) sekali sahaja supaya log hanya mengandungi signal v29. Salinan lama disimpan dalam wsz_logBak28
+if(store.get('logVer',0)<29){try{const b=JSON.stringify(logDB);if(b.length>2)localStorage.setItem('wsz_logBak28',b);}catch(e){}logDB={};store.set('log',{});store.set('logVer',29);}
 function logUpsert(r,tfk){const o=outcomes(r);let added=0;
   o.forEach(x=>{const key=sym+'|'+tfk+'|'+x.t;const old=logDB[key];
     const rec={sym,symN:symName(),tf:tfk,t:x.t,d:x.d,entry:x.entry,sl:x.sl,tp:x.tp,tags:x.tags,res:x.res,r:x.r,exitT:x.exitT,exit:x.exit,hits:x.hits,rr:cfg.rr};
