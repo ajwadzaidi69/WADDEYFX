@@ -194,7 +194,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
 .tog .pre{border-style:dashed}
 .airead{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}.airead .ar{display:flex;gap:8px}.airead .ar>b:first-child{flex:0 0 22px}.aibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.aibtns .jbtn{margin:0}.aiconc{padding:10px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35)}
 .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px}.pager button{min-width:38px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2a3140);background:transparent;color:inherit;font-weight:700}.pager button.on{background:#d4af37;color:#111;border-color:#d4af37}.pager button:disabled{opacity:.35}
-.atf{display:flex;flex-direction:column;gap:6px}.arow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 10px;min-height:40px;border-radius:10px;border:1px solid rgba(148,163,184,.15)}.arow.on.b{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}.arow.on.s{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}.arow.on.w{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}.atfk{min-width:34px}.apx{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.arow .pill{flex:none;font-size:10.5px;padding:2px 7px}.arow.cur{box-shadow:inset 3px 0 0 var(--gold)}.arow .arr .k{font-size:10.5px}.arow .arr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25}
+.atf{display:flex;flex-direction:column;gap:6px}.arow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 10px;min-height:40px;border-radius:10px;border:1px solid rgba(148,163,184,.15)}.arow.on.b{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}.arow.on.s{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}.arow.on.w{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}.atfk{min-width:34px}.apx{font-size:12px;min-width:0;flex:1;line-height:1.35}.arow .pill{flex:none;font-size:10.5px;padding:2px 7px}.arow.cur{box-shadow:inset 3px 0 0 var(--gold)}.arow .arr .k{font-size:10.5px}.arow .arr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25}
 @media(max-width:700px){.chartcard>.ttl{flex-wrap:wrap;row-gap:6px}#setupF,#patF{margin-left:0!important;flex:1 1 45%;order:9}}
 </style>
 </head>
@@ -1102,9 +1102,9 @@ function drawEq(id,list){const el=$(id);if(!el)return;const W=el.clientWidth||60
 let liveHit=null,lastDataAt=Date.now();
 function renderBars(){if(!R)return;const st=$('stBar'),p=R.pos;
   if(liveHit){st.className='st '+(liveHit.type==='tp'?'b':'s');st.textContent=liveHit.type==='tp'?'✅ TP kena (harga live)':'❌ SL kena (harga live)';}
-  else if(p){const c=live??R.C[R.C.length-1],risk=p.risk||Math.abs(p.entry-p.sl),r=(c-p.entry)*p.dir/risk;st.className='st '+(p.dir>0?'b':'s');st.textContent=`${p.dir>0?'BUY':'SELL'} aktif · ${r>=0?'+':''}${r.toFixed(2)}R`;}
-  else if(R.pend){st.className='st p';st.textContent=`⏳ ${R.pend.dir>0?'BUY':'SELL'} tunggu pullback ${fx(R.pend.level)}`;}
-  else{st.className='st';st.textContent='Tiada posisi · '+tf;}
+  else if(p){const c=live??R.C[R.C.length-1],risk=p.risk||Math.abs(p.entry-p.sl),r=(c-p.entry)*p.dir/risk;st.className='st '+(p.dir>0?'b':'s');st.textContent=`${tf} ${p.dir>0?'BUY':'SELL'} ${r>=0?'+':''}${r.toFixed(2)}R`;}
+  else if(R.pend){st.className='st p';st.textContent=`⏳ ${tf} ${R.pend.dir>0?'BUY':'SELL'} @ ${fx(R.pend.level)}`;st.title='Menunggu pullback ke paras ini';}
+  else{st.className='st';st.textContent=tf+' tiada posisi';}
   const tfs=['M5','M15','H1','H4'];
   $('tfBar').innerHTML=tfs.map(k=>{const m=k===tf?{trend:R.trend}:mtfData[k];const v=m?m.trend:0;return `<span class="${v>0?'b':v<0?'s':''}">${k} ${v>0?'▲':v<0?'▼':'·'}</span>`;}).join('');}
 // kesegaran data
