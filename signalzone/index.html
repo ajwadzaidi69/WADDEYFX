@@ -356,6 +356,10 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
           <span id="optProg" class="k"></span>
         </div>
       </div>
+      <div class="card" id="resCard"><div class="ttl"><h2>🔬 Kajian Auto: naikkan kadar menang</h2></div>
+        <div class="help">Uji 16 idea penambahbaikan pada setting anda sekarang, guna data emas sebenar M5, M15 dan H1 (≈6,000 candle setiap TF). 70% data lama untuk cari, 30% data baru untuk sahkan. Ambil 1–3 minit. Bila siap, ambil screenshot jadual dan hantar kepada Waddey.</div>
+        <button id="resRun" style="width:100%;font-weight:800;margin-top:8px">🔬 Mula Kajian Auto</button><div id="resProg" class="k" style="margin-top:6px"></div>
+        <div id="resOut" style="overflow-x:auto;margin-top:8px"></div></div>
       <div class="card" style="overflow-x:auto"><table id="optTbl"><thead id="optHead"><tr><th>#</th><th>Gabungan penapis</th><th>SL</th><th>TP</th><th>BE</th><th>Signal</th><th>Menang</th><th>Jumlah R</th><th>PF</th><th>Rugi berturut</th><th></th></tr></thead><tbody id="optBody"><tr><td colspan="11" class="k">Tekan "Jalankan ujian" untuk mula.</td></tr></tbody></table>
         <div class="help">"Menang" = kena TP (BE tidak dikira kalah). PF (profit factor) = jumlah R menang ÷ jumlah R rugi. Di atas 1.3 dikira baik. "Rugi berturut" = rugi berturut-turut paling panjang. Penting kalau guna martingale.<br>
         ⚠️ Keputusan masa lalu bukan jaminan. Pilih gabungan yang ada <b>banyak signal</b> (sekurang-kurangnya 20) dan keputusan baik di <b>beberapa timeframe</b>, bukan satu sahaja.</div>
@@ -408,7 +412,7 @@ body.fsOn{overflow:hidden}body.fsOn nav.bnav{display:none}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v27 · 27 Nov</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot">Versi dashboard: <b>v29 · 7 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -435,11 +439,13 @@ const bucket=(t,sec)=>sec===604800?Math.floor((t-WOFF)/sec)*sec+WOFF:Math.floor(
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('wsz_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('wsz_'+k,JSON.stringify(v));}catch(e){}}};
 // Kaedah pilihan (#4 dari Uji Strategi): EMA + Pullback + Tak terlalu jauh, TP 1.5R
-const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:false,bbwFilter:false,slStruct:false,beR:0,pullback:true,extFilter:true,lateConfirm:2,reEntry:true,rr:1.5};
+// v29 (kajian 7 Dis, data Deriv M5/M15/H1): EMA + RE BBMA, Pullback EMA13 (tunggu 6 candle), Masuk semula lebih kerap, TP 1.2R. Bias D1 = label sahaja (tidak sekat)
+const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:false,bbwFilter:false,slStruct:false,beR:0,pullback:true,pbDeep:true,pbBars:6,extFilter:false,lateConfirm:2,reEntry:true,reGap:2,reMinBars:2,entrySrc:'ema_re',minGrade:1,requireBias:false,rr:1.2};
 const DASH_DEF=Object.assign({},WaddeySZ.DEF,{setupAlert:'off',newsFilter:true},METHOD);
 if(store.get('cfgVer',0)<2){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',2);}
 if(store.get('cfgVer',0)<3){const old=store.get('cfg',{});old.lateConfirm=2;store.set('cfg',old);store.set('cfgVer',3);}
 if(store.get('cfgVer',0)<4){const old=store.get('cfg',{});old.reEntry=true;store.set('cfg',old);store.set('cfgVer',4);}   // v24: masuk semula (sentuh EMA5) lulus ujian M15 & H1   // v23: pengesahan lewat 2 candle (lulus ujian M15 & H1)
+if(store.get('cfgVer',0)<5){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',5);}   // v29: kaedah baru
 if(!store.get('tfMig',0)){store.set('tfMig',1);if(store.get('tf','M15')==='M5')store.set('tf','M15');}
 let sym=store.get('sym','frxXAUUSD'),tf=store.get('tf','M15'),cfg=Object.assign({},DASH_DEF,store.get('cfg',{})),show=Object.assign({ema:true,bb:true,ma:false,e50:true,zone:true,setup:true,setupF:'all',patF:'proven'},store.get('show',{}));
 if(!store.get('patMig',0)){store.set('patMig',1);if(show.patF==='loc')show.patF='proven';}
@@ -653,7 +659,7 @@ function aiData(an){const k=R.C.length-1,c=an.c,a=an.a,out={};
   out.conc=(sc>=2?'Lebih banyak bukti harga akan <b class="bull">naik</b>.':sc<=-2?'Lebih banyak bukti harga akan <b class="bear">turun</b>.':'Bukti naik dan turun hampir seimbang: <b>tiada kelebihan jelas</b>.')+
     (sysDir&&Math.sign(sc)===-sysDir&&Math.abs(sc)>=2?' ⚠️ Bacaan ini <b>berlawanan</b> dengan trade sistem: pertimbang kecilkan lot atau tutup awal.':'')+
     (ext?` ⚠️ <b>Tapi jangan kejar:</b> harga dah ${distE>(+cfg.extEmaATR||3)?'terlalu jauh dari EMA50 ('+distE.toFixed(1)+' ATR)':(dirB>0&&c>R.UP[k])?'di luar BB atas':(dirB<0&&c<R.LO[k])?'di luar BB bawah':'terlalu dekat zon '+(dirB>0?'Supply':'Demand')}. Tunggu harga tarik balik dulu.`:'')+
-    ' Masuk trade hanya bila signal kaedah #4 keluar searah; corak hanya sokongan.';
+    ' Masuk trade hanya bila signal kaedah v29 keluar searah; corak hanya sokongan.';
   return out;}
 function renderAI(an){const d=aiData(an);const el=$('aiRead');
   const row=(i,t)=>`<div class="ar"><b>${i}</b><span>${t}</span></div>`;
@@ -771,7 +777,7 @@ function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$(
   const pct=v=>Math.max(0,Math.min(100,(v+1)/(rr+1)*100));
   let ticks='';for(let i=0;i<=rr;i++){ticks+=`<div class="tick" style="left:${pct(i)}%"></div><div class="tl" style="left:${pct(i)}%">${i===0?'Entry':i===Math.floor(rr)?'TP':'TP'+i}</div>`;}
   $('tBody').innerHTML=(hit?`<div class="hitbox ${hit.type==='tp'?'tp':'sl'}">${hit.type==='tp'?'✅ TP KENA':hit.type==='be'?'⚪ BREAKEVEN':'❌ SL KENA'} @ ${fx(hit.price)}<small>Dikesan dengan harga live ${ago(hit.t)}. Disahkan secara rasmi bila candle ini tutup.</small></div>`:'')+`<div style="display:flex;align-items:baseline;gap:10px"><span class="vbig ${d>0?'bull':'bear'}" style="font-size:22px">${d>0?'BUY':'SELL'}</span><span class="k">${fT(p.t)} · ${ago(p.t)}</span></div>
-   ${sig&&sig.tags.length?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${sig.tags.map(t=>`<span class="pill ${d>0?'b':'s'}">${t}</span>`).join('')}</div>`:'<div class="k" style="margin-top:4px">Signal EMA sahaja (tiada sokongan zon / BBMA) — urus risiko lebih ketat.</div>'}
+   ${sig&&sig.tags.length?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${sig.tags.map(t=>`<span class="pill ${t==='Lawan D1'?'n':d>0?'b':'s'}">${t==='Searah D1'?'⭐ Searah D1':t}</span>`).join('')}</div>`:'<div class="k" style="margin-top:4px">Signal EMA sahaja (tiada sokongan zon / BBMA) — urus risiko lebih ketat.</div>'}
    <div class="tgrid"><div class="tbox"><div class="k">Entry</div><div class="v gold">${fx(p.entry)}</div></div><div class="tbox"><div class="k">Stop Loss</div><div class="v bear">${fx(p.sl)}</div></div>
    <div class="tbox"><div class="k">TP akhir (${rr}R)</div><div class="v bull">${fx(p.tp)}</div></div>
    ${p.tpLv.map((v,i)=>`<div class="tbox"><div class="k">TP${i+1} (${i+1}R)</div><div class="v" style="color:#86efac">${fx(v)}</div></div>`).join('')}
@@ -791,7 +797,7 @@ function outcomes(r,rr){r=r||R;rr=rr||cfg.rr;const out=[];let open=null;
   out.forEach(o=>{if(!o.res)o.res='run';});return out;}
 function renderPerf(){try{drawEq('eqPerf',outcomes().filter(x=>x.res!=='run').map(x=>x.r||0));}catch(e){}const o=outcomes(),done=o.filter(x=>x.res!=='run'),win=done.filter(x=>x.res==='tp').length,loss=done.filter(x=>x.res==='sl').length,inv=done.filter(x=>x.res==='inv').length;
   const net=done.reduce((s,x)=>s+(x.r||0),0),wr=done.length?win/done.length*100:0;
-  const conf=done.filter(x=>x.tags.filter(t=>t!=='Sah lewat'&&t!=='Masuk semula').length>=2),cw=conf.filter(x=>x.res==='tp').length;
+  const conf=done.filter(x=>x.tags.filter(t=>t!=='Sah lewat'&&t!=='Masuk semula'&&t!=='Lawan D1').length>=2),cw=conf.filter(x=>x.res==='tp').length;
   $('perfRange').textContent=R.T.length?'sejak '+fT(R.T[R.S]):'';
   $('stats').innerHTML=`<div class="stat"><div class="k">Signal</div><div class="v">${o.length}</div></div>
    <div class="stat"><div class="k">Kadar menang</div><div class="v ${wr>=30?'bull':'bear'}">${wr.toFixed(0)}%</div></div>
@@ -879,6 +885,14 @@ async function htfDirs(){const h=HTF[tf];if(!h||h===tf)return null;const key=sym
   cb.forEach(b=>{e5=e5==null?b.c:b.c*a5+e5*(1-a5);e13=e13==null?b.c:b.c*a13+e13*(1-a13);arr.push({t:b.t+sec,d:e5>e13?1:e5<e13?-1:0});});
   htfCache={key,at:Date.now(),arr};return arr;}
 
+// ---------- BIAS D1 (v29): candle D1 terakhir yang sudah tutup, harga tutup vs EMA50 D1
+let biasCache={key:'',at:0,arr:null};
+async function d1Bias(){const key=sym;if(biasCache.key===key&&Date.now()-biasCache.at<1800000)return biasCache.arr;
+  const c=await tfCandles('D1',600);const n=nowS(),sec=86400,a=2/51;let e=null;const arr=[];
+  c.filter(b=>b.t+sec<=n+1).forEach(b=>{e=e==null?b.c:b.c*a+e*(1-a);arr.push({t:b.t+sec,d:b.c>e?1:b.c<e?-1:0});});
+  biasCache={key,at:Date.now(),arr};return arr;}
+const biasFor=(k,b)=>TFS[k]<86400?b:null;
+
 // ---------- UJI STRATEGI
 let optRes=[],optMode='one',optRunning=false;
 const RRS=[1,1.5,2],OOS=0.30;   // 30% data terakhir = data baru (luar sampel)
@@ -909,25 +923,68 @@ function makeCombos(tfk,hasHtf,src){const sessOK=TFS[tfk]<=3600,out=[];src=src||
     out.push(Object.assign({},BASEF,{entrySrc:src,minGrade:mg,requireZone:z,requireHTF:h,sessLN:sl,roomFilter:rm,pullback:pb,extFilter:ex,bbwFilter:false,lateConfirm:lc,reEntry:re,rr}));return out;}
 const KEYS=['requireZone','requireHTF','sessLN','roomFilter','pullback','extFilter','bbwFilter','lateConfirm','reEntry'];
 const cKey=c=>(c.entrySrc||'ema')+(c.minGrade||1)+'|'+KEYS.map(k=>+!!c[k]).join('')+'|'+c.rr;
+async function prepBias(){runCombos.bias=await d1Bias().catch(()=>null);}
 function runCombos(bars2,tfk,htf,combos,prog){const splitT=bars2[Math.floor(bars2.length*(1-OOS))].t;
   return new Promise(res=>{const out=[];let i=0;
   const step=()=>{const t0=performance.now();while(i<combos.length&&performance.now()-t0<50){const c=combos[i++];
-      const r=WaddeySZ.compute(bars2,Object.assign({},cfg,c,{tfSec:TFS[tfk],htf}),bars2.length);out.push(Object.assign({c},optStats(r,c.rr,splitT)));}
+      const r=WaddeySZ.compute(bars2,Object.assign({},cfg,c,{tfSec:TFS[tfk],htf,bias:biasFor(tfk,runCombos.bias)}),bars2.length);out.push(Object.assign({c},optStats(r,c.rr,splitT)));}
     prog(i,combos.length);if(i<combos.length)setTimeout(step,0);else res(out);};step();});}
 function dataInfo(b2,tfk){const days=b2.length>1?(b2[b2.length-1].t-b2[0].t)/86400:0;return `${tfk}: ${b2.length} candle (${days.toFixed(0)} hari)`;}
+
+// ---------- 🔬 Kajian Auto: uji idea penambahbaikan kadar menang (data sebenar, 70/30)
+const RES_IDEAS=[['TP 1R',{rr:1}],['TP 1.2R',{rr:1.2}],['SL 0.75 ATR',{slMult:0.75}],['SL 1 ATR',{slMult:1}],['Breakeven 1R',{beR:1}],['Tanpa INV',{noInv:true}],
+  ['Pullback EMA13',{pbDeep:true}],['ADX ≥ 20',{adxMin:20}],['ADX ≥ 25',{adxMin:25}],['Elak pasaran senyap',{volLo:0.7}],['Elak pasaran liar',{volHi:1.8}],
+  ['TF besar searah',{requireHTF:true}],['Tanpa Masuk semula',{reEntry:false}],['Tanpa Sah lewat',{lateConfirm:0}],['Wajib searah D1',{requireBias:true}],['TP 1.5R',{rr:1.5}],['Pullback EMA5',{pbDeep:false}]];
+const resSleep=()=>new Promise(r=>setTimeout(r,0));
+function resStat(r,rr,splitT){const s=optStats(r,rr,splitT);return{is:{n:s.n,wr:s.wr,net:s.net,pf:s.pf},oos:{n:s.oos.n,wr:s.oos.wr,net:s.oos.net,pf:s.oos.pf},maxS:s.maxS};}
+function weakSlots(r,rr,splitT,tfk,key){const o=outcomes(r,rr).filter(x=>x.res!=='run'&&x.t<splitT);const g={};
+  o.forEach(x=>{const d=new Date((x.t+TFS[tfk])*1000),k=key==='h'?d.getUTCHours():d.getUTCDay();(g[k]=g[k]||{n:0,net:0});g[k].n++;g[k].net+=x.r||0;});
+  const minN=key==='h'?Math.max(5,o.length/40):Math.max(10,o.length/12);
+  return Object.entries(g).filter(([,v])=>v.n>=minN&&v.net<0).sort((a,b)=>a[1].net-b[1].net).slice(0,key==='h'?6:2).map(([k])=>+k);}
+async function runResearch(){if(optRunning)return;lock(true);$('resRun').disabled=true;const out={},TFL=['M5','M15','H1'];
+  try{for(const tk of TFL){$('resProg').textContent=`Memuatkan data ${tk}…`;const b=await longHistory(tk,6000);if(b.length<500)throw new Error('data '+tk+' tak cukup');
+      const htf=await htfFor(tk).catch(()=>null),splitT=b[Math.floor(b.length*0.7)].t,bias=await d1Bias().catch(()=>null),run=p=>{const c=Object.assign({},cfg,p,{tfSec:TFS[tk],htf,bias:biasFor(tk,bias),newsT:null});return WaddeySZ.compute(b,c,b.length);};
+      const base=run({}),bh=weakSlots(base,cfg.rr,splitT,tk,'h'),bd=weakSlots(base,cfg.rr,splitT,tk,'d');
+      const list=[['Asas (setting sekarang)',{}],...RES_IDEAS,['Buang jam lemah',{badHours:bh}],['Buang hari lemah',{badDays:bd}]];
+      out[tk]={info:`${b.length} candle (${((b.at(-1).t-b[0].t)/86400).toFixed(0)} hari)`,hours:bh,days:bd,rows:{},splitT,run};
+      for(let i=0;i<list.length;i++){const [nm,p]=list[i];$('resProg').textContent=`${tk}: menguji ${i+1}/${list.length} · ${nm}`;await resSleep();
+        out[tk].rows[nm]=Object.assign(resStat(run(p),p.rr||cfg.rr,splitT),{p});}}
+    // lulus = kadar menang naik pada data lama DAN baru (≥1 mata) tanpa jatuhkan untung data baru lebih 20%, di sekurang-kurangnya 2 TF
+    const names=Object.keys(out.M15.rows),pass=nm=>TFL.filter(tk=>{const b=out[tk].rows['Asas (setting sekarang)'],x=out[tk].rows[nm];
+      return x.is.wr>=b.is.wr+1&&x.oos.wr>=b.oos.wr+1&&x.oos.net>=(b.oos.net>0?b.oos.net*0.8:b.oos.net)&&x.oos.n>=15;}).length;
+    const winners=names.filter(nm=>nm!=='Asas (setting sekarang)'&&!/^TP /.test(nm)&&pass(nm)>=2);
+    // gabungan: semua yang lulus (pilih satu sahaja bagi kumpulan yang sama)
+    const grp=nm=>/^SL /.test(nm)?'sl':/^ADX/.test(nm)?'adx':nm;const best={};
+    winners.forEach(nm=>{const g=grp(nm),sc=TFL.reduce((a,tk)=>a+out[tk].rows[nm].oos.wr,0);if(!best[g]||sc>best[g].sc)best[g]={nm,sc};});
+    const combo=Object.values(best).map(x=>x.nm);
+    if(combo.length>=2){for(const tk of TFL){$('resProg').textContent=`${tk}: menguji gabungan…`;await resSleep();
+      const p={};combo.forEach(nm=>Object.assign(p,out[tk].rows[nm].p));out[tk].rows['⭐ Gabungan yang lulus']=Object.assign(resStat(out[tk].run(p),cfg.rr,out[tk].splitT),{p});}}
+    renderResearch(out,TFL,pass,combo);$('resProg').textContent='Siap ✅ · '+TFL.map(t=>t+': '+out[t].info).join(' · ');}
+  catch(e){$('resProg').textContent='Gagal: '+(e.message||e);}finally{lock(false);$('resRun').disabled=false;}}
+function renderResearch(out,TFL,pass,combo){const base=tk=>out[tk].rows['Asas (setting sekarang)'];const names=Object.keys(out.M15.rows);
+  const dl=(v,b)=>{const d=v-b;return d>=0.5?`<span class="bull">+${d.toFixed(0)}</span>`:d<=-0.5?`<span class="bear">${d.toFixed(0)}</span>`:'<span class="k">0</span>';};
+  const cell=(tk,nm)=>{const x=out[tk].rows[nm],b=base(tk);if(!x)return'<td>—</td>';
+    return`<td style="white-space:nowrap"><b>${x.oos.wr.toFixed(0)}%</b> ${nm.startsWith('Asas')?'':dl(x.oos.wr,b.oos.wr)} · <b class="${x.oos.net>=0?'bull':'bear'}">${x.oos.net>=0?'+':''}${x.oos.net.toFixed(1)}R</b><br><span class="k">lama ${x.is.wr.toFixed(0)}% · ${x.is.net>=0?'+':''}${x.is.net.toFixed(0)}R · ${x.oos.n}+${x.is.n} sig · PF ${x.oos.pf.toFixed(2)}</span></td>`;};
+  const rows=names.map(nm=>{const ps=nm.startsWith('Asas')?null:pass(nm);const tag=ps==null?'<span class="pill n">asas</span>':ps>=2?`<span class="pill b">✅ lulus ${ps}/3</span>`:`<span class="pill s">✗ ${ps}/3</span>`;
+    return`<tr${nm.startsWith('⭐')?' style="background:rgba(212,175,55,.08)"':''}><td><b>${nm}</b><br>${tag}</td>${TFL.map(tk=>cell(tk,nm)).join('')}</tr>`;}).join('');
+  const hrs=TFL.map(tk=>`${tk}: jam lemah (MYT) ${out[tk].hours.length?out[tk].hours.map(h=>((h+8)%24)+':00').join(', '):'tiada'} · hari lemah ${out[tk].days.length?out[tk].days.map(d=>['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][d]).join(', '):'tiada'}`).join('<br>');
+  $('resOut').innerHTML=`<table style="font-size:12px"><thead><tr><th>Idea</th>${TFL.map(t=>`<th>${t}<br><span class="k">data baru</span></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <div class="help" style="margin-top:6px">Angka besar = <b>data baru (30%)</b>: kadar menang, beza dengan asas, jumlah R. Baris kecil = data lama. <b>Lulus</b> = kadar menang naik pada data lama <i>dan</i> baru, untung data baru tak jatuh lebih 20%, di ≥2 TF.${combo.length?'<br>Gabungan diuji: '+combo.join(' + '):''}<br>${hrs}</div>`;}
+$('resRun').onclick=runResearch;
+
 function lock(on){optRunning=on;$('optRun').disabled=$('optAll').disabled=on;}
 async function runOpt(){if(optRunning)return;if(!bars.length||busy||barsTf!==tf||barsSym!==sym){$('optProg').textContent='⏳ Data '+tf+' masih dimuatkan. Tunggu 2-3 saat dan tekan semula.';return;}
   lock(true);
   try{const len=+$('optLen').value;$('optProg').textContent='Memuatkan '+len+' candle '+tf+'…';
     let b2=len<=1600?bars:await longHistory(tf,len);if(b2.length<200)b2=bars;
-    const htf=await htfFor(tf).catch(()=>null);const combos=makeCombos(tf,!!htf,$('optSrc').value);
+    await prepBias();const htf=await htfFor(tf).catch(()=>null);const combos=makeCombos(tf,!!htf,$('optSrc').value);
     optRes=await runCombos(b2,tf,htf,combos,(i,n)=>$('optProg').textContent=`Menguji ${i}/${n}…`);
     optMode='one';$('optInfo').textContent=`${symName()} · ${dataInfo(b2,tf)} · 70% lama / 30% baru`;$('optProg').textContent='Siap ✓';renderOpt();
   }catch(e){$('optProg').textContent='Gagal: '+e.message;}finally{lock(false);}}
 async function runOptAll(){if(optRunning)return;lock(true);
   try{const len=+$('optLen').value,TFL=['M5','M15','H1'],per={},info=[];let base=null;
     for(const tk of TFL){$('optProg').textContent=`Memuatkan data ${tk}…`;const b2=await longHistory(tk,len);if(b2.length<200)throw new Error('data '+tk+' tak cukup');
-      const htf=await htfFor(tk).catch(()=>null);if(!base)base=makeCombos('M5',true,$('optSrc').value);
+      await prepBias();const htf=await htfFor(tk).catch(()=>null);if(!base)base=makeCombos('M5',true,$('optSrc').value);
       const res=await runCombos(b2,tk,htf,base,(i,n)=>$('optProg').textContent=`${tk}: menguji ${i}/${n}…`);
       per[tk]={};res.forEach(x=>per[tk][cKey(x.c)]=x);info.push(dataInfo(b2,tk));}
     optRes=base.map(c=>{const k=cKey(c),rows=TFL.map(t=>per[t][k]);return{c,tfs:rows,minR:Math.min(...rows.map(x=>x.net)),minOos:Math.min(...rows.map(x=>x.oos.net)),
@@ -965,10 +1022,11 @@ $('optBody').addEventListener('click',e=>{const b=e.target.closest('[data-oi]');
   banner('Setting baru dipakai: '+comboName(c)+' · TP '+c.rr+'R');});
 
 // ---------- KAEDAH AKTIF
-function methodParts(c){const p=[];p.push(srcName(c));if(c.pullback)p.push('Pullback');if(c.extFilter)p.push('Tak terlalu jauh');if(+c.lateConfirm)p.push('Sah lewat');if(c.reEntry)p.push('Masuk semula');if(c.requireZone)p.push('Zon');if(c.requireHTF)p.push('TF besar');if(c.requireBBMA)p.push('BBMA');
-  if(c.roomFilter)p.push('Ruang ke TP');if(c.sessLN)p.push('London+NY');if(c.asiaFilter)p.push('Tanpa Asia');if(c.bbwFilter)p.push('BB tak sempit');if(c.newsFilter)p.push('Tapis berita');p.push('TP '+c.rr+'R');p.push(c.slStruct?'SL struktur':'SL ATR');if(+c.beR)p.push('BE '+c.beR+'R');return p;}
-function renderMethod(){const isM=Object.keys(METHOD).every(k=>(+cfg[k]||0)===(+METHOD[k]||0))&&(cfg.entrySrc||'ema')==='ema';
-  const h='<span class="lab">Kaedah:</span>'+methodParts(cfg).map(x=>`<span>${x}</span>`).join('')+(isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah #4</span>':'');
+function methodParts(c){const p=[];p.push(srcName(c));if(c.pullback)p.push(c.pbDeep?'Pullback EMA13':'Pullback');if(c.extFilter)p.push('Tak terlalu jauh');if(+c.lateConfirm)p.push('Sah lewat');if(c.reEntry)p.push('Masuk semula');if(c.requireZone)p.push('Zon');if(c.requireHTF)p.push('TF besar');if(c.requireBBMA)p.push('BBMA');
+  if(c.roomFilter)p.push('Ruang ke TP');if(c.sessLN)p.push('London+NY');if(c.asiaFilter)p.push('Tanpa Asia');if(c.bbwFilter)p.push('BB tak sempit');if(c.newsFilter)p.push('Tapis berita');p.push(c.requireBias?'Wajib searah D1':'Label bias D1');p.push('TP '+c.rr+'R');p.push(c.slStruct?'SL struktur':'SL ATR');if(+c.beR)p.push('BE '+c.beR+'R');return p;}
+const nrm=v=>v===true?1:v===false||v==null||v===''?0:isNaN(+v)?String(v):+v;
+function renderMethod(){const isM=Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k]));
+  const h='<span class="lab">Kaedah:</span>'+methodParts(cfg).map(x=>`<span>${x}</span>`).join('')+(isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah v29</span>':'');
   $('vMethod').innerHTML=h;$('sMethod').innerHTML=h;}
 
 // ---------- GRAF EKUITI (jumlah R terkumpul)
@@ -1120,8 +1178,8 @@ function renderAllTf(){const o=allTfHtml();$('allTf').innerHTML=o.html;$('atfCou
   if(!$('viewSimple').hidden){$('sAllTf').innerHTML=o.html;$('satfCount').textContent=$('atfCount').textContent;$('satfCount').className=$('atfCount').className;}}
 function lastSigOf(r){const x=[...r.marks].reverse().find(m=>m.type==='buy'||m.type==='sell');return x?{d:x.type==='buy'?1:-1,t:x.t}:null;}
 async function loadMTF(force){if(!force&&Date.now()-mtfAt<120000)return;mtfAt=Date.now();
-  for(const k of Object.keys(TFS)){if(k===tf)continue;try{const c=await tfCandles(k,1000);const n=nowS();const cb=c.filter(b=>b.t+TFS[k]<=n+1);
-    const r=WaddeySZ.compute(cb,Object.assign({},cfg,{tfSec:TFS[k],newsT:newsTimes()}),Math.max(100,cb.length-200));logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now()};}catch(e){}}
+  const bias=await d1Bias().catch(()=>null);for(const k of Object.keys(TFS)){if(k===tf)continue;try{const c=await tfCandles(k,1000);const n=nowS();const cb=c.filter(b=>b.t+TFS[k]<=n+1);
+    const r=WaddeySZ.compute(cb,Object.assign({},cfg,{tfSec:TFS[k],bias:biasFor(k,bias),newsT:newsTimes()}),Math.max(100,cb.length-200));logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now()};}catch(e){}}
   if(R){render();renderBars();}if(!$('viewLog').hidden)renderLog();}
 
 // ---------- notifikasi (bila app dibuka)
@@ -1148,7 +1206,8 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     all=got;const n=nowS();bars=all.filter(b=>b.t+TFS[tf]<=n+1);barsTf=tf;barsSym=sym;
     if(bars.length<80)throw new Error('data tak cukup');
     const htf=await htfDirs().catch(()=>null);   // sentiasa ambil: perlu untuk gred setup BBMA
-    R=WaddeySZ.compute(bars,Object.assign({},cfg,{tfSec:TFS[tf],htf,newsT:newsTimes()}),1500);
+    const bias=await d1Bias().catch(()=>null);
+    R=WaddeySZ.compute(bars,Object.assign({},cfg,{tfSec:TFS[tf],htf,bias:biasFor(tf,bias),newsT:newsTimes()}),1500);
     cs.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));
     const z=all[all.length-1];cur={time:z.t,open:z.o,high:z.h,low:z.l,close:z.c};
     lastDataAt=Date.now();if(liveHit&&!(R.pos&&liveHit.key===(R.pos.t+'|'+R.pos.entry)))liveHit=null;
@@ -1187,8 +1246,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();
 $('sym').onchange=async()=>{sym=$('sym').value;store.set('sym',sym);if(tickSub){try{await send({forget:tickSub})}catch(e){}tickSub=null;}cur=null;live=null;lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;refresh(true);};
 
 // ---------- setting
-const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah #4)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['rr','Risk:Reward (TP akhir)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
- ['Penapis','h'],['requireZone','Wajib: signal di zon Supply/Demand','b'],['requireBBMA','Wajib: signal searah trend BBMA','b'],['requireHTF','Wajib: TF besar searah (EMA 5/13)','b'],['roomFilter','Ruang ke TP: tiada zon lawan sebelum TP','b'],['pullback','Entry pullback (tunggu harga tarik balik)','b'],['sessLN','Sesi London + New York sahaja (15:00–01:00 MYT)','b'],['extFilter','Buang signal bila harga terlalu jauh','b'],['lateConfirm','Pengesahan lewat: silang EMA pada candle lawan, tunggu X candle searah (0 = tutup, cadangan 2)','n'],['reEntry','Masuk semula ikut trend: harga tarik balik sentuh EMA5 & tutup searah (lebih banyak signal, kurang hari kosong)','b'],['bbwFilter','Buang signal bila Bollinger Band terlalu sempit','b'],['zoneBars','Zon disentuh dalam X bar','n'],
+const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah #4 lama)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE BBMA (kaedah v29)'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['rr','Risk:Reward (TP akhir)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
+ ['Penapis','h'],['requireZone','Wajib: signal di zon Supply/Demand','b'],['requireBBMA','Wajib: signal searah trend BBMA','b'],['requireHTF','Wajib: TF besar searah (EMA 5/13)','b'],['roomFilter','Ruang ke TP: tiada zon lawan sebelum TP','b'],['pullback','Entry pullback (tunggu harga tarik balik)','b'],['pbDeep','Pullback dalam: tunggu harga sampai EMA13 (v29)','b'],['pbBars','Pullback: tempoh tunggu (candle)','n'],['requireBias','Wajib searah bias D1 (harga vs EMA50 D1). Kadar menang naik, tapi signal kurang separuh','b'],['sessLN','Sesi London + New York sahaja (15:00–01:00 MYT)','b'],['extFilter','Buang signal bila harga terlalu jauh','b'],['lateConfirm','Pengesahan lewat: silang EMA pada candle lawan, tunggu X candle searah (0 = tutup, cadangan 2)','n'],['reEntry','Masuk semula ikut trend: harga tarik balik sentuh EMA5 & tutup searah (lebih banyak signal, kurang hari kosong)','b'],['reGap','Masuk semula: jarak minimum antara signal (candle)','n'],['reMinBars','Masuk semula: candle minimum selepas silang EMA','n'],['bbwFilter','Buang signal bila Bollinger Band terlalu sempit','b'],['zoneBars','Zon disentuh dalam X bar','n'],
  ['Zon','h'],['maxSupply','Max zon Supply','n'],['maxDemand','Max zon Demand','n'],['minZH','Tinggi zon minimum (x ATR)','n'],['maxZH','Tinggi zon maksimum (x ATR)','n'],
  ['BBMA','h'],['bbLen','Bollinger period','n'],['bbDev','Bollinger deviation','n'],['bbEma','EMA trend','n'],['reCooldown','Jarak minimum RE (bar)','n'],
  ['Sesi','h'],['newsFilter','Tapis berita: tiada signal baru 30 minit sebelum & selepas berita USD impak tinggi','b'],['asiaFilter','Sembunyi signal sesi Asia (08:00–15:00 MYT, TF H1 ke bawah)','b'],

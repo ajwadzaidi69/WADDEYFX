@@ -18,6 +18,11 @@ const DEF = {
   beR: 0,
   roomFilter: false, pullback: false, pbBars: 3, sessLN: false, extFilter: false, extCandleATR: 2.0, extEmaATR: 3.0, bbwFilter: false,   // breakeven: alih SL ke entry selepas untung X R (0 = tiada)
   requireHTF: false, htf: null,   // htf: [{t: masa tutup candle TF besar, d: 1/-1}] untuk penapis TF besar
+  noInv: false,   // true: signal arah lawan TIDAK tutup trade berjalan (biar sampai TP/SL)
+  badHours: null, badDays: null,   // jam UTC (0-23) / hari UTC (0=Ahad) tanpa signal baru
+  adxMin: 0, volLo: 0, volHi: 0,   // ADX(14) minimum; ATR / purata ATR 100 candle mesti antara volLo..volHi (0 = tutup)
+  pbDeep: false,   // pullback lebih dalam: tunggu harga sampai EMA13
+  bias: null, requireBias: false,   // v29: bias D1 [{t: masa tutup candle D1, d: 1/-1}] (harga vs EMA50 D1). Label 'Searah D1' / 'Lawan D1'; requireBias = sekat signal lawan D1
   asiaFilter: false, tfSec: 300   // asiaFilter: sembunyi signal BUY/SELL 00:00-07:00 UTC (08:00-15:00 MYT) untuk TF H1 ke bawah
 };
 
@@ -37,6 +42,20 @@ function compute(bars, cfgIn, startBars) {
     vs += V[i]; if (i >= P.volMa) vs -= V[i - P.volMa];
     VM[i] = i >= P.volMa - 1 ? vs / P.volMa : 0;
   }
+  // ADX(14) Wilder & nisbah ATR / purata ATR 100 candle (hanya bila penapis dipakai)
+  const ADX = new Float64Array(N), VR = new Float64Array(N);
+  if (P.adxMin > 0) {
+    let tr14 = 0, pdm14 = 0, mdm14 = 0, adx = 0;
+    for (let i = 1; i < N; i++) {
+      const up = H[i] - H[i - 1], dn = L[i - 1] - L[i];
+      const pdm = up > dn && up > 0 ? up : 0, mdm = dn > up && dn > 0 ? dn : 0;
+      const tr = Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1]));
+      tr14 = tr14 - tr14 / 14 + tr; pdm14 = pdm14 - pdm14 / 14 + pdm; mdm14 = mdm14 - mdm14 / 14 + mdm;
+      const pdi = tr14 ? 100 * pdm14 / tr14 : 0, mdi = tr14 ? 100 * mdm14 / tr14 : 0, dx = pdi + mdi ? 100 * Math.abs(pdi - mdi) / (pdi + mdi) : 0;
+      adx = i < 28 ? (adx * (i - 1) + dx) / i : (adx * 13 + dx) / 14; ADX[i] = adx;
+    }
+  }
+  if (P.volLo > 0 || P.volHi > 0) { let s = 0; for (let i = 0; i < N; i++) { s += A[i]; if (i >= 100) s -= A[i - 100]; VR[i] = A[i] / (s / Math.min(i + 1, 100)); } }
   // BBMA
   const lw = (x, i, n) => { const m = Math.min(n, i + 1); let a = 0, d = 0; for (let j = 0; j < m; j++) { const w = m - j; a += x[i - j] * w; d += w; } return a / d; };
   const UP = [], MD = [], LO = [], MHF = [], MHS = [], MLF = [], MLS = [], E50 = [], BTr = []; const ae = 2 / (P.bbEma + 1);
@@ -98,6 +117,8 @@ function compute(bars, cfgIn, startBars) {
   // arah TF besar pada masa candle k tutup (candle TF besar yang sudah tutup sahaja, tiada repaint)
   const HT = P.htf && P.htf.length ? P.htf : null; let hi0 = 0;
   const htfDir = tClose => { if (!HT) return 0; while (hi0 + 1 < HT.length && HT[hi0 + 1].t <= tClose) hi0++; return HT[hi0].t <= tClose ? HT[hi0].d : 0; };
+  const BS = P.bias && P.bias.length ? P.bias : null; let bi0 = 0;
+  const biasDir = tClose => { if (!BS) return 0; while (bi0 + 1 < BS.length && BS[bi0 + 1].t <= tClose) bi0++; return BS[bi0].t <= tClose ? BS[bi0].d : 0; };
   let lastFlags = {}; let pend = null, seqB = null, seqS = null;
   let crossK = -1e9, crossD = 0, crossUsed = true, lastReEnB = -1e9, lastReEnS = -1e9;
   const NW = P.newsFilter && P.newsT && P.newsT.length ? P.newsT.slice().sort((a, b) => a - b) : null;
@@ -150,7 +171,7 @@ function compute(bars, cfgIn, startBars) {
     if (lenB || csaS) seqB = null; if (lenS || csaB) seqS = null;
     // gred: TF besar searah + zon disentuh + dekat EMA50 (<= nearE50 ATR)
     const zBuy = k - lastDemTouch <= P.zoneBars, zSell = k - lastSupTouch <= P.zoneBars;
-    const hdK = htfDir(T[k] + P.tfSec), nearE = Math.abs(C[k] - E50[k]) <= P.nearE50 * A[k];
+    const hdK = htfDir(T[k] + P.tfSec), bdK = biasDir(T[k] + P.tfSec), nearE = Math.abs(C[k] - E50[k]) <= P.nearE50 * A[k];
     const why = d => ({ htf: HT ? hdK === d : false, zone: d > 0 ? zBuy : zSell, near: nearE });
     const gradeOf = wy => { const n = (wy.htf ? 1 : 0) + (wy.zone ? 1 : 0) + (wy.near ? 1 : 0); return n >= 3 ? 3 : n === 2 ? 2 : 1; };
     const wyB = why(1), wyS = why(-1), gB = gradeOf(wyB), gS = gradeOf(wyS);
@@ -193,8 +214,17 @@ function compute(bars, cfgIn, startBars) {
     if (P.requireZone) { buy = buy && zBuy; sell = sell && zSell; }
     if (P.requireBBMA) { buy = buy && BTr[k] === 1; sell = sell && BTr[k] === -1; }
     if (P.requireHTF && HT) { buy = buy && hdK === 1; sell = sell && hdK === -1; }
+    if (P.requireBias && BS) { buy = buy && bdK === 1; sell = sell && bdK === -1; }
     if (P.asiaFilter && P.tfSec <= 3600) { const hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); if (hh >= 0 && hh < 7) { buy = false; sell = false; } }
     if (NW && (buy || sell) && inNews(T[k] + P.tfSec)) { buy = false; sell = false; newsBlk = true; }
+    if (buy || sell) {
+      const tc = new Date((T[k] + P.tfSec) * 1000), hh = tc.getUTCHours(), dd = tc.getUTCDay();
+      let blk = (P.badHours && P.badHours.includes(hh)) || (P.badDays && P.badDays.includes(dd));
+      if (P.adxMin > 0 && ADX[k] < P.adxMin) blk = true;
+      if (P.volLo > 0 && VR[k] < P.volLo) blk = true;
+      if (P.volHi > 0 && VR[k] > P.volHi) blk = true;
+      if (blk) { buy = false; sell = false; }
+    }
 
     // ---- penapis tambahan (dipilih melalui Uji Strategi)
     if (P.sessLN && P.tfSec <= 3600) { const hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); if (hh < 7 || hh >= 17) { buy = false; sell = false; } }
@@ -229,9 +259,10 @@ function compute(bars, cfgIn, startBars) {
       tpLv = []; tpHit = []; for (let i = 1; i <= Math.floor(P.rr) - 1; i++) { tpLv.push(entry + d * posRisk * i); tpHit.push(false); }
       inPos = true; posType = d; posBar = k; opened = { d, tags };
     };
-    const sigTags = d => { const t = []; const kd = d > 0 ? kindB : kindS; if (kd) t.push(kd); if (d > 0) { if (zBuy) t.push('Demand ' + lastDemStr); if (BTr[k] === 1) t.push('BBMA naik'); } else { if (zSell) t.push('Supply ' + lastSupStr); if (BTr[k] === -1) t.push('BBMA turun'); } return t; };
+    const sigTags = d => { const t = []; const kd = d > 0 ? kindB : kindS; if (kd) t.push(kd); if (BS && bdK) t.push(bdK === d ? 'Searah D1' : 'Lawan D1'); if (d > 0) { if (zBuy) t.push('Demand ' + lastDemStr); if (BTr[k] === 1) t.push('BBMA naik'); } else { if (zSell) t.push('Supply ' + lastSupStr); if (BTr[k] === -1) t.push('BBMA turun'); } return t; };
 
     // ---- entry pullback: isi order yang menunggu
+    if (pend && P.noInv && inPos) pend = null;
     if (pend && !(inPos && posType === pend.d)) {
       const d = pend.d;
       if (k - pend.k0 > P.pbBars || (d > 0 ? L[k] <= pend.sl0 : H[k] >= pend.sl0)) pend = null;
@@ -245,11 +276,12 @@ function compute(bars, cfgIn, startBars) {
     for (const d of [1, -1]) {
       if (!(d > 0 ? buy : sell)) continue;
       if (inPos && posType === d) continue;
+      if (P.noInv && inPos) continue;
       if (opened) continue;
       const zT = d > 0 ? zBuy : zSell;
       if (P.pullback) {
         // tunggu harga tarik balik ke EMA 5 atau 50% candle signal (mana lebih dekat)
-        const mid = (H[k] + L[k]) / 2, level = d > 0 ? Math.max(EF[k], mid) : Math.min(EF[k], mid);
+        const mid = (H[k] + L[k]) / 2, level = P.pbDeep ? ES[k] : d > 0 ? Math.max(EF[k], mid) : Math.min(EF[k], mid);
         const sl0 = d > 0 ? L[k] - A[k] * P.slMult : H[k] + A[k] * P.slMult;
         if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) { pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
       }
