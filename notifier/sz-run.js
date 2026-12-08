@@ -95,6 +95,9 @@ async function main() {
     try { const j = JSON.parse(v); (Array.isArray(j) ? j : [j]).forEach(x => { if (x && x.endpoint) subs.push(x); }); }
     catch (e) { console.log('Kod dalam secret ' + k + ' tidak sah (salin semula dari app):', e.message); }
   }
+  // Kod tambahan dalam repo: notifier/push-subs.json (kod langganan sahaja; tanpa kunci VAPID rahsia ia tidak boleh dipakai untuk hantar notifikasi)
+  try { const f = JSON.parse(fs.readFileSync(path.join(__dirname, 'push-subs.json'), 'utf8')); (Array.isArray(f) ? f : [f]).forEach(x => { if (x && x.endpoint && x.keys) subs.push({ endpoint: x.endpoint, expirationTime: x.expirationTime || null, keys: x.keys }); }); }
+  catch (e) { if (e.code !== 'ENOENT') console.log('push-subs.json tidak sah:', e.message); }
   const seen = new Set(); subs = subs.filter(x => !seen.has(x.endpoint) && seen.add(x.endpoint));
   if (!subs.length) { console.log('Tiada kod notifikasi yang sah.'); process.exitCode = 1; return; }
   const state = readState(); writeState(state);

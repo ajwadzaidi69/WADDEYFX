@@ -1,0 +1,11 @@
+[
+ {
+  "nama": "Android",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/fFSXshu6jMA:APA91bHu6mVISqma9gJJtGNceXAvCVUf7JPTiaHIwhtF_ky_whJmUYL58I-0ecswysvYmYotGu51d2hEjGM7tfwvh7gyP6Qq4p04OPwkfTH2GR2IiKLDqRDFmhVoB5oNR92kWoQbbpeW",
+  "expirationTime": null,
+  "keys": {
+   "p256dh": "BMMgQrFv2D2h3FQr75S4yiTE7MPcia8xA1u0-vNDJ8egeR8Wag2HD1ozLlxv9r6JO3xM2nM42t74COjfcn70fTE",
+   "auth": "lu2kLWmUT1t1gQkY2Au55w"
+  }
+ }
+]
