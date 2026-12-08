@@ -36,6 +36,9 @@ jobs:
         working-directory: notifier
         env:
           PUSH_SUB_SZ: ${{ secrets.PUSH_SUB_SZ }}
+          PUSH_SUB_ANDROID: ${{ secrets.PUSH_SUB_ANDROID }}
+          PUSH_SUB_IPHONE: ${{ secrets.PUSH_SUB_IPHONE }}
+          PUSH_SUB_EXTRA: ${{ secrets.PUSH_SUB_EXTRA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SZ_SYMBOL: ${{ vars.SZ_SYMBOL }}
           SZ_TFS: ${{ vars.SZ_TFS }}

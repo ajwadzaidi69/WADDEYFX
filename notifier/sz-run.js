@@ -77,7 +77,7 @@ async function sendAll(subs, payload) {
   for (const s of subs) {
     try { await webpush.sendNotification(s, JSON.stringify(payload), { TTL: 1800, urgency: 'high' }); ok++; }
     catch (e) {
-      if (e.statusCode === 404 || e.statusCode === 410) console.log('Kod notifikasi sudah tamat. Aktifkan semula dalam app dan kemas kini secret PUSH_SUB_SZ.');
+      if (e.statusCode === 404 || e.statusCode === 410) console.log('Kod notifikasi sudah tamat (' + (s.endpoint || '').slice(8, 40) + '…). Aktifkan semula dalam app dan simpan kod baru dalam secret PUSH_SUB_ANDROID / PUSH_SUB_IPHONE.');
       else console.log('Gagal hantar:', e.statusCode || '', e.body || e.message);
     }
   }
@@ -87,7 +87,16 @@ async function sendAll(subs, payload) {
 async function main() {
   if (!process.env.VAPID_PRIVATE || !process.env.PUSH_SUB_SZ) { console.log('Secret VAPID_PRIVATE atau PUSH_SUB_SZ belum diisi.'); process.exitCode = 1; return; }
   webpush.setVapidDetails(SUBJECT, VAPID_PUBLIC, process.env.VAPID_PRIVATE.trim());
-  let subs = JSON.parse(process.env.PUSH_SUB_SZ); if (!Array.isArray(subs)) subs = [subs];
+  // Kod notifikasi: PUSH_SUB_SZ (senarai asal) + slot tambahan PUSH_SUB_ANDROID / PUSH_SUB_IPHONE / PUSH_SUB_EXTRA.
+  // Satu kod rosak tidak menjejaskan yang lain; kod sama (endpoint sama) dihantar sekali sahaja.
+  let subs = [];
+  for (const k of ['PUSH_SUB_SZ', 'PUSH_SUB_ANDROID', 'PUSH_SUB_IPHONE', 'PUSH_SUB_EXTRA']) {
+    const v = (process.env[k] || '').trim(); if (!v) continue;
+    try { const j = JSON.parse(v); (Array.isArray(j) ? j : [j]).forEach(x => { if (x && x.endpoint) subs.push(x); }); }
+    catch (e) { console.log('Kod dalam secret ' + k + ' tidak sah (salin semula dari app):', e.message); }
+  }
+  const seen = new Set(); subs = subs.filter(x => !seen.has(x.endpoint) && seen.add(x.endpoint));
+  if (!subs.length) { console.log('Tiada kod notifikasi yang sah.'); process.exitCode = 1; return; }
   const state = readState(); writeState(state);
 
   if (String(process.env.TEST) === 'true') {
