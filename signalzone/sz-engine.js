@@ -111,7 +111,7 @@ function compute(bars, cfgIn, startBars) {
 
   // ---- gelung utama
   const S = Math.max(3, N - (startBars || 1500));
-  const Mk = []; let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false;
+  const Mk = []; let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
   const ZDT = new Uint8Array(N), ZST = new Uint8Array(N);   // candle menyentuh zon Demand / Supply
   let lastDemTouch = -1e9, lastSupTouch = -1e9, lastDemStr = '', lastSupStr = '', lastReB = -1e9, lastReS = -1e9, lastDemBot = 0, lastSupTop = 0;
   // arah TF besar pada masa candle k tutup (candle TF besar yang sudah tutup sahaja, tiada repaint)
@@ -257,7 +257,7 @@ function compute(bars, cfgIn, startBars) {
       if (inPos && posType === -d) { inv = true; invType = -d; inPos = false; }
       entry = pl.e; sl = pl.sl; tp = pl.tp; posRisk = pl.risk; beDone = false;
       tpLv = []; tpHit = []; for (let i = 1; i <= Math.floor(P.rr) - 1; i++) { tpLv.push(entry + d * posRisk * i); tpHit.push(false); }
-      inPos = true; posType = d; posBar = k; opened = { d, tags };
+      inPos = true; posType = d; posBar = k; opened = { d, tags }; posTags = tags || [];
     };
     const sigTags = d => { const t = []; const kd = d > 0 ? kindB : kindS; if (kd) t.push(kd); if (BS && bdK) t.push(bdK === d ? 'Searah D1' : 'Lawan D1'); if (d > 0) { if (zBuy) t.push('Demand ' + lastDemStr); if (BTr[k] === 1) t.push('BBMA naik'); } else { if (zSell) t.push('Supply ' + lastSupStr); if (BTr[k] === -1) t.push('BBMA turun'); } return t; };
 
@@ -319,7 +319,7 @@ function compute(bars, cfgIn, startBars) {
   return {
     ZDT, ZST, T, O, H, L, C, A, EF, ES, UP, MD, LO, MHF, MHS, MLF, MLS, E50, BTr, S,
     sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, last: lastFlags,
-    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone } : null,
+    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice() } : null,
     pend: (pend && P.pbBars - (N - 1 - pend.k0) > 0) ? { dir: pend.d, level: pend.level, sl: pend.sl0, t: T[pend.k0], left: P.pbBars - (N - 1 - pend.k0), tags: pend.tags } : null,
     trend: EF[k] > ES[k] ? 1 : -1, bbma: BTr[k]
   };

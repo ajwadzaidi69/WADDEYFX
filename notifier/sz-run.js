@@ -179,7 +179,7 @@ async function main() {
       if (m.type === 'buy' || m.type === 'sell') {
         const d = m.type === 'buy' ? 'BUY' : 'SELL';
         const KIND = ['Sah lewat', 'Masuk semula'], kind = m.tags.find(t => KIND.includes(t)), lawan = m.tags.includes('Lawan D1'), tg = m.tags.filter(t => !KIND.includes(t) && t !== 'Lawan D1');
-        const sup = (kind ? kind + ' · ' : '') + (tg.length ? tg.join(' · ') : 'EMA sahaja') + (lawan ? '\n⚠️ Lawan arah D1: kadar menang lebih rendah' : '');
+        const sup = (kind ? kind + ' · ' : '') + (tg.length ? tg.map(t => t === 'Searah D1' ? '⭐ Searah D1' : t).join(' · ') : 'EMA sahaja') + (lawan ? '\n⚠️ Lawan arah D1: kadar menang lebih rendah' : '');
         const stars = tg.length >= 2 ? '⭐⭐⭐' : tg.length === 1 ? '⭐⭐' : '⭐';
         const st = fresh.find(x => x.k === m.k && x.type === (m.type === 'buy' ? 'bbB' : 'bbS'));
         const stTxt = st ? `\n${st.lengkap ? '⭐ Setup BBMA lengkap' : 'Setup BBMA'}: ${st.list.join(' · ')} ${'⭐'.repeat(st.grade)}` : '';
