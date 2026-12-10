@@ -153,7 +153,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 }
 @media (max-width:1099px){#chartWrap{height:400px;flex:none}
   /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
-  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}#verdictCard{order:2}.dchart{order:3}#tradeCard{order:4}#allTfCard{order:5}#planCard{order:6}.dtabs{order:7}}
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}#sumCard{order:2}.dchart{order:3}#allTfCard{order:5}#planCard{order:6}.dtabs{order:7}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
 .method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -255,6 +255,14 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .pcond{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.45}.pcond b{font-family:var(--mono)}
 .plv{display:flex;flex-wrap:wrap;gap:6px}.plv span{font:600 11px 'Inter',system-ui;background:var(--card2);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:4px 8px}.plv b{font-family:var(--mono)}
 .lotline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px}.lotline .ico{color:var(--gold)}.lotline b{font:800 14px var(--mono)}.lotline a{color:var(--gold2)}#nStat .ico{margin-right:3px}
+#sumCard{padding:10px 12px 12px}
+.sumtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.sumtabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 9px;border-radius:11px;background:var(--card2);border:1px solid var(--line);text-align:left;min-width:0;cursor:pointer}
+.sumtabs button .k{font-size:10.5px;letter-spacing:.3px;text-transform:uppercase;font-weight:700}
+.sumtabs button b{font-size:12.5px;font-weight:800;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.sumtabs button.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(243,210,122,.12),rgba(243,210,122,.03));box-shadow:0 0 0 1px rgba(243,210,122,.25) inset}
+.spane{background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0}
+.spane>.ttl{margin-bottom:6px}.spane>.ttl h2{display:none}
 </style>
 </head>
 <body>
@@ -321,8 +329,14 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <div class="tf3"><div class="k">ATR (purata gerakan)</div><div id="atr" class="timer">—</div><div class="k">setiap candle</div></div>
   </div>
 
-  <!-- KEPUTUSAN -->
-  <div class="card verdict" id="verdictCard">
+  <!-- RINGKASAN (v35): keputusan + signal aktif + zon dalam satu kotak -->
+  <div class="card" id="sumCard">
+  <div class="sumtabs" id="sumTabs">
+    <button data-s="v"><span class="k">Keputusan</span><b id="smV">—</b></button>
+    <button data-s="t"><span class="k">Signal aktif</span><b id="smT">—</b></button>
+    <button data-s="z"><span class="k">Zon terdekat</span><b id="smZ">—</b></button>
+  </div>
+  <div class="card verdict spane" id="verdictCard" data-sp="v">
     <div class="ttl"><h2>Keputusan sekarang</h2><span class="sp"></span><span id="vTime" class="k"></span></div>
     <div id="vMethod" class="method"></div>
     <div class="vhead">
@@ -338,10 +352,12 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <button id="vMore" class="vmore">Lihat butiran ▾</button>
   </div>
 
-  <!-- TRADE AKTIF -->
-  <div class="card" id="tradeCard">
+  <div class="card spane" id="tradeCard" data-sp="t" hidden>
     <div class="ttl"><h2>Signal aktif</h2><span class="sp"></span><span id="tStatus" class="pill n">—</span></div>
     <div id="tBody"></div>
+  </div>
+  <div class="card spane" id="zoneCard" data-sp="z" hidden><div id="zones"></div>
+    <div class="help">Jarak diukur dari harga sekarang. STRONG = zon paling dipercayai.</div></div>
   </div>
 
   <!-- TRADE SEMUA TF -->
@@ -394,10 +410,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
       <div class="help">Ujian: masuk di harga tutup candle corak, SL 1 ATR, TP 1 ATR, dalam 30 candle. 50% = sama macam teka. ✓ = terbukti (≥55% dengan ≥20 kali): hanya corak terbukti dipaparkan dengan pilihan "Corak: terbukti sahaja". "Di zon" = corak BUY dalam zon Demand / corak SELL dalam zon Supply. "Lokasi baik" = BUY di BB bawah / SELL di BB atas.</div></details>
     <div class="help">Bacaan ini dikira automatik oleh app (percuma). Ia sokongan sahaja, bukan signal entry. Tekan <b>Salin untuk AI</b> kemudian tampal dalam app Claude untuk pendapat lebih mendalam.</div>
   </div>
-  <div class="grid2">
-    <!-- ZON -->
-    <div class="card"><div class="ttl"><h2>Zon Supply &amp; Demand</h2></div><div id="zones"></div>
-      <div class="help">Jarak diukur dari harga sekarang. STRONG = zon paling dipercayai.</div></div>
+  <div>
     <!-- BBMA -->
     <div class="card"><div class="ttl"><h2>BBMA</h2><span class="sp"></span><span id="bbTrend" class="pill n">—</span></div>
       <div id="bbState" style="margin-bottom:8px"></div><div class="k" style="margin-bottom:4px">Setup terkini <span class="k">(★ = gred: TF besar searah, di zon, dekat EMA50)</span></div><div id="bbSetups"></div>
@@ -526,7 +539,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v34 · 10 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v35 · 10 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -870,7 +883,7 @@ function computePat(){try{const cp=WaddeyPat.candles(R);PAT={cp,ch:WaddeyPat.cha
 function render(){const k=R.C.length-1,an=analyse();
   // keputusan
   const vc=$('verdictCard');const col=an.d>0?'var(--bull)':an.d<0?'var(--bear)':'var(--mut)';
-  vc.style.borderColor=an.d>0?'rgba(34,197,94,.5)':an.d<0?'rgba(239,68,68,.5)':'var(--line)';
+  $('sumCard').style.borderColor=vc.style.borderColor=an.d>0?'rgba(34,197,94,.5)':an.d<0?'rgba(239,68,68,.5)':'var(--line)';
   $('vBig').textContent=an.big;$('vBig').style.color=col;
   $('vMeter').className='meter '+(an.d<0?'s':'b');[...$('vMeter').children].forEach((x,i)=>x.classList.toggle('on',i<an.sc));
   $('vScore').innerHTML=`<span style="color:${col}">${an.sc}</span><span class="mut">/${an.max}</span>`;
@@ -886,6 +899,7 @@ function render(){const k=R.C.length-1,an=analyse();
   // zon
   const zl=[...R.sup.map(z=>Object.assign({s:1},z)),...R.dem.map(z=>Object.assign({s:0},z))].sort((a,b)=>b.top-a.top);
   const c=an.c;
+  window._zs={zl,c,a:an.a};sumTiles();
   $('zones').innerHTML=zl.length?zl.map(z=>{const d=c>z.top?c-z.top:c<z.bot?z.bot-c:0;const inside=d===0;
     return `<div class="zrow"><span class="ztag" style="background:${z.s?'#f97316':'#0a7aff'}">${z.s?'SUPPLY':'DEMAND'} ${z.rank}</span>
     <div><div class="v">${fx(z.bot)} – ${fx(z.top)}<span class="str ${z.strength}">${z.strength}</span></div><div class="k">${inside?'<b class="gold">Harga dalam zon sekarang</b>':(z.s?'Atas':'Bawah')+' harga · '+fxd(d)+' ('+(d/an.a).toFixed(1)+' ATR)'}</div></div>
@@ -1226,6 +1240,19 @@ $('fsBtn').onclick=()=>{const c=document.querySelector('.chartcard');const on=!c
   try{if(on&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});else if(!on&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
   setTimeout(sizeAll,60);};
 // keputusan ringkas (telefon)
+
+// ---- v35: kotak ringkasan (Keputusan / Signal aktif / Zon terdekat)
+function sumShow(t){document.querySelectorAll('#sumCard [data-sp]').forEach(p=>p.hidden=p.dataset.sp!==t);document.querySelectorAll('#sumTabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===t));store.set('sumTab',t);}
+function sumTiles(){try{
+  const vb=$('vBig'),ts=$('tStatus');
+  if(vb){$('smV').textContent=vb.textContent||'—';$('smV').style.color=vb.style.color||'';}
+  if(ts){const t=ts.textContent||'—';$('smT').textContent=t.replace('Menunggu pullback','Menunggu PB');$('smT').style.color=/\bb\b/.test(ts.className)?'var(--bull)':/\bs\b/.test(ts.className)?'var(--bear)':'';}
+  const z=window._zs;if(z&&z.zl){let best=null;z.zl.forEach(q=>{const d=z.c>q.top?z.c-q.top:z.c<q.bot?q.bot-z.c:0;if(!best||d<best.d)best={q,d};});
+    const el=$('smZ');if(!best){el.textContent='Tiada zon';el.style.color='';}
+    else{const q=best.q;el.textContent=(q.s?'Supply ':'Demand ')+q.rank+' · '+(best.d===0?'dalam zon':fxd(best.d)+(q.s?' ↑':' ↓'));el.style.color=q.s?'#f97316':'#3b9bff';}}
+}catch(e){}}
+document.querySelectorAll('#sumTabs button').forEach(b=>b.onclick=()=>sumShow(b.dataset.s));
+sumShow(store.get('sumTab','v'));setInterval(sumTiles,1500);
 const vc=$('verdictCard');if(window.innerWidth<1100&&store.get('vOpen',false)!==true)vc.classList.add('compact');
 const setMore=()=>{$('vMore').textContent=vc.classList.contains('compact')?'Lihat butiran ▾':'Sembunyi butiran ▴';};setMore();
 $('vMore').onclick=()=>{vc.classList.toggle('compact');store.set('vOpen',!vc.classList.contains('compact'));setMore();};
@@ -1389,7 +1416,7 @@ function notify(){const f=R.last||{};let msg='';const k=R.T[R.T.length-1];
   else if(f.news)msg='Signal disekat: berita USD impak tinggi dalam 30 minit. Jangan buka trade baru.';
   else if(st)msg=stTxt(st);
   if(!msg)return;const key=sym+tf+k+msg;if(key===lastAlertKey)return;const first=lastAlertKey==='';lastAlertKey=key;store.set('lastAlert',key);if(first)return;
-  if(f.buy||f.sell)['verdictCard','tradeCard'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');});
+  if(f.buy||f.sell)sumShow('t');['sumCard'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');});
   const full=`${symName()} ${tf}: ${msg}`;banner('🔔 '+full);beep(f.sl?'sl':f.tp?'tp':'sig');
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}
   try{if('Notification'in window&&Notification.permission==='granted'){(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null)).then(r=>r?r.showNotification('Waddey Signal Zone',{body:full,icon:'icon-192.png',tag:'wsz'}):new Notification('Waddey Signal Zone',{body:full}));}}catch(e){}}
