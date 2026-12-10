@@ -72,11 +72,13 @@ function client(ws) {
     ws.send(JSON.stringify(obj));
   });
 }
+let DEAD = null;   // kod notifikasi yang dah tamat (disimpan dalam rekod, terus diabaikan)
 async function sendAll(subs, payload) {
   let ok = 0;
   for (const s of subs) {
     try { await webpush.sendNotification(s, JSON.stringify(payload), { TTL: 1800, urgency: 'high' }); ok++; }
     catch (e) {
+      if ((e.statusCode === 404 || e.statusCode === 410) && DEAD && !DEAD.includes(s.endpoint)) DEAD.push(s.endpoint);
       if (e.statusCode === 404 || e.statusCode === 410) console.log('Kod notifikasi sudah tamat (' + (s.endpoint || '').slice(8, 40) + '…). Aktifkan semula dalam app dan simpan kod baru dalam secret PUSH_SUB_ANDROID / PUSH_SUB_IPHONE.');
       else console.log('Gagal hantar:', e.statusCode || '', e.body || e.message);
     }
@@ -100,10 +102,12 @@ async function main() {
   catch (e) { if (e.code !== 'ENOENT') console.log('push-subs.json tidak sah:', e.message); }
   const seen = new Set(); subs = subs.filter(x => !seen.has(x.endpoint) && seen.add(x.endpoint));
   if (!subs.length) { console.log('Tiada kod notifikasi yang sah.'); process.exitCode = 1; return; }
-  const state = readState(); writeState(state);
+  const state = readState(); state.dead = Array.isArray(state.dead) ? state.dead.slice(-20) : []; DEAD = state.dead;
+  { const n0 = subs.length; subs = subs.filter(x => !state.dead.includes(x.endpoint)); if (n0 !== subs.length) console.log('Abaikan ' + (n0 - subs.length) + ' kod notifikasi yang dah tamat.'); }
+  writeState(state);
 
   if (String(process.env.TEST) === 'true') {
-    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Ujian berjaya ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' });
+    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Ujian berjaya ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
     return;
   }
 
