@@ -1,0 +1,40 @@
+name: Waddey Laporan Mingguan
+
+on:
+  schedule:
+    - cron: '13 13 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: waddey-weekly
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang web-push
+        working-directory: notifier
+        run: npm install --no-audit --no-fund --silent
+      - name: Jalankan (weekly)
+        working-directory: notifier
+        env:
+          MODE: weekly
+          SZ_STATE: weekly-state.json
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSH_SUB_SZ: ${{ secrets.PUSH_SUB_SZ }}
+          PUSH_SUB_ANDROID: ${{ secrets.PUSH_SUB_ANDROID }}
+          PUSH_SUB_IPHONE: ${{ secrets.PUSH_SUB_IPHONE }}
+          PUSH_SUB_EXTRA: ${{ secrets.PUSH_SUB_EXTRA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          SZ_SYMBOL: ${{ vars.SZ_SYMBOL }}
+          SZ_TFS: ${{ vars.SZ_TFS }}
+        run: node sz-run.js

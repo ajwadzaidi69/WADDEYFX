@@ -254,6 +254,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}.pgrid div{font-size:10.5px;color:var(--mut)}.pgrid b{display:block;font:700 13px var(--mono);margin-top:1px}
 .pcond{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.45}.pcond b{font-family:var(--mono)}
 .plv{display:flex;flex-wrap:wrap;gap:6px}.plv span{font:600 11px 'Inter',system-ui;background:var(--card2);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:4px 8px}.plv b{font-family:var(--mono)}
+.lotline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px}.lotline .ico{color:var(--gold)}.lotline b{font:800 14px var(--mono)}.lotline a{color:var(--gold2)}#nStat .ico{margin-right:3px}
 </style>
 </head>
 <body>
@@ -525,7 +526,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot">Versi dashboard: <b>v33 · 10 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v34 · 10 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -910,7 +911,7 @@ function render(){const k=R.C.length-1,an=analyse();
 function pendHtml(){const q=R&&R.pend;if(!q)return'';const d=q.dir,c=live??R.C[R.C.length-1],dist=Math.abs(c-q.level);
   const sec=TFS[tf],ends=q.t+sec*(cfg.pbBars+1);
   return `<div class="pendbox"><div style="display:flex;align-items:center;gap:8px"><b class="${d>0?'bull':'bear'}" style="font-size:17px">⏳ ${d>0?'BUY':'SELL'} menunggu pullback</b><span class="sp"></span><span class="pill n">${q.left} candle lagi</span></div>
-   ${d1Line(d1Of(q.tags,d,tf))}<div class="tgrid"><div class="tbox"><div class="k">Masuk bila harga ${d>0?'turun':'naik'} ke</div><div class="v gold">${fx(q.level)}</div></div>
+   ${d1Line(d1Of(q.tags,d,tf))}${lotLine(q.level,q.sl,d1Of(q.tags,d,tf),d)}<div class="tgrid"><div class="tbox"><div class="k">Masuk bila harga ${d>0?'turun':'naik'} ke</div><div class="v gold">${fx(q.level)}</div></div>
    <div class="tbox"><div class="k">Jarak dari harga sekarang</div><div class="v">${fxd(dist)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
    <div class="help">Signal ${d>0?'BUY':'SELL'} keluar ${ago(q.t)}. Kaedah pullback: tunggu harga tarik balik ke paras ni sebelum masuk (harga lebih baik, SL lebih dekat). Kalau harga tak sampai dalam ${q.left} candle, signal batal. Tamat lebih kurang ${fH(ends)}.</div></div>`;}
 function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$('tStatus');
@@ -927,7 +928,7 @@ function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$(
   const pct=v=>Math.max(0,Math.min(100,(v+1)/(rr+1)*100));
   let ticks='';for(let i=0;i<=rr;i++){ticks+=`<div class="tick" style="left:${pct(i)}%"></div><div class="tl" style="left:${pct(i)}%">${i===0?'Entry':i===Math.floor(rr)?'TP':'TP'+i}</div>`;}
   $('tBody').innerHTML=(hit?`<div class="hitbox ${hit.type==='tp'?'tp':'sl'}">${hit.type==='tp'?'✅ TP KENA':hit.type==='be'?'⚪ BREAKEVEN':'❌ SL KENA'} @ ${fx(hit.price)}<small>Dikesan dengan harga live ${ago(hit.t)}. Disahkan secara rasmi bila candle ini tutup.</small></div>`:'')+`<div style="display:flex;align-items:baseline;gap:10px"><span class="vbig ${d>0?'bull':'bear'}" style="font-size:22px">${d>0?'BUY':'SELL'}</span><span class="k">${fT(p.t)} · ${ago(p.t)}</span></div>
-   ${d1Line(d1Of(p.tags||(sig&&sig.tags),d,tf))}${sig&&sig.tags.filter(t=>!/ D1$/.test(t)).length?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${sig.tags.filter(t=>!/ D1$/.test(t)).map(t=>`<span class="pill ${d>0?'b':'s'}">${t}</span>`).join('')}</div>`:'<div class="k" style="margin-top:4px">Signal EMA sahaja (tiada sokongan zon / BBMA) — urus risiko lebih ketat.</div>'}
+   ${d1Line(d1Of(p.tags||(sig&&sig.tags),d,tf))}${lotLine(p.entry,p.sl,d1Of(p.tags||(sig&&sig.tags),d,tf))}${sig&&sig.tags.filter(t=>!/ D1$/.test(t)).length?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${sig.tags.filter(t=>!/ D1$/.test(t)).map(t=>`<span class="pill ${d>0?'b':'s'}">${t}</span>`).join('')}</div>`:'<div class="k" style="margin-top:4px">Signal EMA sahaja (tiada sokongan zon / BBMA) — urus risiko lebih ketat.</div>'}
    <div class="tgrid"><div class="tbox"><div class="k">Entry</div><div class="v gold">${fx(p.entry)}</div></div><div class="tbox"><div class="k">Stop Loss</div><div class="v bear">${fx(p.sl)}</div></div>
    <div class="tbox"><div class="k">TP akhir (${rr}R)</div><div class="v bull">${fx(p.tp)}</div></div>
    ${p.tpLv.map((v,i)=>`<div class="tbox"><div class="k">TP${i+1} (${i+1}R)</div><div class="v" style="color:#86efac">${fx(v)}</div></div>`).join('')}
@@ -1348,6 +1349,12 @@ function planFor(k){const r=k===tf?R:(mtfData[k]&&mtfData[k].r);const head=t=>`<
    ${box(dir>0?'SELL jika berbalik':'BUY jika berbalik',-dir,vB,`<div class="pcond">EMA5 silang ${dir>0?'ke bawah':'ke atas'} EMA13 jika candle ${k} tutup ${dir>0?'bawah':'atas'} lebih kurang <b class="gold">${fx(Px)}</b> sebagai candle ${dir>0?'merah':'hijau'}. Entry, SL dan TP dikira bila signal keluar.</div>`)}
   </div>`;}
 function renderPlan(){const el=$('plan');if(!el)return;try{el.innerHTML=planLevels()+['M5','M15','H1'].map(planFor).join('');}catch(e){console.log('plan',e);}}
+function lotLine(e,sl,v,dir){const dist=Math.abs(e-sl);if(!dist||(dir&&(e-sl)*dir<=0)||typeof lot==='undefined'||!lot.bal||!lot.risk)return'';const cs=CONTRACT(sym),rk=lot.risk*(v<0?0.5:1),money=lot.bal*rk/100,l=Math.floor(money/(dist*cs)*100)/100,cur=lot.acc==='cent'?'USC':'USD';
+  return`<div class="lotline">${ICO('calc')}<span class="k">Lot dicadangkan</span><b class="gold">${l>=0.01?l.toFixed(2):'0.01'}</b><span class="k">· risiko ${rk}%${v<0?' (separuh, Lawan D1)':''} ≈ ${cur} ${money.toFixed(2)}${l<0.01?' · baki kecil, 0.01 lot melebihi risiko':''} · <a href="#" onclick="showTab('lot');document.getElementById('lotCard').scrollIntoView({block:'center'});return false">ubah</a></span></div>`;}
+async function notifStatus(){const el=$('nStat');if(!el)return;try{const r=await fetch('https://api.github.com/repos/ajwadzaidi69/WADDEYFX/actions/workflows/signalzone.yml/runs?per_page=1&status=success',{cache:'no-store'});if(!r.ok)return;const w=((await r.json()).workflow_runs||[])[0];if(!w)return;
+  const age=(Date.now()-Date.parse(w.updated_at))/60000,d=new Date(),wd=d.getUTCDay(),h=d.getUTCHours(),closed=wd===6||(wd===5&&h>=21)||(wd===0&&h<22),bad=!closed&&age>30;
+  el.className=bad?'bear':'';el.innerHTML=`${ICO(bad?'alert':'clock')} Notifikasi phone: semakan terakhir <b>${age<1?'baru tadi':Math.round(age)+' min lalu'}</b> ${bad?'· mungkin terhenti, semak GitHub Actions':closed?'· pasaran tutup':'· berjalan ✓'}`;}catch(e){}}
+setTimeout(notifStatus,5000);setInterval(notifStatus,300000);
 function tfState(k){if(k===tf&&R)return{pos:R.pos,pend:R.pend,last:lastTrade(R),cur:true};return mtfData[k]?Object.assign({cur:false},mtfData[k]):null;}
 const shortAgo=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<60?m+' min lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
 function allTfHtml(){let n=0;const px=live??(R?R.C[R.C.length-1]:null);

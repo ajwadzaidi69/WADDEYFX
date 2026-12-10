@@ -1,0 +1,53 @@
+name: Waddey Pemantau Notifikasi
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: waddey-watchdog
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pulihkan rekod
+        uses: actions/cache/restore@v4
+        with:
+          path: notifier/wd-state.json
+          key: watchdogstate-${{ github.run_id }}
+          restore-keys: watchdogstate-
+      - name: Pasang web-push
+        working-directory: notifier
+        run: npm install --no-audit --no-fund --silent
+      - name: Jalankan (watchdog)
+        working-directory: notifier
+        env:
+          MODE: watchdog
+          SZ_STATE: wd-state.json
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSH_SUB_SZ: ${{ secrets.PUSH_SUB_SZ }}
+          PUSH_SUB_ANDROID: ${{ secrets.PUSH_SUB_ANDROID }}
+          PUSH_SUB_IPHONE: ${{ secrets.PUSH_SUB_IPHONE }}
+          PUSH_SUB_EXTRA: ${{ secrets.PUSH_SUB_EXTRA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          SZ_SYMBOL: ${{ vars.SZ_SYMBOL }}
+          SZ_TFS: ${{ vars.SZ_TFS }}
+        run: node sz-run.js
+      - name: Simpan rekod
+        if: always() && hashFiles('notifier/wd-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: notifier/wd-state.json
+          key: watchdogstate-${{ github.run_id }}

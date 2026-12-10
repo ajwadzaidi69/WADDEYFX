@@ -1,11 +1,11 @@
 // Service worker Waddey Signal Zone: simpan fail app supaya boleh dipasang sebagai app.
-const CACHE = 'waddey-sz-v33';
+const CACHE = 'waddey-sz-v34';
 const SHELL = ['./', 'index.html', 'sz-engine.js', 'sz-pattern.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('waddey-sz')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith('http')) return;
+  if (req.method !== 'GET' || !req.url.startsWith('http') || req.url.includes('api.github.com')) return;   // status notifier mesti sentiasa segar
   // fail app sendiri: sentiasa semak versi terbaru dengan server (elak versi lama tersangkut dalam cache browser)
   const same = new URL(req.url).origin === self.location.origin;
   e.respondWith(fetch(same ? new Request(req, { cache: 'no-cache' }) : req).then(res => {

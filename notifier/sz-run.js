@@ -44,7 +44,8 @@ const SETUP_ALERT = env('SZ_SETUP_ALERT', 'off');   // off | re3 | lengkap | all
 const TFS = { M5: 300, M15: 900, H1: 3600, H4: 14400, D1: 86400 };
 const HTF = { M5: 'H1', M15: 'H1', H1: 'H4', H4: 'D1', D1: 'D1' };
 const LABEL = { frxXAUUSD: 'XAUUSD', frxXAGUSD: 'XAGUSD', frxEURUSD: 'EURUSD', frxGBPUSD: 'GBPUSD', frxUSDJPY: 'USDJPY' };
-const STATE_FILE = path.join(__dirname, 'sz-state.json');
+const STATE_FILE = path.join(__dirname, env('SZ_STATE', 'sz-state.json'));
+const MODE = env('MODE', 'signal');   // signal | watchdog | weekly
 const NEWS_FILE = path.join(__dirname, '..', 'signalzone', 'news.json');
 const ENDPOINTS = ['wss://api.derivws.com/trading/v1/options/ws/public', 'wss://ws.derivws.com/websockets/v3?app_id=1089'];
 
@@ -106,6 +107,28 @@ async function main() {
   { const n0 = subs.length; subs = subs.filter(x => !state.dead.includes(x.endpoint)); if (n0 !== subs.length) console.log('Abaikan ' + (n0 - subs.length) + ' kod notifikasi yang dah tamat.'); }
   writeState(state);
 
+  // ---------- MOD PEMANTAU: amaran jika semakan signal berhenti berjalan
+  if (MODE === 'watchdog') {
+    const repo = process.env.GITHUB_REPOSITORY || 'ajwadzaidi69/WADDEYFX';
+    let w = null;
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/signalzone.yml/runs?per_page=5&status=success`, { headers: { Authorization: 'Bearer ' + (process.env.GITHUB_TOKEN || ''), Accept: 'application/vnd.github+json' } });
+      w = ((await r.json()).workflow_runs || [])[0];
+    } catch (e) { console.log('Gagal semak status run:', e.message); return; }
+    if (!w) { console.log('Tiada run berjaya ditemui'); return; }
+    const age = (Date.now() - Date.parse(w.updated_at)) / 60000, d = new Date(), wd = d.getUTCDay(), h = d.getUTCHours();
+    const closed = wd === 6 || (wd === 5 && h >= 21) || (wd === 0 && h < 22);
+    console.log(`Semakan signal terakhir berjaya ${age.toFixed(0)} minit lalu${closed ? ' (pasaran emas tutup)' : ''}`);
+    if (!closed && age > 30 && !state.wdAlert) {
+      await sendAll(subs, { title: '⚠️ Notifikasi signal terhenti', body: `Semakan signal terakhir berjaya ${Math.round(age)} minit lalu, jadi signal baru mungkin tak sampai ke phone. Buka dashboard untuk semak pasaran.`, tag: 'wsz-watchdog' });
+      state.wdAlert = Date.now();
+    } else if (state.wdAlert && age <= 15) {
+      await sendAll(subs, { title: '✅ Notifikasi signal pulih', body: 'Semakan signal berjalan semula seperti biasa.', tag: 'wsz-watchdog' });
+      delete state.wdAlert;
+    }
+    writeState(state); return;
+  }
+
   if (String(process.env.TEST) === 'true') {
     await sendAll(subs, { title: 'Waddey Signal Zone', body: `Ujian berjaya ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
     return;
@@ -113,7 +136,7 @@ async function main() {
 
   // --- amaran berita (dari signalzone/news.json yang dikemas kini oleh workflow berita)
   let now = Date.now() / 1000;
-  if (ALERT_NEWS) {
+  if (ALERT_NEWS && MODE === 'signal') {
     try {
       const news = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')).events || [];
       state.news = state.news || {};
@@ -146,6 +169,37 @@ async function main() {
     const a = 2 / 51; let e = null; bias = [];
     (dr.candles || []).map(b => ({ t: +b.epoch, c: +b.close })).filter(b => b.t + 86400 <= now + 1).forEach(b => { e = e == null ? b.c : b.c * a + e * (1 - a); bias.push({ t: b.t + 86400, d: b.c > e ? 1 : b.c < e ? -1 : 0 }); });
   } catch (e) { console.log('gagal ambil D1 untuk bias:', e.message); }
+
+  // ---------- MOD LAPORAN MINGGUAN: prestasi signal 7 hari terakhir (kaedah sama dengan dashboard)
+  if (MODE === 'weekly') {
+    const since = now - 7 * 86400, lines = []; let tot = { n: 0, tp: 0, sl: 0, r: 0 }, sea = { w: 0, n: 0 }, law = { w: 0, n: 0 };
+    for (const tf of TFLIST) {
+      const sec = TFS[tf]; if (!sec) continue;
+      try {
+        const r = await send({ ticks_history: SYMBOL, end: 'latest', style: 'candles', granularity: sec, count: 5000, adjust_start_time: 1 });
+        const bars = (r.candles || []).map(b => ({ t: +b.epoch, o: +b.open, h: +b.high, l: +b.low, c: +b.close })).filter(b => b.t + sec <= now + 1);
+        let htf = null;
+        if (HTF[tf] !== tf) { const hs = TFS[HTF[tf]], hr = await send({ ticks_history: SYMBOL, end: 'latest', style: 'candles', granularity: hs, count: 1600, adjust_start_time: 1 });
+          const a5 = 2 / 6, a13 = 2 / 14; let e5 = null, e13 = null; htf = [];
+          (hr.candles || []).map(b => ({ t: +b.epoch, c: +b.close })).filter(b => b.t + hs <= now + 1).forEach(b => { e5 = e5 == null ? b.c : b.c * a5 + e5 * (1 - a5); e13 = e13 == null ? b.c : b.c * a13 + e13 * (1 - a13); htf.push({ t: b.t + hs, d: e5 > e13 ? 1 : e5 < e13 ? -1 : 0 }); }); }
+        const R = SZ.compute(bars, Object.assign({}, CFG, { tfSec: sec, htf, bias: sec < 86400 ? bias : null, newsT: CFG.newsT }), bars.length);
+        const out = []; let open = null;
+        R.marks.forEach(x => { if (x.type === 'buy' || x.type === 'sell') { if (open && !open.res) { open.res = 'inv'; open.r = 0; } open = { t: x.t, d: x.type === 'buy' ? 1 : -1, e: x.price, sl: x.sl, tags: x.tags || [], res: null }; out.push(open); }
+          else if (open && !open.res) { const rk = Math.abs(open.e - open.sl); if (x.type === 'tp') { open.res = 'tp'; open.r = CFG.rr; } else if (x.type === 'sl') { open.res = 'sl'; open.r = -1; } else if (x.type === 'be') { open.res = 'be'; open.r = 0; } else if (x.type === 'inv') { open.res = 'inv'; open.r = (R.C[x.k] - open.e) * open.d / rk; } } });
+        const wk = out.filter(o => o.t >= since && o.res), tp = wk.filter(o => o.res === 'tp').length, sl = wk.filter(o => o.res === 'sl').length, rr = wk.reduce((a, o) => a + (o.r || 0), 0);
+        const win = o => o.res === 'tp' || (o.res === 'inv' && o.r > 0);
+        wk.forEach(o => { if (o.tags.includes('Searah D1')) { sea.n++; if (win(o)) sea.w++; } else if (o.tags.includes('Lawan D1')) { law.n++; if (win(o)) law.w++; } });
+        tot.n += wk.length; tot.tp += tp; tot.sl += sl; tot.r += rr;
+        lines.push(`${tf}: ${wk.length} signal · TP ${tp} / SL ${sl} · menang ${wk.length ? Math.round(wk.filter(win).length / wk.length * 100) : 0}% · ${rr >= 0 ? '+' : ''}${rr.toFixed(1)}R`);
+      } catch (e) { console.log(tf, 'gagal:', e.message); }
+    }
+    const pc = o => o.n ? Math.round(o.w / o.n * 100) + '%' : '—';
+    const body = lines.join('\n') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R (TP ${tot.tp} / SL ${tot.sl})`;
+    console.log(body);
+    await sendAll(subs, { title: `📊 Laporan mingguan ${sym}`, body, tag: 'wsz-weekly' });
+    try { ws.close(); } catch (e) {}
+    return;
+  }
   state.tf = state.tf || {};
   for (const tf of TFLIST) {
     const sec = TFS[tf]; if (!sec) continue;
