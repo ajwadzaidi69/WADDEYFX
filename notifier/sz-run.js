@@ -171,7 +171,11 @@ async function main() {
   } catch (e) { console.log('gagal ambil D1 untuk bias:', e.message); }
 
   // ---------- MOD LAPORAN MINGGUAN: prestasi signal 7 hari terakhir (kaedah sama dengan dashboard)
-  if (MODE === 'weekly') {
+  // laporan mingguan juga dihantar oleh semakan biasa (jadual GitHub untuk weekly.yml kadang-kadang terlepas)
+  const nd = new Date(now * 1000), wd0 = nd.getUTCDay(), hr0 = nd.getUTCHours();
+  const sun = new Date(Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate() - (wd0 === 0 ? 0 : wd0))).toISOString().slice(0, 10);
+  const dueWeekly = MODE === 'signal' && ((wd0 === 0 && hr0 >= 13) || (wd0 === 1 && hr0 < 6)) && state.weeklySent !== sun;
+  if (MODE === 'weekly' || dueWeekly) {
     const since = now - 7 * 86400, lines = []; let tot = { n: 0, tp: 0, sl: 0, r: 0 }, sea = { w: 0, n: 0 }, law = { w: 0, n: 0 };
     for (const tf of TFLIST) {
       const sec = TFS[tf]; if (!sec) continue;
@@ -197,6 +201,7 @@ async function main() {
     const body = lines.join('\n') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R (TP ${tot.tp} / SL ${tot.sl})`;
     console.log(body);
     await sendAll(subs, { title: `📊 Laporan mingguan ${sym}`, body, tag: 'wsz-weekly' });
+    if (MODE === 'signal' || dueWeekly) { state.weeklySent = sun; writeState(state); }
     try { ws.close(); } catch (e) {}
     return;
   }
