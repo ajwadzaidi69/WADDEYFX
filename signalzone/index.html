@@ -266,6 +266,15 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .sumtabs.two{grid-template-columns:1fr 1fr}
 #viewSimple .sbig{padding:14px}#viewSimple .sbig .p{font-size:34px}#viewSimple .sbig .vv{font-size:32px;margin:4px 0}
 .shead{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.usd{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:linear-gradient(180deg,rgba(243,210,122,.05),transparent)}
+.usdh{display:flex;justify-content:space-between;align-items:flex-end}.usdl{font-size:20px;font-weight:900;letter-spacing:.4px;margin-top:2px}
+.usdbar{position:relative;height:8px;border-radius:6px;margin:12px 0 4px;background:linear-gradient(90deg,var(--bull),#64748b 50%,var(--bear))}
+.usdbar span{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:translateX(-50%)}
+.usdax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+.usdg{font-size:13px;margin:8px 0 2px;line-height:1.45}
+.usdc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.usdc>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.usdc .k{display:block;font-size:10.5px}.usdc b{font:700 13px var(--mono)}
+.usdd{margin-top:10px}.usdd summary{cursor:pointer;font-size:12.5px;color:var(--gold2)}
+.usdp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.usdp>div{display:flex;flex-direction:column;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px}.usdp b{font:700 13px var(--mono)}
 </style>
 </head>
 <body>
@@ -465,6 +474,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <!-- BERITA -->
   <div class="card" id="newsCard">
     <div class="ttl"><h2>Berita ekonomi USD</h2><span class="sp"></span><span id="newsUpd" class="k"></span></div>
+    <div id="usdBox"></div>
     <div id="newsSoon"></div><div id="newsList"><div class="k">Memuatkan…</div></div>
     <div class="help">Merah = impak tinggi (NFP, CPI, FOMC…). Elak buka trade 30 minit sebelum dan 15 minit selepas berita merah. Waktu dalam MYT.</div>
   </div>
@@ -557,7 +567,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v36 · 10 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v37 · 15 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1339,6 +1349,41 @@ function renderNews(){const n=nowS(),up=news.filter(e=>e.t>n-3600).slice(0,8);co
   $('newsList').innerHTML=up.length?up.map(e=>`<div class="nrow"><span class="imp ${e.impact}"></span><div><b>${e.title}</b><div class="k">${e.forecast?'Jangkaan '+e.forecast+' · ':''}${e.previous?'Sebelum '+e.previous:''}</div></div><div style="text-align:right"><b>${fd(e.t)}</b><div class="k">${e.t>n?'dalam '+(e.t-n<3600?Math.ceil((e.t-n)/60)+' min':e.t-n<86400?Math.round((e.t-n)/3600)+' jam':Math.round((e.t-n)/86400)+' hari'):'baru berlaku'}</div></div></div>`).join('')
    :'<div class="k">Tiada berita USD penting yang akan datang minggu ini (atau data berita belum tersedia).</div>';}
 
+// ---------- v37: KEKUATAN USD (indeks dolar anggaran dari 6 pasangan utama Deriv, pemberat ala DXY)
+const USD_PAIRS=[['frxEURUSD',-1,.576,'EUR/USD'],['frxUSDJPY',1,.136,'USD/JPY'],['frxGBPUSD',-1,.119,'GBP/USD'],['frxUSDCAD',1,.091,'USD/CAD'],['frxUSDCHF',1,.036,'USD/CHF'],['frxAUDUSD',-1,.042,'AUD/USD']];
+let usd=store.get('usd',null),usdAt=0;
+async function loadUSD(force){if(!force&&Date.now()-usdAt<5*60000)return;usdAt=Date.now();
+  try{await ensure();
+    const got=await Promise.all(USD_PAIRS.concat([[sym,0,0,'XAU']]).map(p=>send({ticks_history:p[0],end:'latest',style:'candles',granularity:3600,count:150,adjust_start_time:1}).then(r=>({p,c:(r.candles||[]).map(b=>({t:+b.epoch,c:+b.close}))})).catch(()=>({p,c:[]}))));
+    const xau=got.pop(),ok=got.filter(g=>g.c.length>=60);if(ok.length<3)return;
+    const maps=ok.map(g=>new Map(g.c.map(b=>[b.t,b.c])));
+    const ts=ok[0].c.map(b=>b.t).filter(t=>maps.every(m=>m.has(t)));if(ts.length<60)return;
+    const W=ok.reduce((a,g)=>a+g.p[2],0);
+    const idx=ts.map(t=>ok.reduce((a,g,i)=>a+g.p[1]*g.p[2]*Math.log(maps[i].get(t)),0)/W);
+    const n=idx.length-1,pc=d=>(Math.exp(d)-1)*100,ch=b=>pc(idx[n]-idx[Math.max(0,n-b)]);
+    const ema=(a,l)=>{const k=2/(l+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k));};
+    const e20=ema(idx,20),e50=ema(idx,50),tr=e20[n]>e50[n]&&e20[n]>e20[n-3]?1:e20[n]<e50[n]&&e20[n]<e20[n-3]?-1:0;
+    const pairs=ok.map((g,i)=>{const c=g.c,m=c.length-1,k=Math.max(0,m-24),r=(c[m].c/c[k].c-1)*100;return{n:g.p[3],r,u:r*g.p[1]};});
+    const xc=xau.c,xm=xc.length-1,x24=xm>=24?(xc[xm].c/xc[xm-24].c-1)*100:null;
+    usd={h1:ch(1),h4:ch(4),d1:ch(24),w1:ch(120),tr,pairs,x24,t:ts[n]+3600,at:Math.floor(Date.now()/1000)};store.set('usd',usd);
+  }catch(e){}
+  renderUSD();}
+function renderUSD(){const el=$('usdBox');if(!el)return;if(!usd){el.innerHTML='';return;}
+  const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;
+  const lab=['USD LEMAH','USD SEDIKIT LEMAH','USD NEUTRAL','USD SEDIKIT KUAT','USD KUAT'][lv+2],col=lv>0?'var(--bear)':lv<0?'var(--bull)':'var(--mut)';
+  const gold=lv>=1?'USD menguat biasanya menekan emas turun. Hati-hati dengan signal BUY XAUUSD.':lv<=-1?'USD melemah biasanya menyokong emas naik. Signal BUY XAUUSD lebih disokong.':'USD tiada arah jelas. Emas lebih dipengaruhi faktor lain buat masa ini.';
+  const odd=usd.x24!=null&&Math.abs(usd.d1)>=0.1&&Math.abs(usd.x24)>=0.2&&Math.sign(usd.x24)===Math.sign(usd.d1)?`<div class="k" style="margin-top:4px">⚠️ Emas bergerak <b>searah</b> dengan USD hari ini (emas ${usd.x24>0?'+':''}${usd.x24.toFixed(2)}%). Ini luar biasa, biasanya kerana sentimen risiko atau berita besar.</div>`:'';
+  const pos=Math.max(-1,Math.min(1,s/0.5)),f=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+  el.innerHTML=`<div class="usd">
+   <div class="usdh"><div><div class="k">Kekuatan dolar AS</div><div class="usdl" style="color:${col}">${lab}</div></div>
+    <div style="text-align:right"><div class="k">24 jam</div><b style="font:800 18px var(--mono);color:${col}">${f(usd.d1)}</b></div></div>
+   <div class="usdbar"><span style="left:${50+pos*50}%"></span></div><div class="usdax"><span>Lemah</span><span>Neutral</span><span>Kuat</span></div>
+   <div class="usdg">${gold}</div>${odd}
+   <div class="usdc"><div><span class="k">1 jam</span><b>${f(usd.h1)}</b></div><div><span class="k">4 jam</span><b>${f(usd.h4)}</b></div><div><span class="k">5 hari</span><b>${f(usd.w1)}</b></div><div><span class="k">Trend H1</span><b style="color:${usd.tr>0?'var(--bear)':usd.tr<0?'var(--bull)':''}">${usd.tr>0?'Naik ▲':usd.tr<0?'Turun ▼':'Mendatar'}</b></div></div>
+   <details class="usdd"><summary>Lihat setiap pasangan</summary><div class="usdp">${usd.pairs.map(p=>`<div><span>${p.n}</span><b style="color:${p.u>0?'var(--bear)':p.u<0?'var(--bull)':''}">${f(p.r)}</b><span class="k">USD ${p.u>0?'▲':p.u<0?'▼':'–'}</span></div>`).join('')}</div>
+   <div class="k" style="margin-top:6px">Anggaran indeks dolar (seperti DXY) dari 6 pasangan utama, data H1 Deriv. Dikemas kini ${ago(usd.at)}.</div></details></div>`;}
+renderUSD();
+
 // ---------- MOD RINGKAS
 function renderSimple(){if(!R)return;try{const o=allTfHtml();$('sAllTf').innerHTML=o.html;$('satfCount').textContent=o.n?o.n+' aktif':'tiada';$('satfCount').className='pill '+(o.n?'b':'n');}catch(e){}const an=analyse(),k=R.C.length-1;
   $('sSym').textContent=symName()+' · '+tf;$('sPrice').textContent=fx(live??R.C[k]);
@@ -1550,7 +1595,7 @@ $('resetSet').onclick=()=>{cfg=Object.assign({},DASH_DEF);store.set('cfg',{});bu
 
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 try{showTab(store.get('tab','zb'));}catch(e){showTab('zb');}
-sizeAll();refresh(true);loadNews();setInterval(loadNews,15*60000);setInterval(()=>{renderNews();},60000);
+sizeAll();refresh(true);loadNews();setInterval(loadNews,15*60000);setTimeout(()=>loadUSD(true),6000);setInterval(()=>loadUSD(),5*60000);setInterval(()=>{renderNews();},60000);
 {const v=store.get('view','dash');if(v!=='dash')setTimeout(()=>showView(v),50);}
 })();
 </script>
