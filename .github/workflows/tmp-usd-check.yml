@@ -1,0 +1,13 @@
+name: tmp semak pasangan USD
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          node -e '
+          const q=m=>new Promise(r=>{const w=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");w.onopen=()=>w.send(JSON.stringify(m));w.onmessage=e=>{r(JSON.parse(e.data));w.close()};setTimeout(()=>r({error:"timeout"}),9000)});
+          (async()=>{for(const s of ["frxEURUSD","frxUSDJPY","frxGBPUSD","frxUSDCAD","frxUSDCHF","frxAUDUSD","frxXAUUSD"]){const a=await q({ticks_history:s,end:"latest",style:"candles",granularity:3600,count:150});const c=a.candles||[];console.log(s,a.error?JSON.stringify(a.error):c.length+" candle, akhir "+new Date((c.at(-1)||{}).epoch*1000).toISOString()+" "+(c.at(-1)||{}).close+" / 24j lalu "+(c.at(-25)||{}).close)}})()'
