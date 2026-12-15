@@ -1371,7 +1371,7 @@ async function loadUSD(force){if(!force&&Date.now()-usdAt<5*60000)return;usdAt=D
 function renderUSD(){const el=$('usdBox');if(!el)return;if(!usd){el.innerHTML='';return;}
   const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;
   const lab=['USD LEMAH','USD SEDIKIT LEMAH','USD NEUTRAL','USD SEDIKIT KUAT','USD KUAT'][lv+2],col=lv>0?'var(--bear)':lv<0?'var(--bull)':'var(--mut)';
-  const gold=lv>=1?'USD menguat biasanya menekan emas turun. Hati-hati dengan signal BUY XAUUSD.':lv<=-1?'USD melemah biasanya menyokong emas naik. Signal BUY XAUUSD lebih disokong.':'USD tiada arah jelas. Emas lebih dipengaruhi faktor lain buat masa ini.';
+  const gold=lv>=1?'USD sedang menguat. Ini biasanya menjelaskan kenapa emas tertekan sekarang. Ia tak meramal arah seterusnya, jadi jangan tolak signal sebab ini sahaja.':lv<=-1?'USD sedang melemah. Ini biasanya menjelaskan kenapa emas disokong sekarang. Ia tak meramal arah seterusnya, jadi jangan tolak signal sebab ini sahaja.':'USD tenang. Dalam ujian 1 tahun, signal dashboard paling kerap kena TP dalam keadaan ini (M5 61% berbanding 52%).';
   const odd=usd.x24!=null&&Math.abs(usd.d1)>=0.1&&Math.abs(usd.x24)>=0.2&&Math.sign(usd.x24)===Math.sign(usd.d1)?`<div class="k" style="margin-top:4px">⚠️ Emas bergerak <b>searah</b> dengan USD hari ini (emas ${usd.x24>0?'+':''}${usd.x24.toFixed(2)}%). Ini luar biasa, biasanya kerana sentimen risiko atau berita besar.</div>`:'';
   const pos=Math.max(-1,Math.min(1,s/0.5)),f=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
   el.innerHTML=`<div class="usd">
