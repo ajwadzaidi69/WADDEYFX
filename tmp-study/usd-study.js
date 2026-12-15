@@ -7,7 +7,8 @@ const send = o => new Promise((r, j) => { o.req_id = rid++; pend.set(o.req_id, {
 async function hist(sym, g, target) {
   let out = [], end = 'latest';
   for (let i = 0; i < 12 && out.length < target; i++) {
-    const r = await send({ ticks_history: sym, end, style: 'candles', granularity: g, count: 5000 });
+    let r; for (let a = 0; a < 8; a++) { try { r = await send({ ticks_history: sym, end, style: 'candles', granularity: g, count: 5000 }); break; } catch (e) { if (!/rate limit/i.test(e.message) || a === 7) throw e; console.log('had kadar, tunggu 45s…'); await new Promise(z => setTimeout(z, 45000)); } }
+    await new Promise(z => setTimeout(z, 2500));
     const c = (r.candles || []).map(b => ({ t: +b.epoch, o: +b.open, h: +b.high, l: +b.low, c: +b.close, v: 1 }));
     if (!c.length) break; out = c.concat(out.filter(b => b.t > c[c.length - 1].t)); end = c[0].t - 1;
     if (c.length < 100) break;
@@ -20,8 +21,8 @@ const pct = x => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
   await open();
   const now = Math.floor(Date.now() / 1000);
   // ---- indeks USD dari H1
-  const ph = []; for (const p of PAIRS) ph.push(await hist(p[0], 3600, 9000));
-  const xh = await hist('frxXAUUSD', 3600, 9000);
+  const ph = []; for (const p of PAIRS) ph.push(await hist(p[0], 3600, 6000));
+  const xh = await hist('frxXAUUSD', 3600, 6000);
   const maps = ph.map(c => new Map(c.map(b => [b.t, b.c]))), xm = new Map(xh.map(b => [b.t, b.c]));
   const ts = xh.map(b => b.t).filter(t => maps.every(m => m.has(t)));
   const idx = ts.map(t => PAIRS.reduce((a, p, i) => a + p[1] * p[2] * Math.log(maps[i].get(t)), 0));
@@ -44,7 +45,7 @@ const pct = x => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
   const d1 = await hist('frxXAUUSD', 86400, 600); let e = null; const bias = d1.filter(b => b.t + 86400 <= now).map(b => { e = e == null ? b.c : b.c * (2 / 51) + e * (49 / 51); return { t: b.t + 86400, d: b.c > e ? 1 : b.c < e ? -1 : 0 }; });
   // 3) signal dashboard v29 ditapis ikut USD
   const CFG = Object.assign({}, SZ.DEF, { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: false, bbwFilter: false, slStruct: false, beR: 0, pullback: true, pbDeep: true, pbBars: 6, extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1, requireBias: false, rr: 1.2, newsFilter: false });
-  for (const [tf, sec, n] of [['M5', 300, 30000], ['M15', 900, 20000], ['H1', 3600, 9000]]) {
+  for (const [tf, sec, n] of [['M5', 300, 20000], ['M15', 900, 15000], ['H1', 3600, 6000]]) {
     const bars = (sec === 3600 ? xh : await hist('frxXAUUSD', sec, n)).filter(b => b.t + sec <= now);
     const R = SZ.compute(bars, Object.assign({}, CFG, { tfSec: sec, bias }), bars.length);
     const tr = []; let o = null;
