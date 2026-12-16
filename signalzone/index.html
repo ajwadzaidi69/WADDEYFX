@@ -275,6 +275,9 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .usdc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.usdc>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.usdc .k{display:block;font-size:10.5px}.usdc b{font:700 13px var(--mono)}
 .usdd{margin-top:10px}.usdd summary{cursor:pointer;font-size:12.5px;color:var(--gold2)}
 .usdp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.usdp>div{display:flex;flex-direction:column;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px}.usdp b{font:700 13px var(--mono)}
+.pendbox{padding:10px}.pendbox .tgrid{grid-template-columns:repeat(3,1fr)!important;gap:6px;margin-top:8px}
+.pendbox .tbox{padding:7px 8px!important;text-align:left}.pendbox .tbox .k{font-size:11px}.pendbox .tbox .v{font-size:15px!important;font-weight:800}
+.pendbox .d1line{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -951,12 +954,12 @@ function render(){const k=R.C.length-1,an=analyse();
 
 function pendHtml(){const q=R&&R.pend;if(!q)return'';const d=q.dir,c=live??R.C[R.C.length-1],dist=Math.abs(c-q.level);
   const sec=TFS[tf],ends=q.t+sec*(cfg.pbBars+1);
-  return `<div class="pendbox"><div style="display:flex;align-items:center;gap:8px"><b class="${d>0?'bull':'bear'}" style="font-size:17px">⏳ ${d>0?'BUY':'SELL'} menunggu pullback</b><span class="sp"></span><span class="pill n">${q.left} candle lagi</span></div>
-   ${d1Line(d1Of(q.tags,d,tf))}${lotLine(q.level,q.sl,d1Of(q.tags,d,tf),d)}<div class="tgrid"><div class="tbox"><div class="k">Masuk bila harga ${d>0?'turun':'naik'} ke</div><div class="v gold">${fx(q.level)}</div></div>
-   <div class="tbox"><div class="k">Jarak dari harga sekarang</div><div class="v">${fxd(dist)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
+  return `<div class="pendbox"><div style="display:flex;align-items:center;gap:8px"><b class="${d>0?'bull':'bear'}" style="font-size:15px">⏳ ${d>0?'BUY':'SELL'} menunggu pullback</b><span class="sp"></span><span class="pill n" style="white-space:nowrap;font-size:11px">${q.left} candle lagi</span></div>
+   ${d1Line(d1Of(q.tags,d,tf))}${lotLine(q.level,q.sl,d1Of(q.tags,d,tf),d)}<div class="tgrid"><div class="tbox"><div class="k">Masuk di</div><div class="v gold">${fx(q.level)}</div></div>
+   <div class="tbox"><div class="k">Jarak</div><div class="v">${fxd(dist)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
    </div>`;}
-function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$('tStatus');
-  if(!p&&R&&R.pend){st.className='pill '+(R.pend.dir>0?'b':'s');st.textContent='⏳ Menunggu pullback';$('tBody').innerHTML=pendHtml();return;}
+function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$('tStatus');st.style.display='';
+  if(!p&&R&&R.pend){st.className='pill '+(R.pend.dir>0?'b':'s');st.textContent='⏳ Menunggu pullback';st.style.display='none';$('tBody').innerHTML=pendHtml();return;}
   if(!p){st.className='pill n';st.textContent='Tiada posisi';
     const lastSig=[...R.marks].reverse().find(x=>x.type==='buy'||x.type==='sell');
     const lastEnd=[...R.marks].reverse().find(x=>['tp','sl','be','inv'].includes(x.type));
