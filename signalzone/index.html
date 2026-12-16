@@ -572,7 +572,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v42 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v43 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -996,12 +996,12 @@ function outcomes(r,rr){r=r||R;rr=rr||cfg.rr;const out=[];let open=null;
       else if(x.type==='inv'){open.res='inv';open.exitT=x.t;open.exit=r.C[x.k];open.r=(r.C[x.k]-open.entry)*open.d/risk;}}});
   out.forEach(o=>{if(!o.res)o.res='run';});return out;}
 function renderPerf(){try{drawEq('eqPerf',outcomes().filter(x=>x.res!=='run').map(x=>x.r||0));}catch(e){}const o=outcomes(),done=o.filter(x=>x.res!=='run'),win=done.filter(x=>x.res==='tp').length,loss=done.filter(x=>x.res==='sl').length,inv=done.filter(x=>x.res==='inv').length;
-  const net=done.reduce((s,x)=>s+(x.r||0),0),wr=done.length?win/done.length*100:0;
+  const net=done.reduce((s,x)=>s+(x.r||0),0),netP=done.reduce((s,x)=>s+pipsOf(Object.assign({sym},x)),0),wr=done.length?win/done.length*100:0;
   const conf=done.filter(x=>x.tags.filter(t=>t!=='Sah lewat'&&t!=='Masuk semula'&&t!=='Lawan D1').length>=2),cw=conf.filter(x=>x.res==='tp').length;
   $('perfRange').textContent=R.T.length?'sejak '+fT(R.T[R.S]):'';
   $('stats').innerHTML=`<div class="stat"><div class="k">Signal</div><div class="v">${o.length}</div></div>
    <div class="stat"><div class="k">Kadar menang</div><div class="v ${wr>=30?'bull':'bear'}">${wr.toFixed(0)}%</div></div>
-   <div class="stat"><div class="k">Jumlah R</div><div class="v ${net>=0?'bull':'bear'}">${net>=0?'+':''}${net.toFixed(1)}R</div></div>
+   <div class="stat"><div class="k">Jumlah R</div><div class="v ${net>=0?'bull':'bear'}">${net>=0?'+':''}${net.toFixed(1)}R</div><div class="k">${fP(netP)}</div></div>
    <div class="stat"><div class="k">Signal 3-sokongan</div><div class="v">${conf.length?Math.round(cw/conf.length*100)+'%':'—'}</div></div>`;
   const lab={tp:'TP',sl:'SL',be:'BE',inv:'INV',run:'BERJALAN'};
   $('hist').innerHTML=o.slice(-10).reverse().map(x=>`<tr><td class="k">${fT(x.t)}</td><td><b class="${x.d>0?'bull':'bear'}">${x.d>0?'BUY':'SELL'}</b>${x.tags.length?`<div class="k">${x.tags.join(' · ')}</div>`:''}</td><td>${fx(x.entry)}</td>
@@ -1027,30 +1027,34 @@ function logRows(){return Object.values(logDB).filter(x=>(fl.sym==='all'||x.sym=
   (fl.res==='all'||(fl.res==='jur'?!!x.j:fl.res==='tpsl'?(x.res==='tp'||x.res==='sl'):x.res===fl.res))).sort((a,b)=>(b.exitT||b.t)-(a.exitT||a.t));}
 const sigType=x=>{const z=(x.tags||[]).some(t=>/^(Demand|Supply)/.test(t)),b=(x.tags||[]).some(t=>/^BBMA/.test(t));return z&&b?3:z?1:b?2:0;};
 const TYPEN=['EMA sahaja','EMA + Zon','EMA + BBMA','EMA + Zon + BBMA ⭐'];
+// v43: pips (emas 1 pip = 0.10, perak 0.01, pasangan JPY 0.01, forex lain 0.0001)
+const pipOf=sy=>/XAU/.test(sy)?0.1:/XAG/.test(sy)?0.01:/JPY/.test(sy)?0.01:/^frx/.test(sy)?0.0001:1;
+const pipsOf=x=>{if(!x||x.res==='run')return 0;const mv=x.exit!=null?(x.exit-x.entry)*x.d:(x.r||0)*Math.abs(x.entry-x.sl);return mv/pipOf(x.sym);};
+const fP=v=>(v>=0?'+':'')+Math.round(v).toLocaleString('en-US')+' pip';
 const LOG_PER=10;let logPage=0;   // 10 rekod satu page
 function renderLog(){const rows=logRows();const pages=Math.max(1,Math.ceil(rows.length/LOG_PER));if(logPage>=pages)logPage=pages-1;if(logPage<0)logPage=0;
   const baseNoD1=Object.values(logDB).filter(x=>(fl.sym==='all'||x.sym===sym)&&(fl.tf==='all'||x.tf===fl.tf)),base=baseNoD1.filter(d1ok);
-  const grpStat=g=>{const w=g.filter(x=>x.res==='tp').length,l=g.filter(x=>x.res==='sl').length,nr=g.filter(x=>x.res!=='run').reduce((a,x)=>a+(x.r||0),0);return{w,l,nr,n:g.length};};
+  const grpStat=g=>{const w=g.filter(x=>x.res==='tp').length,l=g.filter(x=>x.res==='sl').length,nr=g.filter(x=>x.res!=='run').reduce((a,x)=>a+(x.r||0),0),np=g.reduce((a,x)=>a+pipsOf(x),0);return{w,l,nr,np,n:g.length};};
   $('d1Stats').innerHTML=[['⭐ Searah D1',x=>(x.tags||[]).includes('Searah D1')],['Lawan D1',x=>(x.tags||[]).includes('Lawan D1')],['Tiada label (H4 ke atas)',x=>!(x.tags||[]).some(t=>/ D1$/.test(t))]].map(([nm,f])=>{const q=grpStat(baseNoD1.filter(f));
-    return`<tr><td><b>${nm}</b></td><td class="bull">${q.w}</td><td class="bear">${q.l}</td><td>${q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—'}</td><td class="${q.nr>=0?'bull':'bear'}">${q.n?(q.nr>=0?'+':'')+q.nr.toFixed(1)+'R':'—'}</td></tr>`;}).join('');
+    return`<tr><td><b>${nm}</b></td><td class="bull">${q.w}</td><td class="bear">${q.l}</td><td>${q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—'}</td><td class="${q.nr>=0?'bull':'bear'}" style="white-space:nowrap">${q.n?(q.nr>=0?'+':'')+q.nr.toFixed(1)+'R<br><span class="k">'+fP(q.np)+'</span>':'—'}</td></tr>`;}).join('');
   {const d0=new Date();d0.setHours(0,0,0,0);const w0=new Date(d0);w0.setDate(w0.getDate()-((w0.getDay()+6)%7));const m0=new Date(d0);m0.setDate(1);const tD=d0/1000,tW=w0/1000,tM=m0/1000;
    const bt=Object.values(logDB).filter(x=>(fl.sym==='all'||x.sym===sym)&&d1ok(x)),at=x=>x.t+(TFS[x.tf]||0);
-   const cell=g=>{const q=grpStat(g);if(!q.n)return'<td class="k">—</td>';return`<td style="white-space:nowrap"><b>${q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—'}</b> · <b class="${q.nr>=0?'bull':'bear'}">${(q.nr>=0?'+':'')+q.nr.toFixed(1)}R</b><br><span class="k">${q.n} signal</span></td>`;};
+   const cell=g=>{const q=grpStat(g);if(!q.n)return'<td class="k">—</td>';return`<td style="white-space:nowrap"><b>${q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—'}</b> · <b class="${q.nr>=0?'bull':'bear'}">${(q.nr>=0?'+':'')+q.nr.toFixed(1)}R</b><br><span class="k">${fP(q.np)} · ${q.n} signal</span></td>`;};
    const tl=['M5','M15','H1','H4','D1','W1'].filter(k=>bt.some(x=>x.tf===k));
    $('tfStats').innerHTML=tl.length?tl.map(k=>{const g=bt.filter(x=>x.tf===k);return`<tr><td><b>${k}</b></td>${cell(g.filter(x=>at(x)>=tD))}${cell(g.filter(x=>at(x)>=tW))}${cell(g.filter(x=>at(x)>=tM))}</tr>`;}).join(''):'<tr><td colspan="4" class="k">Belum ada signal.</td></tr>';}
   const tp=base.filter(x=>x.res==='tp').length,sl=base.filter(x=>x.res==='sl').length,inv=base.filter(x=>x.res==='inv').length,run=base.filter(x=>x.res==='run').length;
-  const net=base.filter(x=>x.res!=='run').reduce((a,x)=>a+(x.r||0),0),wr=tp+sl?tp/(tp+sl)*100:0;
+  const net=base.filter(x=>x.res!=='run').reduce((a,x)=>a+(x.r||0),0),netP=base.reduce((a,x)=>a+pipsOf(x),0),wr=tp+sl?tp/(tp+sl)*100:0;
   $('logCount').textContent=rows.length+' rekod';
   try{drawEq('eqLog',base.filter(x=>x.res!=='run').sort((a,b)=>(a.exitT||a.t)-(b.exitT||b.t)).map(x=>x.r||0));}catch(e){}
-  $('typeStats').innerHTML=[0,1,2,3].map(t=>{const g=base.filter(x=>sigType(x)===t&&x.res!=='run'),w=g.filter(x=>x.res==='tp').length,l=g.filter(x=>x.res==='sl').length,nr=g.reduce((a,x)=>a+(x.r||0),0);
-    return `<tr><td><b>${TYPEN[t]}</b></td><td class="bull">${w}</td><td class="bear">${l}</td><td>${w+l?Math.round(w/(w+l)*100)+'%':'—'}</td><td class="${nr>=0?'bull':'bear'}">${g.length?(nr>=0?'+':'')+nr.toFixed(1)+'R':'—'}</td></tr>`;}).join('');
+  $('typeStats').innerHTML=[0,1,2,3].map(t=>{const g=base.filter(x=>sigType(x)===t&&x.res!=='run'),w=g.filter(x=>x.res==='tp').length,l=g.filter(x=>x.res==='sl').length,nr=g.reduce((a,x)=>a+(x.r||0),0),np=g.reduce((a,x)=>a+pipsOf(x),0);
+    return `<tr><td><b>${TYPEN[t]}</b></td><td class="bull">${w}</td><td class="bear">${l}</td><td>${w+l?Math.round(w/(w+l)*100)+'%':'—'}</td><td class="${nr>=0?'bull':'bear'}" style="white-space:nowrap">${g.length?(nr>=0?'+':'')+nr.toFixed(1)+'R<br><span class="k">'+fP(np)+'</span>':'—'}</td></tr>`;}).join('');
   const jr=base.filter(x=>x.j);$('jurCard').hidden=fl.res!=='jur';
   if(jr.length||fl.res==='jur'){const pl=jr.reduce((a,x)=>a+(x.j.pl||0),0),wn=jr.filter(x=>(x.j.pl||0)>0).length,ls=jr.filter(x=>(x.j.pl||0)<0).length;
     const follow=jr.filter(x=>x.res==='tp'||x.res==='sl'),agree=follow.filter(x=>(x.res==='tp')===((x.j.pl||0)>0)).length;
     $('jurStats').innerHTML=`<div class="stat"><div class="k">Trade diambil</div><div class="v">${jr.length}</div></div><div class="stat"><div class="k">Untung / rugi sebenar</div><div class="v ${pl>=0?'bull':'bear'}">${pl>=0?'+':''}${pl.toFixed(2)}</div></div>
      <div class="stat"><div class="k">Menang / kalah</div><div class="v">${wn} / ${ls}</div></div><div class="stat"><div class="k">Ikut pelan signal</div><div class="v">${follow.length?Math.round(agree/follow.length*100)+'%':'—'}</div></div>`;}
   $('logStats').innerHTML=`<div class="stat"><div class="k">Kena TP</div><div class="v bull">${tp}</div></div><div class="stat"><div class="k">Kena SL</div><div class="v bear">${sl}</div></div>
-   <div class="stat"><div class="k">Kadar menang (TP vs SL)</div><div class="v ${wr>=30?'bull':'bear'}">${wr.toFixed(0)}%</div></div><div class="stat"><div class="k">Jumlah R</div><div class="v ${net>=0?'bull':'bear'}">${net>=0?'+':''}${net.toFixed(1)}R</div></div>
+   <div class="stat"><div class="k">Kadar menang (TP vs SL)</div><div class="v ${wr>=30?'bull':'bear'}">${wr.toFixed(0)}%</div></div><div class="stat"><div class="k">Jumlah R</div><div class="v ${net>=0?'bull':'bear'}">${net>=0?'+':''}${net.toFixed(1)}R</div><div class="k">${fP(netP)}</div></div>
    <div class="stat"><div class="k">INV</div><div class="v" style="color:var(--yellow)">${inv}</div></div><div class="stat"><div class="k">Berjalan</div><div class="v" style="color:#93c5fd">${run}</div></div>`;
   const lab={tp:'KENA TP',sl:'KENA SL',be:'BREAKEVEN',inv:'INV',run:'BERJALAN'};
   $('logList').innerHTML=rows.length?rows.slice(logPage*LOG_PER,logPage*LOG_PER+LOG_PER).map(x=>{const dur=x.exitT?x.exitT-x.t:0;const durT=dur?(dur<3600?Math.round(dur/60)+' min':dur<86400?(dur/3600).toFixed(1)+' jam':(dur/86400).toFixed(1)+' hari'):'';
@@ -1062,7 +1066,7 @@ function renderLog(){const rows=logRows();const pages=Math.max(1,Math.ceil(rows.
       ${x.hits&&x.hits.length&&x.res!=='tp'?`<div class="k" style="margin-top:3px">Sempat kena ${x.hits.join(', ')}</div>`:''}
       ${x.j?`<div class="jnote">📓 Saya ambil${x.j.lot!=null?' · '+x.j.lot+' lot':''}${x.j.pl!=null?' · <b class="'+(x.j.pl>=0?'bull':'bear')+'">'+(x.j.pl>=0?'+':'')+x.j.pl+'</b>':''}${x.j.note?' · '+x.j.note.replace(/</g,'&lt;'):''}</div>`:''}
       <button class="jbtn${x.j?' on':''}" data-j="${x.sym}|${x.tf}|${x.t}">${x.j?'✏️ Edit jurnal':'📓 Saya ambil trade ni'}</button></div>
-      <div class="lright"><div class="r ${x.res==='run'?'mut':(x.r||0)>=0?'bull':'bear'}">${x.res==='run'?'—':((x.r>=0?'+':'')+(x.r||0).toFixed(1)+'R')}</div>${x.exit!=null?`<div class="k">@ ${fx(x.exit)}</div>`:''}</div></div>`;}).join('')
+      <div class="lright"><div class="r ${x.res==='run'?'mut':(x.r||0)>=0?'bull':'bear'}">${x.res==='run'?'—':((x.r>=0?'+':'')+(x.r||0).toFixed(1)+'R')}</div>${x.res!=='run'?`<div class="k ${pipsOf(x)>=0?'bull':'bear'}">${fP(pipsOf(x))}</div>`:''}${x.exit!=null?`<div class="k">@ ${fx(x.exit)}</div>`:''}</div></div>`;}).join('')
    :'<div class="k">Tiada rekod untuk tapisan ini lagi.</div>';
   renderPager(pages,rows.length);}
 function renderPager(pages,n){const el=$('logPager');if(pages<=1){el.innerHTML='';return;}

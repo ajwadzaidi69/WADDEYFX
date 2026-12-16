@@ -190,15 +190,15 @@ async function main() {
         const out = []; let open = null;
         R.marks.forEach(x => { if (x.type === 'buy' || x.type === 'sell') { if (open && !open.res) { open.res = 'inv'; open.r = 0; } open = { t: x.t, d: x.type === 'buy' ? 1 : -1, e: x.price, sl: x.sl, tags: x.tags || [], res: null }; out.push(open); }
           else if (open && !open.res) { const rk = Math.abs(open.e - open.sl); if (x.type === 'tp') { open.res = 'tp'; open.r = CFG.rr; } else if (x.type === 'sl') { open.res = 'sl'; open.r = -1; } else if (x.type === 'be') { open.res = 'be'; open.r = 0; } else if (x.type === 'inv') { open.res = 'inv'; open.r = (R.C[x.k] - open.e) * open.d / rk; } } });
-        const wk = out.filter(o => o.t >= since && o.res), tp = wk.filter(o => o.res === 'tp').length, sl = wk.filter(o => o.res === 'sl').length, rr = wk.reduce((a, o) => a + (o.r || 0), 0);
+        const wk = out.filter(o => o.t >= since && o.res), tp = wk.filter(o => o.res === 'tp').length, sl = wk.filter(o => o.res === 'sl').length, rr = wk.reduce((a, o) => a + (o.r || 0), 0), pipW = /XAU/.test(SYMBOL) ? 0.1 : /XAG/.test(SYMBOL) ? 0.01 : /JPY/.test(SYMBOL) ? 0.01 : /^frx/.test(SYMBOL) ? 0.0001 : 1, pw = Math.round(wk.reduce((a, o) => a + (o.r || 0) * Math.abs(o.e - o.sl), 0) / pipW); tot.p = (tot.p || 0) + pw;
         const win = o => o.res === 'tp' || (o.res === 'inv' && o.r > 0);
         wk.forEach(o => { if (o.tags.includes('Searah D1')) { sea.n++; if (win(o)) sea.w++; } else if (o.tags.includes('Lawan D1')) { law.n++; if (win(o)) law.w++; } });
         tot.n += wk.length; tot.tp += tp; tot.sl += sl; tot.r += rr;
-        lines.push(`${tf}: ${wk.length} signal · TP ${tp} / SL ${sl} · menang ${wk.length ? Math.round(wk.filter(win).length / wk.length * 100) : 0}% · ${rr >= 0 ? '+' : ''}${rr.toFixed(1)}R`);
+        lines.push(`${tf}: ${wk.length} signal · TP ${tp} / SL ${sl} · menang ${wk.length ? Math.round(wk.filter(win).length / wk.length * 100) : 0}% · ${rr >= 0 ? '+' : ''}${rr.toFixed(1)}R · ${pw >= 0 ? '+' : ''}${pw} pip`);
       } catch (e) { console.log(tf, 'gagal:', e.message); }
     }
     const pc = o => o.n ? Math.round(o.w / o.n * 100) + '%' : '—';
-    const body = lines.join('\n') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R (TP ${tot.tp} / SL ${tot.sl})`;
+    const body = lines.join('\n') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R · ${(tot.p || 0) >= 0 ? '+' : ''}${tot.p || 0} pip (TP ${tot.tp} / SL ${tot.sl})`;
     console.log(body);
     await sendAll(subs, { title: `📊 Laporan mingguan ${sym}`, body, tag: 'wsz-weekly' });
     if (MODE === 'signal' || dueWeekly) { state.weeklySent = sun; writeState(state); }
@@ -255,7 +255,13 @@ async function main() {
         await sendAll(subs, { title: `${m.lengkap ? '⭐ Setup BBMA lengkap' : '📐 Setup BBMA'} ${d} ${sym} ${tf} ${'⭐'.repeat(m.grade)}${age(m)}`,
           body: `${m.list.join(' · ')} @ ${fmt(bars[m.k].c, ref)}\nSokongan: ${why}\nIni amaran setup, bukan signal entry. Semak chart dulu.`, tag: 'wsz-bb-' + tf + '-' + m.t });
       } else if (ALERT_TPSL) {
-        const t = m.type === 'tp' ? `✅ TP kena · ${sym} ${tf}` : m.type === 'sl' ? `❌ SL kena · ${sym} ${tf}` : m.type === 'be' ? `⚪ Breakeven · ${sym} ${tf}` : `⚠️ ${m.txt} · ${sym} ${tf}`;
+        // pips trade ini (emas 1 pip = 0.10)
+        const sg = R.marks.slice(0, R.marks.indexOf(m)).reverse().find(x => x.type === 'buy' || x.type === 'sell');
+        const pipSz = /XAU/.test(SYMBOL) ? 0.1 : /XAG/.test(SYMBOL) ? 0.01 : /JPY/.test(SYMBOL) ? 0.01 : /^frx/.test(SYMBOL) ? 0.0001 : 1;
+        const ex = !sg ? null : m.type === 'tp' ? sg.tp : m.type === 'sl' ? sg.sl : m.type === 'be' ? sg.price : R.C[m.k];
+        const pp = sg && ex != null ? Math.round((ex - sg.price) * (sg.type === 'buy' ? 1 : -1) / pipSz) : null;
+        const pTxt = pp == null ? '' : ` · ${pp >= 0 ? '+' : ''}${pp} pip`;
+        const t = m.type === 'tp' ? `✅ TP kena · ${sym} ${tf}${pTxt}` : m.type === 'sl' ? `❌ SL kena · ${sym} ${tf}${pTxt}` : m.type === 'be' ? `⚪ Breakeven · ${sym} ${tf}` : `⚠️ ${m.txt} · ${sym} ${tf}${pTxt}`;
         const b = m.type === 'tp' ? `Sasaran ${CFG.rr}R tercapai. Trade selesai dengan untung.` : m.type === 'sl' ? 'Stop loss kena. Trade selesai -1R. Tunggu setup seterusnya.' : m.type === 'be' ? 'Harga kembali ke Entry selepas SL dialih. Trade selesai 0R (tiada rugi).' : 'Signal lama dibatalkan kerana signal arah lawan keluar.';
         await sendAll(subs, { title: t + age(m), body: b, tag: 'wsz-res-' + tf + '-' + m.t });
       }
