@@ -283,7 +283,14 @@ function compute(bars, cfgIn, startBars) {
         // tunggu harga tarik balik ke EMA 5 atau 50% candle signal (mana lebih dekat)
         const mid = (H[k] + L[k]) / 2, level = P.pbDeep ? ES[k] : d > 0 ? Math.max(EF[k], mid) : Math.min(EF[k], mid);
         const sl0 = d > 0 ? L[k] - A[k] * P.slMult : H[k] + A[k] * P.slMult;
-        if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) { pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
+        if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) {
+          // paras pullback di luar paras batal (harga jauh dari EMA13): order tak mungkin diisi
+          const bad = (level - sl0) * d <= 0;
+          if (!bad || !P.pbBad) { pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
+          if (P.pbBad === 'skip') continue;           // abaikan signal
+          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; continue; }
+          // 'market': masuk terus pada harga tutup
+        }
       }
       const pl = plan(d, k, C[k], zT);
       if (pl) openPos(d, pl, sigTags(d));
