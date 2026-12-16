@@ -277,6 +277,10 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .pendbox{padding:10px}.pendbox .tgrid{grid-template-columns:repeat(3,1fr)!important;gap:6px;margin-top:8px}
 .pendbox .tbox{padding:7px 8px!important;text-align:left}.pendbox .tbox .k{font-size:11px}.pendbox .tbox .v{font-size:15px!important;font-weight:800}
 .pendbox .d1line{margin:6px 0 0}
+.arow.idle{flex-wrap:wrap;gap:6px 12px;min-height:34px;padding:6px 10px;font-size:12.5px}.arow.idle .idl b{font-size:12.5px}.arow.idle .idl.cur b{color:var(--gold2)}
+#tog{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:6px;padding-bottom:2px}#tog::-webkit-scrollbar{display:none}#tog button{flex:none;white-space:nowrap}
+.chartcard>.ttl{flex-wrap:wrap}
+#aiCard.fold>*:not(.ttl){display:none}#aiCard.fold>.ttl{margin-bottom:0}.aichev{margin-left:6px;color:var(--mut);transition:transform .2s}#aiCard.fold .aichev{transform:rotate(-90deg)}
 </style>
 </head>
 <body>
@@ -386,7 +390,6 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <div class="card spane" id="allTfCard" data-sp="a">
     <div class="ttl"><h2><svg class="ico"><use href="#i-list"/></svg> Trade semua timeframe</h2><span class="sp"></span><span id="atfCount" class="pill n">—</span></div>
     <div id="allTf" class="atf"></div>
-    <div class="help">Garis emas di kiri = TF yang sedang dibuka. Trade kekal sehingga kena TP atau SL (atau dibatalkan signal lawan). R ikut harga live.</div>
   </div>
 
   <div class="card spane" id="planCard" data-sp="p" hidden>
@@ -423,7 +426,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
     <div class="tpane" data-p="zb">
   <!-- BACAAN AI -->
-  <div class="card" id="aiCard"><div class="ttl"><h2><svg class="ico"><use href="#i-cpu"/></svg> Bacaan AI</h2><span class="sp"></span><span id="aiBias" class="pill n">—</span></div>
+  <div class="card" id="aiCard"><div class="ttl" id="aiHead" style="cursor:pointer"><h2><svg class="ico"><use href="#i-cpu"/></svg> Bacaan AI</h2><span class="sp"></span><span id="aiBias" class="pill n">—</span><span class="aichev">▾</span></div>
     <div id="aiRead" class="airead"></div>
     <div class="aibtns"><button id="aiCopy" class="jbtn"><svg class="ico"><use href="#i-copy"/></svg> Salin untuk AI</button><button id="aiShot" class="jbtn"><svg class="ico"><use href="#i-camera"/></svg> Kongsi gambar chart</button><button id="aiOpen" class="jbtn"><svg class="ico"><use href="#i-chat"/></svg> Buka Claude</button></div>
     <div id="aiMsg" class="k" style="min-height:16px;margin-top:4px"></div>
@@ -569,7 +572,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v41 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v42 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1384,6 +1387,9 @@ function renderUSD(){const el=$('usdBox');if(!el)return;$('usdCard').hidden=!usd
    <div class="usdp">${usd.pairs.map(p=>`<div><span>${p.n}</span><b style="color:${p.u>0?'var(--bear)':p.u<0?'var(--bull)':''}">${f(p.r)}</b></div>`).join('')}</div>`;}
 renderUSD();
 
+// v42: kad Bacaan AI dilipat secara asal (tekan tajuk untuk buka)
+(()=>{const c=$('aiCard');if(!c)return;const set=o=>{c.classList.toggle('fold',!o);store.set('aiOpen',o?1:0);};set(!!store.get('aiOpen',0));$('aiHead').onclick=()=>set(c.classList.contains('fold'));})();
+
 // ---------- MOD RINGKAS
 function renderSimple(){if(!R)return;try{const o=allTfHtml();$('sAllTf').innerHTML=o.html;$('satfCount').textContent=o.n?o.n+' aktif':'tiada';$('satfCount').className='pill '+(o.n?'b':'n');}catch(e){}const an=analyse(),k=R.C.length-1;
   $('sSym').textContent=symName()+' · '+tf;$('sPrice').textContent=fx(live??R.C[k]);
@@ -1466,7 +1472,7 @@ async function notifStatus(){const el=$('nStat');if(!el)return;try{const r=await
 setTimeout(notifStatus,5000);setInterval(notifStatus,300000);
 function tfState(k){if(k===tf&&R)return{pos:R.pos,pend:R.pend,last:lastTrade(R),cur:true};return mtfData[k]?Object.assign({cur:false},mtfData[k]):null;}
 const shortAgo=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<60?m+' min lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
-function allTfHtml(){let n=0;const px=live??(R?R.C[R.C.length-1]:null);
+function allTfHtml(){let n=0;const idle=[];const px=live??(R?R.C[R.C.length-1]:null);
   const rows=Object.keys(TFS).map(k=>{const st=tfState(k);const tfb=`<b class="atfk">${k}</b>`,cu=k===tf?' cur':'';
     if(!st)return`<div class="arow">${tfb}<span class="k skel" style="flex:1">memuatkan…</span></div>`;
     if(st.pos){n++;const p=st.pos,risk=p.risk||Math.abs(p.entry-p.sl);let rr=px!=null&&risk?(px-p.entry)*p.dir/risk:0;
@@ -1477,8 +1483,8 @@ function allTfHtml(){let n=0;const px=live??(R?R.C[R.C.length-1]:null);
         <span class="arr"><b class="${rr>=0?'bull':'bear'}">${rr>=0?'+':''}${rr.toFixed(2)}R</b><span class="k">${hit==='tp'?'✅ TP kena':hit==='sl'?'❌ SL kena':shortAgo(p.t)}</span></span></div>`;}
     if(st.pend){n++;const q=st.pend;return`<div class="arow on w${cu}">${tfb}<span class="pill n">${q.dir>0?'BUY LIMIT':'SELL LIMIT'}</span>${d1Badge(d1Of(q.tags,q.dir,k),true)}
         <span class="apx">@ <b class="gold">${fx(q.level)}</b> · SL <b class="bear">${fx(q.sl)}</b></span><span class="arr"><span class="k">${q.left} candle</span></span></div>`;}
-    const l=st.last,rl={tp:'✅ kena TP',sl:'❌ kena SL',be:'⚪ breakeven',inv:'⚠️ dibatalkan'};
-    return`<div class="arow${cu}">${tfb}<span class="apx k">Tiada trade${l?` · terakhir <b class="${l.d>0?'bull':'bear'}">${l.d>0?'BUY':'SELL'}</b> ${shortAgo(l.t)}${l.res?' '+rl[l.res]:''}`:''}</span></div>`;});
+    const l=st.last;idle.push(`<span class="idl${cu}"><b>${k}</b>${l?` <span class="${l.d>0?'bull':'bear'}">${l.d>0?'B':'S'}</span>${l.res?' '+({tp:'✅',sl:'❌',be:'⚪',inv:'⚠️'})[l.res]:''}`:''}</span>`);return'';});
+  if(idle.length)rows.push(`<div class="arow idle"><span class="k">Tiada trade</span>${idle.join('')}</div>`);
   return{html:rows.join(''),n};}
 function renderAllTf(){renderPlan();const o=allTfHtml();$('allTf').innerHTML=o.html;$('atfCount').textContent=o.n?o.n+' aktif':'tiada';$('atfCount').className='pill '+(o.n?'b':'n');
   if(!$('viewSimple').hidden){$('sAllTf').innerHTML=o.html;$('satfCount').textContent=$('atfCount').textContent;$('satfCount').className=$('atfCount').className;}}
@@ -1498,7 +1504,7 @@ function notify(){const f=R.last||{};let msg='';const k=R.T[R.T.length-1];
   else if(f.news)msg='Signal disekat: berita USD impak tinggi dalam 30 minit. Jangan buka trade baru.';
   else if(st)msg=stTxt(st);
   if(!msg)return;const key=sym+tf+k+msg;if(key===lastAlertKey)return;const first=lastAlertKey==='';lastAlertKey=key;store.set('lastAlert',key);if(first)return;
-  if(f.buy||f.sell)sumShow('t');boxShow('sNextCard','t');['sumCard'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');});
+  if(f.buy||f.sell)sumShow('t');boxShow('sNextCard','t');['sumCard','sNextCard','nextCard'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow');});
   const full=`${symName()} ${tf}: ${msg}`;banner('🔔 '+full);beep(f.sl?'sl':f.tp?'tp':'sig');
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}
   try{if('Notification'in window&&Notification.permission==='granted'){(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration():Promise.resolve(null)).then(r=>r?r.showNotification('Waddey Signal Zone',{body:full,icon:'icon-192.png',tag:'wsz'}):new Notification('Waddey Signal Zone',{body:full}));}}catch(e){}}
