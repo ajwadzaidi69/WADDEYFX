@@ -23,11 +23,12 @@ function runTrade(bars, sig, nextSigK, bal, sc) {
   const pnl = px => pos.reduce((s, p) => s + ((px - p.e) * d - SPREAD) * p.lot * CS, 0);
   for (let k = sig.k + 1; k < bars.length; k++) {
     const b = bars[k], fav = d > 0 ? b.h : b.l, adv = d > 0 ? b.l : b.h;
-    // andaian buruk: SL dahulu dalam candle yang sama
+    // andaian KONSERVATIF: layer purata diisi dahulu (harga lalu paras layer sebelum sampai SL),
+    // kemudian SL, dan TP tidak dikira pada candle yang sama layer baru diisi
+    let addNow = false;
+    if (sc.layer === 'purata') while (added < lvls.length && (adv - (e0 + d * risk * lvls[added])) * d <= 0) { pos.push({ e: e0 + d * risk * lvls[added], lot: Math.max(MINLOT, Math.round(lot0 * sc.mult * 100) / 100) }); added++; addNow = true; }
     if ((adv - sl) * d <= 0) return { pl: pnl(sl), k, t: b.t };
-    // layer lawan arah (purata): tambah bila harga ke paras rugi
-    if (sc.layer === 'purata') while (added < lvls.length && (adv - (e0 + d * risk * lvls[added])) * d <= 0) { pos.push({ e: e0 + d * risk * lvls[added], lot: lot0 * sc.mult }); added++; }
-    if ((fav - tp) * d >= 0) return { pl: pnl(tp), k, t: b.t };
+    if (!addNow && (fav - tp) * d >= 0) return { pl: pnl(tp), k, t: b.t };
     // layer ikut arah (pyramid): tambah lot, naikkan SL
     if (sc.layer === 'arah') while (added < lvls.length && (fav - (e0 + d * risk * lvls[added])) * d >= 0) {
       pos.push({ e: e0 + d * risk * lvls[added], lot: lot0 * sc.mult }); added++;
@@ -68,8 +69,9 @@ function simulate(bars, sigs, sc, reset) {
     ['F  Layer ikut arah 5%+2 layer x2', { rS: 5, rL: 2, layer: 'arah', mult: 2 }],
     ['G  Layer purata 3%+2 layer', { rS: 3, rL: 1, layer: 'purata', mult: 1 }],
     ['H  Layer purata 5%+2 layer x2', { rS: 5, rL: 2, layer: 'purata', mult: 2 }],
-    ['I  F + had rugi harian 30%', { rS: 5, rL: 2, layer: 'arah', mult: 2, stop: 30 }],
-    ['J  C + had rugi harian 20%', { rS: 5, rL: 2, stop: 20 }],
+    ['G2 Layer purata 2%+2 layer', { rS: 2, rL: 1, layer: 'purata', mult: 1 }],
+    ['G3 Layer purata 3% + rugi harian 25%', { rS: 3, rL: 1, layer: 'purata', mult: 1, stop: 25 }],
+    ['H2 Layer purata 5%x2 + rugi harian 30%', { rS: 5, rL: 2, layer: 'purata', mult: 2, stop: 30 }],
   ];
   for (const [tf, sec, n] of [['M5', 300, 20000], ['M15', 900, 15000]]) {
     const bars = (await hist('frxXAUUSD', sec, n)).filter(b => b.t + sec <= now);
