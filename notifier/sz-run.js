@@ -35,7 +35,7 @@ const CFG = {
 // v29: kaedah tetap sama dengan dashboard v29. Variables lama di GitHub (SZ_RR, SZ_PULLBACK dll) diabaikan
 // supaya notifikasi tidak tersangkut pada kaedah lama. Letak SZ_METHOD=custom untuk guna variables semula.
 const METHOD_V29 = { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: false, bbwFilter: false, slStruct: false, beR: 0,
-  pullback: true, pbDeep: true, pbBars: 6, extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1,
+  pullback: true, pbDeep: true, pbBars: 6, pbBad: 'mid', extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1,
   requireBias: env('SZ_REQUIRE_BIAS', 'false') === 'true', rr: 1.2 };
 if (env('SZ_METHOD', 'v29') !== 'custom') Object.assign(CFG, METHOD_V29);
 const ALERT_TPSL = env('SZ_ALERT_TPSL', 'true') === 'true';
