@@ -387,7 +387,6 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <div class="card spane" id="planCard" data-sp="p" hidden>
     <div class="ttl"><h2><svg class="ico"><use href="#i-target"/></svg> Rancangan entry</h2><span class="sp"></span><span class="pill n">anggaran</span></div>
     <div id="plan" class="plan"></div>
-    <div class="help">Senario ikut kaedah v32 (EMA 5/13 + RE BBMA, pullback ke EMA13, TP 1.2R). Paras dikira dari candle terkini dan berubah setiap candle: ini peta untuk bersedia, bukan signal. Tunggu signal sebenar sebelum masuk. <b>⭐ Searah D1</b> = senario utama (kajian: menang ±60–63%).</div>
   </div>
   </div>
 
@@ -425,7 +424,6 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <div id="aiMsg" class="k" style="min-height:16px;margin-top:4px"></div>
     <details style="margin-top:8px"><summary class="k" style="cursor:pointer"><svg class="ico"><use href="#i-dash"/></svg> Kadar menang setiap corak candle (data di chart)</summary><div id="patStats" style="overflow-x:auto;margin-top:6px"></div>
       <div class="help">Ujian: masuk di harga tutup candle corak, SL 1 ATR, TP 1 ATR, dalam 30 candle. 50% = sama macam teka. ✓ = terbukti (≥55% dengan ≥20 kali): hanya corak terbukti dipaparkan dengan pilihan "Corak: terbukti sahaja". "Di zon" = corak BUY dalam zon Demand / corak SELL dalam zon Supply. "Lokasi baik" = BUY di BB bawah / SELL di BB atas.</div></details>
-    <div class="help">Bacaan ini dikira automatik oleh app (percuma). Ia sokongan sahaja, bukan signal entry. Tekan <b>Salin untuk AI</b> kemudian tampal dalam app Claude untuk pendapat lebih mendalam.</div>
   </div>
   <div>
     <!-- BBMA -->
@@ -567,7 +565,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v37 · 15 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v38 · 16 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -955,7 +953,7 @@ function pendHtml(){const q=R&&R.pend;if(!q)return'';const d=q.dir,c=live??R.C[R
   return `<div class="pendbox"><div style="display:flex;align-items:center;gap:8px"><b class="${d>0?'bull':'bear'}" style="font-size:17px">⏳ ${d>0?'BUY':'SELL'} menunggu pullback</b><span class="sp"></span><span class="pill n">${q.left} candle lagi</span></div>
    ${d1Line(d1Of(q.tags,d,tf))}${lotLine(q.level,q.sl,d1Of(q.tags,d,tf),d)}<div class="tgrid"><div class="tbox"><div class="k">Masuk bila harga ${d>0?'turun':'naik'} ke</div><div class="v gold">${fx(q.level)}</div></div>
    <div class="tbox"><div class="k">Jarak dari harga sekarang</div><div class="v">${fxd(dist)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
-   <div class="help">Signal ${d>0?'BUY':'SELL'} keluar ${ago(q.t)}. Kaedah pullback: tunggu harga tarik balik ke paras ni sebelum masuk (harga lebih baik, SL lebih dekat). Kalau harga tak sampai dalam ${q.left} candle, signal batal. Tamat lebih kurang ${fH(ends)}.</div></div>`;}
+   </div>`;}
 function renderTrade(){try{renderAllTf();}catch(e){}const p=R&&R.pos;const st=$('tStatus');
   if(!p&&R&&R.pend){st.className='pill '+(R.pend.dir>0?'b':'s');st.textContent='⏳ Menunggu pullback';$('tBody').innerHTML=pendHtml();return;}
   if(!p){st.className='pill n';st.textContent='Tiada posisi';
@@ -1438,7 +1436,7 @@ function lastTrade(r){const i=r.marks.map(m=>m.type).lastIndexOf('buy')>r.marks.
 const d1Now=()=>{const a=biasCache.arr;return a&&a.length?a[a.length-1].d:0;};
 function d1Of(tags,dir,k){if(k&&TFS[k]>=86400)return 0;if(tags&&tags.length){if(tags.includes('Searah D1'))return 1;if(tags.includes('Lawan D1'))return -1;}const b=d1Now();return b&&dir?(b===dir?1:-1):0;}
 const d1Badge=(v,short)=>v>0?`<span class="d1b s">⭐ ${short?'D1':'Searah D1'}</span>`:v<0?`<span class="d1b l">⚠️ ${short?'Lawan D1':'Lawan D1'}</span>`:'';
-function d1Line(v){if(!v)return'';const b=d1Now();return`<div class="d1line">${d1Badge(v)}<span class="k">${v>0?`Ikut arah D1 (harga D1 ${b>0?'atas':'bawah'} EMA50). Kajian: menang ±60–63%.`:`Melawan arah D1 (harga D1 ${b>0?'atas':'bawah'} EMA50). Kajian: menang ±50–52%. Pertimbang lot lebih kecil.`}</span></div>`;}
+function d1Line(v){if(!v)return'';const b=d1Now();return`<div class="d1line">${d1Badge(v)}</div>`;}
 function planLevels(){const out=[],n=nowS(),dc=biasCache.c;
   if(dc){const cl=dc.filter(b=>b.t+86400<=n+1),y=cl[cl.length-1];if(y){out.push(['PDH',y.h,'bear']);out.push(['PDL',y.l,'bull']);}}
   const rm=tf==='M15'?R:(mtfData.M15&&mtfData.M15.r);if(rm){const d0=Math.floor(n/86400)*86400;let ah=-1e9,al=1e9;rm.T.forEach((t,i)=>{if(t>=d0&&t<d0+7*3600){ah=Math.max(ah,rm.H[i]);al=Math.min(al,rm.L[i]);}});if(ah>-1e9){out.push(['Asia tinggi',ah,'bear']);out.push(['Asia rendah',al,'bull']);}}
