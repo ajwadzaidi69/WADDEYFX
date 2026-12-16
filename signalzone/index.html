@@ -943,8 +943,9 @@ function render(){const k=R.C.length-1,an=analyse();
   $('bbSetups').innerHTML=sets.length?sets.map(x=>`<div class="setup"><span><b class="${x.lengkap?'gold':x.type==='bbB'?'bull':'bear'}">${x.lengkap?'⭐ ':''}${x.type==='bbB'?'BUY':'SELL'} ${x.txt}</b> <span class="k">${x.list.map(t=>meaning[t]).join(', ')}${whyTxt(x)?'<br>'+whyTxt(x):''}</span></span><span class="k" style="text-align:right">${ago(x.t)}<br>${resTxt(x)}</span></div>`).join(''):'<div class="k">Tiada setup (ikut tapisan chart) dalam data semasa.</div>';
   // kadar menang setiap setup (SL 1 ATR, TP 1 ATR, dalam 30 candle)
   const agg={};R.marks.forEach(x=>{if((x.type!=='bbB'&&x.type!=='bbS')||x.res==null||x.res===0)return;x.list.forEach(n=>{const a=agg[n]=agg[n]||{b:[0,0],s:[0,0],g3:[0,0]};const side=x.type==='bbB'?a.b:a.s;side[1]++;if(x.res===1)side[0]++;if(x.grade>=3){a.g3[1]++;if(x.res===1)a.g3[0]++;}});});
-  const cell=v=>v[1]?`<b class="${v[0]/v[1]>=.55?'bull':v[0]/v[1]>=.45?'gold':'bear'}">${Math.round(v[0]/v[1]*100)}%</b> <span class="k">(${v[1]})</span>`:'<span class="k">—</span>';
-  const ord=['LENGKAP','EXT','MHV','CSA','RE','MOM'].filter(n=>agg[n]);
+  const good=v=>v[1]&&v[0]/v[1]>=.55;   // papar yang hijau sahaja (menang 55% ke atas)
+  const cell=v=>good(v)?`<b class="bull">${Math.round(v[0]/v[1]*100)}%</b> <span class="k">(${v[1]})</span>`:'';
+  const ord=['LENGKAP','EXT','MHV','CSA','RE','MOM'].filter(n=>agg[n]&&(good(agg[n].b)||good(agg[n].s)||good(agg[n].g3)));
   $('bbStats').innerHTML=ord.length?`<table style="font-size:12px"><thead><tr><th>Setup</th><th>BUY</th><th>SELL</th><th>★★★</th></tr></thead><tbody>${ord.map(n=>`<tr><td><b>${n==='LENGKAP'?'⭐ Lengkap':n}</b></td><td>${cell(agg[n].b)}</td><td>${cell(agg[n].s)}</td><td>${cell(agg[n].g3)}</td></tr>`).join('')}</tbody></table>`:'<div class="k">Belum cukup data.</div>';
   renderPerf();renderMTF();renderLot();renderNews();renderMethod();try{renderAI(an);}catch(e){console.log(e);}if(!$('viewSimple').hidden)renderSimple();}
 
