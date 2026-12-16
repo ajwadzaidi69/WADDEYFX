@@ -153,7 +153,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 }
 @media (max-width:1099px){#chartWrap{height:340px;flex:none}
   /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
-  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}#sumCard{order:2}.dchart{order:3}#nextCard{order:5}.dtabs{order:7}}
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}#sumCard{order:2}.dchart{order:3}#nextCard{order:5}.dtabs{order:7}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
 .method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -266,15 +266,14 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .sumtabs.two{grid-template-columns:1fr 1fr}
 #viewSimple .sbig{padding:14px}#viewSimple .sbig .p{font-size:34px}#viewSimple .sbig .vv{font-size:32px;margin:4px 0}
 .shead{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-.usd{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:linear-gradient(180deg,rgba(243,210,122,.05),transparent)}
-.usdh{display:flex;justify-content:space-between;align-items:flex-end}.usdl{font-size:20px;font-weight:900;letter-spacing:.4px;margin-top:2px}
-.usdbar{position:relative;height:8px;border-radius:6px;margin:12px 0 4px;background:linear-gradient(90deg,var(--bull),#64748b 50%,var(--bear))}
-.usdbar span{position:absolute;top:-4px;width:4px;height:16px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:translateX(-50%)}
-.usdax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
-.usdg{font-size:13px;margin:8px 0 2px;line-height:1.45}
-.usdc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.usdc>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.usdc .k{display:block;font-size:10.5px}.usdc b{font:700 13px var(--mono)}
-.usdd{margin-top:10px}.usdd summary{cursor:pointer;font-size:12.5px;color:var(--gold2)}
-.usdp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.usdp>div{display:flex;flex-direction:column;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px}.usdp b{font:700 13px var(--mono)}
+#usdCard{padding:9px 12px}
+.um1{display:flex;align-items:center;gap:8px}.um1 .k{font-size:10.5px;letter-spacing:.4px}.uml{font-size:13px;font-weight:900;white-space:nowrap}.umv{font:800 13px var(--mono);white-space:nowrap}
+.usdbar{position:relative;flex:1;height:6px;border-radius:5px;min-width:40px;background:linear-gradient(90deg,var(--bull),#64748b 50%,var(--bear))}
+.usdbar span{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:translateX(-50%)}
+.um2{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11.5px;color:var(--mut);flex-wrap:wrap}.um2 b{font:700 11.5px var(--mono);color:var(--tx)}.um2 a{color:var(--gold2);font-size:11.5px;text-decoration:none}
+.um3{font-size:11px;margin-top:3px}
+.usdp{display:none;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}#usdBox.open .usdp{display:grid}
+.usdp>div{display:flex;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:11px}.usdp b{font:700 11px var(--mono)}
 .pendbox{padding:10px}.pendbox .tgrid{grid-template-columns:repeat(3,1fr)!important;gap:6px;margin-top:8px}
 .pendbox .tbox{padding:7px 8px!important;text-align:left}.pendbox .tbox .k{font-size:11px}.pendbox .tbox .v{font-size:15px!important;font-weight:800}
 .pendbox .d1line{margin:6px 0 0}
@@ -343,6 +342,9 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <div><div class="k" id="timerLbl">Candle tutup dalam</div><div id="timer" class="timer">—</div><div id="sess" class="k">—</div><div id="fresh" class="fresh"></div></div>
     <div class="tf3"><div class="k">ATR (purata gerakan)</div><div id="atr" class="timer">—</div><div class="k">setiap candle</div></div>
   </div>
+
+  <!-- KEKUATAN USD (v41: ringkas, bawah harga live) -->
+  <div class="card" id="usdCard" hidden><div id="usdBox"></div></div>
 
   <!-- RINGKASAN (v35): keputusan + signal aktif + zon dalam satu kotak -->
   <div class="card" id="sumCard">
@@ -475,7 +477,6 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <!-- BERITA -->
   <div class="card" id="newsCard">
     <div class="ttl"><h2>Berita ekonomi USD</h2><span class="sp"></span><span id="newsUpd" class="k"></span></div>
-    <div id="usdBox"></div>
     <div id="newsSoon"></div><div id="newsList"><div class="k">Memuatkan…</div></div>
     <div class="help">Merah = impak tinggi (NFP, CPI, FOMC…). Elak buka trade 30 minit sebelum dan 15 minit selepas berita merah. Waktu dalam MYT.</div>
   </div>
@@ -568,7 +569,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v40 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v41 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1371,20 +1372,16 @@ async function loadUSD(force){if(!force&&Date.now()-usdAt<5*60000)return;usdAt=D
     usd={h1:ch(1),h4:ch(4),d1:ch(24),w1:ch(120),tr,pairs,x24,t:ts[n]+3600,at:Math.floor(Date.now()/1000)};store.set('usd',usd);
   }catch(e){}
   renderUSD();}
-function renderUSD(){const el=$('usdBox');if(!el)return;if(!usd){el.innerHTML='';return;}
+function renderUSD(){const el=$('usdBox');if(!el)return;$('usdCard').hidden=!usd;if(!usd){el.innerHTML='';return;}
   const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;
   const lab=['USD LEMAH','USD SEDIKIT LEMAH','USD NEUTRAL','USD SEDIKIT KUAT','USD KUAT'][lv+2],col=lv>0?'var(--bear)':lv<0?'var(--bull)':'var(--mut)';
-  const gold=lv>=1?'USD sedang menguat. Ini biasanya menjelaskan kenapa emas tertekan sekarang. Ia tak meramal arah seterusnya, jadi jangan tolak signal sebab ini sahaja.':lv<=-1?'USD sedang melemah. Ini biasanya menjelaskan kenapa emas disokong sekarang. Ia tak meramal arah seterusnya, jadi jangan tolak signal sebab ini sahaja.':'USD tenang. Dalam ujian 1 tahun, signal dashboard paling kerap kena TP dalam keadaan ini (M5 61% berbanding 52%).';
-  const odd=usd.x24!=null&&Math.abs(usd.d1)>=0.1&&Math.abs(usd.x24)>=0.2&&Math.sign(usd.x24)===Math.sign(usd.d1)?`<div class="k" style="margin-top:4px">⚠️ Emas bergerak <b>searah</b> dengan USD hari ini (emas ${usd.x24>0?'+':''}${usd.x24.toFixed(2)}%). Ini luar biasa, biasanya kerana sentimen risiko atau berita besar.</div>`:'';
-  const pos=Math.max(-1,Math.min(1,s/0.5)),f=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
-  el.innerHTML=`<div class="usd">
-   <div class="usdh"><div><div class="k">Kekuatan dolar AS</div><div class="usdl" style="color:${col}">${lab}</div></div>
-    <div style="text-align:right"><div class="k">24 jam</div><b style="font:800 18px var(--mono);color:${col}">${f(usd.d1)}</b></div></div>
-   <div class="usdbar"><span style="left:${50+pos*50}%"></span></div><div class="usdax"><span>Lemah</span><span>Neutral</span><span>Kuat</span></div>
-   <div class="usdg">${gold}</div>${odd}
-   <div class="usdc"><div><span class="k">1 jam</span><b>${f(usd.h1)}</b></div><div><span class="k">4 jam</span><b>${f(usd.h4)}</b></div><div><span class="k">5 hari</span><b>${f(usd.w1)}</b></div><div><span class="k">Trend H1</span><b style="color:${usd.tr>0?'var(--bear)':usd.tr<0?'var(--bull)':''}">${usd.tr>0?'Naik ▲':usd.tr<0?'Turun ▼':'Mendatar'}</b></div></div>
-   <details class="usdd"><summary>Lihat setiap pasangan</summary><div class="usdp">${usd.pairs.map(p=>`<div><span>${p.n}</span><b style="color:${p.u>0?'var(--bear)':p.u<0?'var(--bull)':''}">${f(p.r)}</b><span class="k">USD ${p.u>0?'▲':p.u<0?'▼':'–'}</span></div>`).join('')}</div>
-   <div class="k" style="margin-top:6px">Anggaran indeks dolar (seperti DXY) dari 6 pasangan utama, data H1 Deriv. Dikemas kini ${ago(usd.at)}.</div></details></div>`;}
+  const gold=lv>=1?'Menekan emas sekarang':lv<=-1?'Menyokong emas sekarang':'USD tenang · signal paling kerap TP';
+  const odd=usd.x24!=null&&Math.abs(usd.d1)>=0.1&&Math.abs(usd.x24)>=0.2&&Math.sign(usd.x24)===Math.sign(usd.d1)?' · ⚠️ emas searah USD':'';
+  const pos=Math.max(-1,Math.min(1,s/0.5)),f=v=>(v>=0?'+':'')+v.toFixed(2)+'%',tc=usd.tr>0?'var(--bear)':usd.tr<0?'var(--bull)':'';
+  el.innerHTML=`<div class="um1"><span class="k">DXY</span><b class="uml" style="color:${col}">${lab.replace('USD ','')}</b><div class="usdbar"><span style="left:${50+pos*50}%"></span></div><b class="umv" style="color:${col}">${f(usd.d1)}</b><span class="k">24j</span></div>
+   <div class="um2"><span>1j <b>${f(usd.h1)}</b></span><span>4j <b>${f(usd.h4)}</b></span><span>5h <b>${f(usd.w1)}</b></span><span>Trend <b style="color:${tc}">${usd.tr>0?'▲':usd.tr<0?'▼':'–'}</b></span><span class="sp"></span><a href="#" id="umT" onclick="this.closest('#usdBox').classList.toggle('open');return false">Pasangan ▾</a></div>
+   <div class="um3 k">${gold}${odd}</div>
+   <div class="usdp">${usd.pairs.map(p=>`<div><span>${p.n}</span><b style="color:${p.u>0?'var(--bear)':p.u<0?'var(--bull)':''}">${f(p.r)}</b></div>`).join('')}</div>`;}
 renderUSD();
 
 // ---------- MOD RINGKAS
