@@ -206,8 +206,12 @@ async function main() {
     return;
   }
   state.tf = state.tf || {};
+  // status ringkas untuk widget phone (diterbitkan ke cawangan 'status')
+  const status = { t: now, sym, tf: {}, dxy: null, price: null };
+  const d1Tag = tags => (tags || []).includes('Searah D1') ? 'searah' : (tags || []).includes('Lawan D1') ? 'lawan' : null;
   for (const tf of TFLIST) {
     const sec = TFS[tf]; if (!sec) continue;
+    status.tf[tf] = { s: 'tutup' };
     let bars;
     try {
       const r = await send({ ticks_history: SYMBOL, end: 'latest', style: 'candles', granularity: sec, count: 1600, adjust_start_time: 1 });
@@ -229,6 +233,15 @@ async function main() {
       } catch (e) { console.log(tf, 'gagal ambil TF besar:', e.message); }
     }
     const R = SZ.compute(bars, Object.assign({}, CFG, { tfSec: sec, htf, bias: sec < 86400 ? bias : null }), 1500);
+    {
+      const r2 = v => Math.round(v * 100) / 100, P = R.pos, Q = R.pend;
+      const lastSig = R.marks.filter(m => m.type === 'buy' || m.type === 'sell').pop();
+      const lastRes = R.marks.filter(m => ['tp', 'sl', 'be', 'inv'].includes(m.type)).pop();
+      status.price = r2(bars[bars.length - 1].c);
+      status.tf[tf] = P ? { s: P.dir > 0 ? 'buy' : 'sell', e: r2(P.entry), sl: r2(P.sl), tp: r2(P.tp), t: P.t + sec, d1: d1Tag(P.tags) }
+        : Q ? { s: Q.dir > 0 ? 'pb-buy' : 'pb-sell', e: r2(Q.level), sl: r2(Q.sl), left: Q.left, t: Q.t + sec, d1: d1Tag(Q.tags) }
+        : { s: 'tiada', last: lastSig ? { s: lastSig.type, t: lastSig.t + sec, res: lastRes && lastRes.t >= lastSig.t ? lastRes.type : null } : null };
+    }
     const st = state.tf[tf] = state.tf[tf] || {};
     // peristiwa baru sejak candle terakhir yang disemak. GitHub selalunya jalankan workflow ~sekali sejam
     // (bukan setiap 5 minit), jadi semak semua candle sejak run lepas, maksimum 3 jam ke belakang.
@@ -268,6 +281,22 @@ async function main() {
     }
     console.log(tf, `semak OK · ${fresh.length} peristiwa baru`);
   }
+  // kekuatan USD (sama dengan dashboard): 6 pasangan utama, H1, pemberat ala DXY
+  try {
+    const PAIRS = [['frxEURUSD', -1, .576], ['frxUSDJPY', 1, .136], ['frxGBPUSD', -1, .119], ['frxUSDCAD', 1, .091], ['frxUSDCHF', 1, .036], ['frxAUDUSD', -1, .042]];
+    const got = [];
+    for (const p of PAIRS) { try { const r = await send({ ticks_history: p[0], end: 'latest', style: 'candles', granularity: 3600, count: 150, adjust_start_time: 1 }); const c = (r.candles || []).map(b => ({ t: +b.epoch, c: +b.close })); if (c.length >= 60) got.push({ p, c }); } catch (e) {} }
+    if (got.length >= 3) {
+      const maps = got.map(g => new Map(g.c.map(b => [b.t, b.c]))), ts = got[0].c.map(b => b.t).filter(t => maps.every(m => m.has(t)));
+      const W = got.reduce((a, g) => a + g.p[2], 0), idx = ts.map(t => got.reduce((a, g, i) => a + g.p[1] * g.p[2] * Math.log(maps[i].get(t)), 0) / W);
+      const n = idx.length - 1, ch = b => Math.round((Math.exp(idx[n] - idx[Math.max(0, n - b)]) - 1) * 10000) / 100;
+      const ema = (a, l) => { const k = 2 / (l + 1); let e = a[0]; return a.map(v => e = v * k + e * (1 - k)); };
+      const e20 = ema(idx, 20), e50 = ema(idx, 50), tr = e20[n] > e50[n] && e20[n] > e20[n - 3] ? 1 : e20[n] < e50[n] && e20[n] < e20[n - 3] ? -1 : 0;
+      const d1 = ch(24), h4 = ch(4), sc = d1 * 0.7 + h4 * 0.3, lv = sc >= 0.25 ? 2 : sc >= 0.08 ? 1 : sc <= -0.25 ? -2 : sc <= -0.08 ? -1 : 0;
+      status.dxy = { lv, d1, h4, h1: ch(1), w1: ch(120), tr, t: ts[n] + 3600 };
+    }
+  } catch (e) { console.log('DXY gagal:', e.message); }
+  try { fs.writeFileSync(path.join(__dirname, 'status.json'), JSON.stringify(status)); console.log('status.json:', JSON.stringify(status)); } catch (e) {}
   writeState(state);
   try { ws.close(); } catch (e) {}
 }

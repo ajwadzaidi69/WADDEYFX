@@ -17,6 +17,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # untuk terbit status.json (widget phone) ke cawangan 'status'
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +65,16 @@ jobs:
           BROKER_OFFSET: ${{ vars.BROKER_OFFSET }}
           TEST: ${{ inputs.test }}
         run: node sz-run.js
+      - name: Terbit status untuk widget phone
+        if: always() && hashFiles('notifier/status.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/st && cp notifier/status.json /tmp/st/status.json
+          cd /tmp/st && git init -q && git checkout -q -b status
+          git add status.json
+          git -c user.name="waddey-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "status"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status || echo "status gagal diterbit"
       - name: Simpan rekod signal terakhir
         if: always() && hashFiles('notifier/sz-state.json') != ''
         uses: actions/cache/save@v4
