@@ -241,6 +241,7 @@ async function main() {
       status.tf[tf] = P ? { s: P.dir > 0 ? 'buy' : 'sell', e: r2(P.entry), sl: r2(P.sl), tp: r2(P.tp), t: P.t + sec, d1: d1Tag(P.tags) }
         : Q ? { s: Q.dir > 0 ? 'pb-buy' : 'pb-sell', e: r2(Q.level), sl: r2(Q.sl), left: Q.left, t: Q.t + sec, d1: d1Tag(Q.tags) }
         : { s: 'tiada', last: lastSig ? { s: lastSig.type, t: lastSig.t + sec, res: lastRes && lastRes.t >= lastSig.t ? lastRes.type : null } : null };
+      status.tf[tf].c = bars.slice(-32).map(b => [r2(b.o), r2(b.h), r2(b.l), r2(b.c)]);   // candle untuk chart widget
     }
     const st = state.tf[tf] = state.tf[tf] || {};
     // peristiwa baru sejak candle terakhir yang disemak. GitHub selalunya jalankan workflow ~sekali sejam
