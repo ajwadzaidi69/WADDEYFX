@@ -175,7 +175,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 }
 @media (max-width:1099px){#chartWrap{height:340px;flex:none}
   /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
-  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}#sumCard{order:2}.dchart{order:3}#nextCard{order:5}.dtabs{order:7}}
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}.dside>#goldCard{order:1}#sumCard{order:2}.dchart{order:3}#nextCard{order:5}.dtabs{order:7}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
 .method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -288,7 +288,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .sumtabs.two{grid-template-columns:1fr 1fr}
 #viewSimple .sbig{padding:14px}#viewSimple .sbig .p{font-size:34px}#viewSimple .sbig .vv{font-size:32px;margin:4px 0}
 .shead{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-#usdCard{padding:9px 12px}
+#usdCard,#goldCard{padding:9px 12px}.usdbar.goldbar{background:linear-gradient(90deg,var(--bear),#64748b 50%,var(--bull))}#goldBox.open .usdp{display:grid}#goldBox .usdp{grid-template-columns:1fr 1fr}
 .um1{display:flex;align-items:center;gap:8px}.um1 .k{font-size:10.5px;letter-spacing:.4px}.uml{font-size:13px;font-weight:900;white-space:nowrap}.umv{font:800 13px var(--mono);white-space:nowrap}
 .usdbar{position:relative;flex:1;height:6px;border-radius:5px;min-width:40px;background:linear-gradient(90deg,var(--bull),#64748b 50%,var(--bear))}
 .usdbar span{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:translateX(-50%)}
@@ -371,6 +371,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 
   <!-- KEKUATAN USD (v41: ringkas, bawah harga live) -->
   <div class="card" id="usdCard" hidden><div id="usdBox"></div></div>
+  <div class="card" id="goldCard" hidden><div id="goldBox"></div></div>
 
   <!-- RINGKASAN (v35): keputusan + signal aktif + zon dalam satu kotak -->
   <div class="card" id="sumCard">
@@ -611,7 +612,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v46 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v47 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1406,7 +1407,9 @@ let usd=store.get('usd',null),usdAt=0;
 async function loadUSD(force){if(!force&&Date.now()-usdAt<5*60000)return;usdAt=Date.now();
   try{await ensure();
     const got=await Promise.all(USD_PAIRS.concat([[sym,0,0,'XAU']]).map(p=>send({ticks_history:p[0],end:'latest',style:'candles',granularity:3600,count:150,adjust_start_time:1}).then(r=>({p,c:(r.candles||[]).map(b=>({t:+b.epoch,c:+b.close}))})).catch(()=>({p,c:[]}))));
-    const xau=got.pop(),ok=got.filter(g=>g.c.length>=60);if(ok.length<3)return;
+    const xau=got.pop(),ok=got.filter(g=>g.c.length>=60);
+    try{await loadGold();}catch(e){}
+    if(ok.length<3)return;
     const maps=ok.map(g=>new Map(g.c.map(b=>[b.t,b.c])));
     const ts=ok[0].c.map(b=>b.t).filter(t=>maps.every(m=>m.has(t)));if(ts.length<60)return;
     const W=ok.reduce((a,g)=>a+g.p[2],0);
@@ -1418,7 +1421,7 @@ async function loadUSD(force){if(!force&&Date.now()-usdAt<5*60000)return;usdAt=D
     const xc=xau.c,xm=xc.length-1,x24=xm>=24?(xc[xm].c/xc[xm-24].c-1)*100:null;
     usd={h1:ch(1),h4:ch(4),d1:ch(24),w1:ch(120),tr,pairs,x24,t:ts[n]+3600,at:Math.floor(Date.now()/1000)};store.set('usd',usd);
   }catch(e){}
-  renderUSD();}
+  renderUSD();renderGold();}
 function renderUSD(){const el=$('usdBox');if(!el)return;$('usdCard').hidden=!usd;if(!usd){el.innerHTML='';return;}
   const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;
   const lab=['USD LEMAH','USD SEDIKIT LEMAH','USD NEUTRAL','USD SEDIKIT KUAT','USD KUAT'][lv+2],col=lv>0?'var(--bear)':lv<0?'var(--bull)':'var(--mut)';
@@ -1430,6 +1433,31 @@ function renderUSD(){const el=$('usdBox');if(!el)return;$('usdCard').hidden=!usd
    <div class="um3 k">${gold}${odd}</div>
    <div class="usdp">${usd.pairs.map(p=>`<div><span>${p.n}</span><b style="color:${p.u>0?'var(--bear)':p.u<0?'var(--bull)':''}">${f(p.r)}</b></div>`).join('')}</div>`;}
 renderUSD();
+// v47: kad emas, sama gaya dengan kad DXY: momentum emas sendiri + perak sebagai pengesahan
+let gold=store.get('gold',null);
+async function loadGold(){const isX=/XAU/.test(sym);
+  const q=(sy,c)=>send({ticks_history:sy,end:'latest',style:'candles',granularity:3600,count:c,adjust_start_time:1}).then(r=>(r.candles||[]).map(b=>({t:+b.epoch,h:+b.high,l:+b.low,c:+b.close}))).catch(()=>[]);
+  const [x,ag]=await Promise.all([q(sym,150),isX?q('frxXAGUSD',30):Promise.resolve([])]);if(x.length<60)return;
+  const m=x.length-1,ch=b=>(x[m].c/x[Math.max(0,m-b)].c-1)*100,lg=x.map(b=>Math.log(b.c));
+  const ema=(a,l)=>{const k=2/(l+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k));};const e20=ema(lg,20),e50=ema(lg,50);
+  const tr=e20[m]>e50[m]&&e20[m]>e20[m-3]?1:e20[m]<e50[m]&&e20[m]<e20[m-3]?-1:0,d24=x.slice(-24),w5=x.slice(-120);
+  const hi=Math.max(...d24.map(b=>b.h)),lo=Math.min(...d24.map(b=>b.l)),h5=Math.max(...w5.map(b=>b.h)),l5=Math.min(...w5.map(b=>b.l));
+  const am=ag.length-1,ag24=am>=24?(ag[am].c/ag[am-24].c-1)*100:null;
+  gold={sym,h1:ch(1),h4:ch(4),d1:ch(24),w1:ch(120),tr,hi,lo,h5,l5,pos5:(x[m].c-l5)/((h5-l5)||1)*100,ag24,px:x[m].c,at:Math.floor(Date.now()/1000)};store.set('gold',gold);renderGold();}
+function renderGold(){const el=$('goldBox');if(!el)return;const ok=gold&&gold.sym===sym;$('goldCard').hidden=!ok;if(!ok){el.innerHTML='';return;}
+  const g=gold,s=g.d1*0.7+g.h4*0.3,lv=s>=0.8?2:s>=0.3?1:s<=-0.8?-2:s<=-0.3?-1:0,nm=/XAU/.test(sym)?'EMAS':symName();
+  const lab=['LEMAH','SEDIKIT LEMAH','NEUTRAL','SEDIKIT KUAT','KUAT'][lv+2],col=lv>0?'var(--bull)':lv<0?'var(--bear)':'var(--mut)';
+  const pos=Math.max(-1,Math.min(1,s/1.6)),f=v=>(Math.abs(v)<0.005?'':v>0?'+':'')+(Math.abs(v)<0.005?0:v).toFixed(2)+'%',tc=g.tr>0?'var(--bull)':g.tr<0?'var(--bear)':'',fp=v=>fx(v);
+  const msg=lv>=1?'Momentum 24j naik':lv<=-1?'Momentum 24j turun':'Emas mendatar · tunggu harga ke zon';
+  const usdS=usd?usd.d1*0.7+usd.h4*0.3:0,uok=usd&&Math.abs(usdS)>=0.08&&lv!==0?(Math.sign(usdS)!==Math.sign(lv)?' · ✓ selari USD':' · ⚠️ searah USD'):'';
+  const agok=g.ag24!=null&&lv!==0&&Math.abs(g.ag24)>=0.3?(Math.sign(g.ag24)===Math.sign(lv)?' · ✓ perak searah':' · ⚠️ perak lawan arah'):'';
+  el.innerHTML=`<div class="um1"><span class="k">${nm}</span><b class="uml" style="color:${col}">${lab}</b><div class="usdbar goldbar"><span style="left:${50+pos*50}%"></span></div><b class="umv" style="color:${col}">${f(g.d1)}</b><span class="k">24j</span></div>
+   <div class="um2"><span>1j <b>${f(g.h1)}</b></span><span>4j <b>${f(g.h4)}</b></span><span>5h <b>${f(g.w1)}</b></span><span>Trend <b style="color:${tc}">${g.tr>0?'▲':g.tr<0?'▼':'–'}</b></span><span class="sp"></span><a href="#" onclick="this.closest('#goldBox').classList.toggle('open');return false">Butiran ▾</a></div>
+   <div class="um3 k">${msg}${uok}${agok}</div>
+   <div class="usdp"><div><span>Tinggi 24j</span><b>${fp(g.hi)}</b></div><div><span>Rendah 24j</span><b>${fp(g.lo)}</b></div><div><span>Julat 24j</span><b>${Math.round((g.hi-g.lo)/pipOf(sym))} pip</b></div>
+    <div><span>Tinggi 5h</span><b>${fp(g.h5)}</b></div><div><span>Rendah 5h</span><b>${fp(g.l5)}</b></div><div><span>Dalam julat 5h</span><b>${Math.round(g.pos5)}%</b></div>
+    ${g.ag24!=null?`<div><span>Perak 24j</span><b style="color:${g.ag24>0?'var(--bull)':g.ag24<0?'var(--bear)':''}">${f(g.ag24)}</b></div>`:''}</div>`;}
+renderGold();
 
 // v42: kad Bacaan AI dilipat secara asal (tekan tajuk untuk buka)
 (()=>{const c=$('aiCard');if(!c)return;const set=o=>{c.classList.toggle('fold',!o);store.set('aiOpen',o?1:0);};set(!!store.get('aiOpen',0));$('aiHead').onclick=()=>set(c.classList.contains('fold'));})();
