@@ -115,6 +115,16 @@ nav.bnav button.on{color:var(--gold);background:rgba(212,175,55,.08)}
 .nrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.nrow:first-child{border-top:0}
 .imp{width:9px;height:9px;border-radius:50%}.imp.High{background:var(--bear)}.imp.Medium{background:var(--orange)}
 .nsoon{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fecaca;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;font-weight:600}
+/* v44: radar berita (tab Ringkas) */
+#sRadar .pill.g{background:rgba(34,197,94,.14);color:var(--bull);border-color:rgba(34,197,94,.35)}#sRadar .pill.o{background:rgba(249,115,22,.15);color:var(--orange);border-color:rgba(249,115,22,.4)}#sRadar .pill.r{background:rgba(239,68,68,.15);color:var(--bear);border-color:rgba(239,68,68,.4)}
+.rd-hero{display:flex;align-items:center;gap:14px}.rd-ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none}.rd-ring>div{background:var(--card);width:70px;height:70px;border-radius:50%;display:grid;place-items:center;text-align:center}
+.rd-ring b{font-size:19px;display:block;line-height:1.1}.rd-ring span{font-size:10.5px;color:var(--mut)}.rd-ev{flex:1;min-width:0}.rd-ev .t{font-weight:700;font-size:15px}.rd-ev .w{font-size:12.5px;color:var(--mut)}.rd-ev .w b{color:var(--tx)}
+.rd-row{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line);margin-top:2px}.rd-row .n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-row .v{font-variant-numeric:tabular-nums;background:var(--card2);border-radius:6px;padding:2px 6px;color:var(--mut);white-space:nowrap}.rd-row .v b{color:var(--tx)}
+.rd-tl{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 4px;overflow:hidden;display:flex}.rd-tl i{display:block;height:100%}.rd-tll{position:relative;height:15px;font-size:10.5px;color:var(--mut)}.rd-tll span{position:absolute;transform:translateX(-50%);white-space:nowrap}.rd-tll span:first-child{transform:none}.rd-tll span:last-child{transform:translateX(-100%)}
+.rd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.rd-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rd-box .k{font-size:10.5px;letter-spacing:.04em}.rd-box b{display:block;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+.rd-stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rd-stat div{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:12px}.rd-stat b{display:block;font-size:16px;color:var(--gold)}
+.rd-note{margin-top:10px;font-size:12.5px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:8px 10px}
+.rd-li{display:flex;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}.rd-li .d{color:var(--mut);width:92px;flex:none;font-variant-numeric:tabular-nums}
 /* jurnal */
 .jbtn{font-size:11px;padding:4px 8px;margin-top:6px}.jbtn.on{border-color:var(--gold);color:var(--gold)}
 .jnote{font-size:12px;color:#fde68a;margin-top:4px}
@@ -533,6 +543,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <div class="card spane" data-sp="a" hidden><div class="ttl"><h2>Trade semua TF</h2><span class="sp"></span><span id="satfCount" class="pill n">—</span></div><div id="sAllTf" class="atf"></div></div>
     </div>
     <div id="sNews"></div>
+    <div class="card" id="sRadar"></div>
   </section>
 
   <!-- ================= LOG SIGNAL ================= -->
@@ -572,7 +583,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v43 · 17 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v44 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1410,7 +1421,48 @@ function renderSimple(){if(!R)return;try{const o=allTfHtml();$('sAllTf').innerHT
      <div class="sgrid"><div class="tbox"><div class="k">Masuk di</div><div class="v gold">${fx(q.level)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
      <div class="k" style="margin-top:8px">Sah ${q.left} candle lagi. Jangan kejar harga.</div>${d1Line(v)}${lotLine(q.level,q.sl,v,q.dir)}`;}
   else $('sTrade').innerHTML='<div class="ttl"><h2>Signal aktif</h2></div><div class="k" style="font-size:15px">Tiada posisi. Tunggu signal seterusnya.</div>';
-  const nn=newsNear();$('sNews').innerHTML=nn?`<div class="nsoon">${nn.msg}</div>`:'';}
+  $('sNews').innerHTML='';renderRadar();}
+
+// ---------- v44: RADAR BERITA (tab Ringkas). Kajian 2022-2026: meneka arah sebelum berita ~50%, jadi radar untuk elak trade, bukan signal.
+// [corak tajuk, nama, gerak median 15 minit pertama dalam pip]
+const NCAT=[[/Non-Farm/,'NFP (Pekerjaan)',102],[/Federal Funds|FOMC Statement/,'FOMC (Kadar faedah)',121],[/FOMC Press/,'FOMC sidang media',121],[/CPI/,'CPI (Inflasi)',181],[/PPI/,'PPI (Inflasi kilang)',70],[/PCE/,'PCE (Inflasi)',78],[/Retail Sales/,'Jualan runcit',76],[/GDP/,'GDP (Ekonomi)',92],[/Unemployment Claims/,'Tuntutan pengangguran',68],[/ISM/,'ISM PMI',83],[/JOLTS/,'JOLTS (Kekosongan kerja)',79],[/Powell/,'Ucapan Powell',69],[/PMI/,'Flash PMI',83],[/ADP/,'ADP (Pekerjaan)',66],[/Consumer|Sentiment/,'Keyakinan pengguna',68],[/Minutes/,'Minit FOMC',66]];
+const ncat=ts=>{for(const [re,n,p] of NCAT)if(ts.some(x=>re.test(x)))return{n,p};return{n:ts[0],p:66};};
+const nnum=x=>{if(x==null||x==='')return null;const t=String(x).replace(/,/g,''),m=t.match(/-?\d+(\.\d+)?/);if(!m)return null;const u=t.trim().slice(-1).toUpperCase();return +m[0]*(u==='K'?1e3:u==='M'?1e6:u==='B'?1e9:1);};
+// +1 = forecast lebih tinggi/rendah dari previous yang biasanya baik untuk emas, -1 = buruk, 0 = sama, null = tiada nombor
+const nexp=e=>{if(/Speaks|Minutes|Statement|Press|Testif/.test(e.title))return null;const f=nnum(e.forecast),p=nnum(e.previous);if(f==null||p==null)return null;if(f===p)return 0;return (f>p?1:-1)*(/Unemployment/.test(e.title)?1:-1);};
+const radarLock={};
+async function radarLockPx(t){if(t in radarLock)return;radarLock[t]=null;
+  try{await ensure();const r=await send({ticks_history:sym,start:t-900,end:t-300,style:'candles',granularity:60});const c=(r.candles||[]).filter(b=>+b.epoch<=t-360);radarLock[t]=c.length?+c[c.length-1].close:null;}catch(e){delete radarLock[t];return;}
+  renderRadar();}
+function renderRadar(){const el=$('sRadar');if(!el)return;const n=nowS();
+  const g={};news.filter(e=>e.impact==='High'&&e.country==='USD').forEach(e=>(g[e.t]=g[e.t]||[]).push(e));
+  const ts=Object.keys(g).map(Number).sort((a,b)=>a-b),cur=ts.filter(t=>t<=n&&n-t<3600).pop(),nxt=ts.find(t=>t>n);
+  const fd=(t,o)=>new Date(t*1000).toLocaleString('ms-MY',Object.assign({hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'},o));
+  const dur=s=>s>=86400?Math.floor(s/86400)+'h '+Math.floor(s%86400/3600)+'j':s>=3600?Math.floor(s/3600)+'j '+Math.floor(s%3600/60)+'m':Math.ceil(s/60)+' min';
+  const ring=(f,col,big,small,bc)=>`<div class="rd-ring" style="background:conic-gradient(${col} 0 ${Math.round(f*100)}%,var(--card2) ${Math.round(f*100)}% 100%)"><div><div><b style="${bc?'color:'+bc:''}">${big}</b><span>${small}</span></div></div></div>`;
+  const head=pill=>`<div class="ttl"><h2>📡 Radar berita USD</h2><span class="sp"></span>${pill}</div>`;
+  const rows=es=>es.map(e=>{const x=nexp(e),lab=x==null?'':x===0?'<span class="pill">Sama</span>':x>0?'<span class="pill g">Emas ↑</span>':'<span class="pill r">Emas ↓</span>';
+    return `<div class="rd-row"><span class="n">${e.title}</span><span class="v">Fcst <b>${e.forecast||'–'}</b></span><span class="v">Prev <b>${e.previous||'–'}</b></span>${lab||'<span></span>'}</div>`;}).join('');
+  const later=ts.filter(t=>t>n&&(cur!=null||t!==nxt)).slice(0,5),list=later.length?`<div style="margin-top:10px"><div class="k">Berita besar seterusnya</div>${later.map(t=>`<div class="rd-li"><span class="d">${fd(t,{weekday:'short'})}</span><span>${ncat(g[t].map(e=>e.title)).n}</span></div>`).join('')}</div>`:'';
+  if(cur!=null){const es=g[cur],c=ncat(es.map(e=>e.title)),since=n-cur,hot=since<900;radarLockPx(cur);
+    const lk=radarLock[cur],k=R?R.C.length-1:-1,now=live??(k>=0?R.C[k]:null),pv=lk!=null&&now!=null?Math.round((now-lk)/pipOf(sym)):null;
+    el.innerHTML=head(hot?`<span class="pill r">● Elak trade · ${Math.ceil((900-since)/60)} min</span>`:'<span class="pill o">● Berhati-hati</span>')+
+     `<div class="rd-hero">${ring(Math.min(1,since/3600),hot?'var(--bear)':'var(--orange)',hot?'LIAR':'TENANG?',Math.floor(since/60)+' min lepas',hot?'var(--bear)':'var(--orange)')}
+      <div class="rd-ev"><div class="t">${c.n}${es.length>1?' ×'+es.length:''}</div><div class="w">Keluar ${fd(cur)} MYT</div><div class="w" style="margin-top:4px">Biasanya emas bergerak <b>${c.p} pip</b> dalam 15 minit pertama</div></div></div>
+      <div class="rd-grid"><div class="rd-box"><span class="k">HARGA T−5</span><b>${lk!=null?fx(lk):'…'}</b></div><div class="rd-box"><span class="k">SEKARANG</span><b>${now!=null?fx(now):'—'}</b></div><div class="rd-box"><span class="k">BERGERAK</span><b style="color:${pv==null?'':pv>0?'var(--bull)':pv<0?'var(--bear)':''}">${pv==null?'—':(pv>0?'+':'')+pv+' pip'}</b></div></div>
+      <div class="rd-stat"><div><b>73%</b>lonjakan awal ikut arah kejutan data</div><div><b>54%</b>lonjakan awal berpusing dalam 60 min</div></div>
+      <div class="rd-note">${hot?'Jangan kejar lonjakan. Ujian 4 tahun: masuk selepas berita (ikut atau lawan arah) rugi selepas kos. Tunggu 15 minit, kemudian ikut signal Waddey biasa.':'Fasa paling liar dah lepas. Harga masih boleh berpusing; ikut signal Waddey biasa dengan lot biasa.'}</div>${list}`;return;}
+  if(nxt==null){el.innerHTML=head('<span class="pill g">● Selamat trade</span>')+`<div class="k" style="font-size:14px">Tiada berita USD impak tinggi yang akan datang dalam data minggu ini.</div>`;return;}
+  const es=g[nxt],c=ncat(es.map(e=>e.title)),dt=nxt-n,warn=dt<=1800,near=dt<=7200;
+  const tot=dt+3600,w=x=>Math.max(0,x/tot*100).toFixed(1)+'%',pos=x=>Math.min(100,Math.max(0,x/tot*100)).toFixed(1)+'%';
+  el.innerHTML=head(warn?`<span class="pill o">● Jangan buka trade baru</span>`:'<span class="pill g">● Selamat trade</span>')+
+   `<div class="rd-hero">${ring(Math.max(0.04,1-dt/21600),warn?'var(--orange)':'var(--gold)',dur(dt),'lagi',warn?'var(--orange)':'')}
+    <div class="rd-ev"><div class="t">${c.n}${es.length>1?' ×'+es.length:''}</div><div class="w">🔒 ${fd(nxt,{weekday:'long',day:'numeric',month:'short'})} MYT</div><div class="w" style="margin-top:4px">Impak tinggi · biasanya emas bergerak <b>${c.p} pip</b> dalam 15 minit</div></div></div>
+    <div style="margin-top:10px">${rows(es)}</div>
+    ${near?`<div class="rd-tl"><i style="width:${w(dt-1800)};background:rgba(34,197,94,.35)"></i><i style="width:${w(Math.min(1800,dt))};background:rgba(249,115,22,.6)"></i><i style="width:${w(900)};background:rgba(239,68,68,.75)"></i><i style="width:${w(2700)};background:rgba(249,115,22,.4)"></i></div>
+    <div class="rd-tll"><span style="left:0">Sekarang</span>${dt>1800?`<span style="left:${pos(dt-1800)}">−30m</span>`:''}<span style="left:${pos(dt)}">Berita</span><span style="left:${pos(dt+900)}">+15</span><span style="left:100%">+60</span></div>`:''}
+    <div class="rd-note">${warn?'Berita dalam '+Math.ceil(dt/60)+' minit. Harga mula bergerak luar biasa. Tutup atau kecilkan trade yang berisiko, dan jangan buka trade baru. ':''}Label Emas ↑/↓ hanya rujukan: ujian 4 tahun, arah ikut forecast betul <b>49%</b> sahaja.</div>${list}`;}
+setInterval(()=>{if(!$('viewSimple').hidden)renderRadar();},15000);
 
 // ---------- JURNAL
 let jKey=null;
