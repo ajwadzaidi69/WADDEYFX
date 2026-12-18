@@ -245,21 +245,10 @@ function compute(bars, cfgIn, startBars) {
       if (r0 <= 0) return null;
       if (P.slStruct) { r0 = Math.max(r0, A[ks] * P.minSLATR); r0 = Math.min(r0, A[ks] * P.maxSLATR); }
       const t0 = e + d * r0 * P.rr;
-      // ruang ke TP: tiada zon lawan di antara entry dan TP
+      // ruang ke TP: tiada zon lawan di antara entry dan TP, termasuk zon yang sudah mengandungi harga entry (v46: dibaiki)
       if (P.roomFilter) {
-        if (d > 0 && Sup.some(z => z.bot > e && z.bot < t0)) return null;
-        if (d < 0 && Dem.some(z => z.top < e && z.top > t0)) return null;
-      }
-      // ujian: zon lawan yang sudah mengandungi harga (atau di antara entry dan TP) juga dikira
-      if (P.roomFix) {
         if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) return null;
         if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) return null;
-      }
-      // ujian: jangan SELL dalam / dekat (X ATR di atas) zon demand, jangan BUY dalam / dekat zon supply
-      if (P.oppZone != null && P.oppZone >= 0) {
-        const m = P.oppZone * A[ks];
-        if (d < 0 && Dem.some(z => e >= z.bot && e <= z.top + m)) return null;
-        if (d > 0 && Sup.some(z => e <= z.top && e >= z.bot - m)) return null;
       }
       return { e, sl: e - d * r0, tp: t0, risk: r0 };
     };
@@ -297,9 +286,9 @@ function compute(bars, cfgIn, startBars) {
         if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) {
           // paras pullback di luar paras batal (harga jauh dari EMA13): order tak mungkin diisi
           const bad = (level - sl0) * d <= 0;
-          if (!bad || !P.pbBad) { pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
+          if (!bad || !P.pbBad) { if (P.roomFilter && !plan(d, k, level, zT)) continue; pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
           if (P.pbBad === 'skip') continue;           // abaikan signal
-          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; continue; }
+          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; if (P.roomFilter && !plan(d, k, lv, zT)) continue; pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; continue; }
           // 'market': masuk terus pada harga tutup
         }
       }

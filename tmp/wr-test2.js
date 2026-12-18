@@ -31,9 +31,7 @@ async function history(sec, maxBars) { let end = 'latest', all = [];
   const newsT = JSON.parse(fs.readFileSync(__dirname + '/newsT.json', 'utf8'));
   const BASE = { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: false, bbwFilter: false, slStruct: false, beR: 0,
     pullback: true, pbDeep: true, pbBars: 6, pbBad: 'mid', extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1, requireBias: false, newsFilter: true, newsT };
-  const VAR = [['Asas (v29 sekarang)', {}], ['A Jangan lawan zon: dalam zon sahaja', { oppZone: 0 }], ['B Jangan lawan zon: dalam + 0.5 ATR', { oppZone: 0.5 }],
-    ['C Jangan lawan zon: dalam + 1 ATR', { oppZone: 1 }], ['D Ruang ke TP (versi lama)', { roomFilter: true }], ['E Ruang ke TP (dibaiki)', { roomFix: true }],
-    ['F A + E', { oppZone: 0, roomFix: true }], ['G B + E', { oppZone: 0.5, roomFix: true }]];
+  const VAR = [['Asas tanpa Ruang ke TP', {}], ['Ruang ke TP dibaiki (enjin baru)', { roomFilter: true }]];
   const out = [];
   for (const tf of ['M5', 'M15', 'H1']) {
     const bars = data[tf], sec = TFS[tf], htf = htfOf(tf), split = bars[Math.floor(bars.length * 0.5)].t;
