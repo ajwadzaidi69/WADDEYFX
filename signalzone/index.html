@@ -611,7 +611,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v45 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v46 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -641,13 +641,14 @@ const ICO=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
 const store={get(k,d){try{const v=localStorage.getItem('wsz_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('wsz_'+k,JSON.stringify(v));}catch(e){}}};
 // Kaedah pilihan (#4 dari Uji Strategi): EMA + Pullback + Tak terlalu jauh, TP 1.5R
 // v29 (kajian 7 Dis, data Deriv M5/M15/H1): EMA + RE BBMA, Pullback EMA13 (tunggu 6 candle), Masuk semula lebih kerap, TP 1.2R. Bias D1 = label sahaja (tidak sekat)
-const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:false,bbwFilter:false,slStruct:false,beR:0,pullback:true,pbDeep:true,pbBars:6,pbBad:'mid',extFilter:false,lateConfirm:2,reEntry:true,reGap:2,reMinBars:2,entrySrc:'ema_re',minGrade:1,requireBias:false,rr:1.2};
+const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:true,bbwFilter:false,slStruct:false,beR:0,pullback:true,pbDeep:true,pbBars:6,pbBad:'mid',extFilter:false,lateConfirm:2,reEntry:true,reGap:2,reMinBars:2,entrySrc:'ema_re',minGrade:1,requireBias:false,rr:1.2};
 const DASH_DEF=Object.assign({},WaddeySZ.DEF,{setupAlert:'off',newsFilter:true},METHOD);
 if(store.get('cfgVer',0)<2){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',2);}
 if(store.get('cfgVer',0)<3){const old=store.get('cfg',{});old.lateConfirm=2;store.set('cfg',old);store.set('cfgVer',3);}
 if(store.get('cfgVer',0)<4){const old=store.get('cfg',{});old.reEntry=true;store.set('cfg',old);store.set('cfgVer',4);}   // v24: masuk semula (sentuh EMA5) lulus ujian M15 & H1   // v23: pengesahan lewat 2 candle (lulus ujian M15 & H1)
 if(store.get('cfgVer',0)<5){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',5);}   // v29: kaedah baru
 if(store.get('cfgVer',0)<6){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{pbBad:'mid'}));store.set('cfgVer',6);}   // v39: pullback di luar paras batal dibaiki
+if(store.get('cfgVer',0)<7){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{roomFilter:true}));store.set('cfgVer',7);}   // v46: Ruang ke TP (dibaiki) dihidupkan
 if(!store.get('tfMig',0)){store.set('tfMig',1);if(store.get('tf','M15')==='M5')store.set('tf','M15');}
 let sym=store.get('sym','frxXAUUSD'),tf=store.get('tf','M15'),cfg=Object.assign({},DASH_DEF,store.get('cfg',{})),show=Object.assign({rsi:true,ema:true,bb:true,ma:false,e50:true,zone:true,setup:true,setupF:'all',patF:'proven'},store.get('show',{}));
 if(!store.get('patMig',0)){store.set('patMig',1);if(show.patF==='loc')show.patF='proven';}
