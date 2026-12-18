@@ -115,6 +115,9 @@ nav.bnav button.on{color:var(--gold);background:rgba(212,175,55,.08)}
 .nrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.nrow:first-child{border-top:0}
 .imp{width:9px;height:9px;border-radius:50%}.imp.High{background:var(--bear)}.imp.Medium{background:var(--orange)}
 .nsoon{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fecaca;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;font-weight:600}
+/* v44: ringkasan hari ini (tab Ringkas) */
+.td-g{display:grid;grid-template-columns:56px 1fr 1fr 1fr 68px 84px;gap:0;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.td-g>span{padding:7px 4px 7px 0;border-top:1px solid var(--line)}.td-g .h{color:var(--mut);font-size:11px;border-top:0;padding-top:0}.td-g .r{text-align:right}.td-g .tf{font-weight:700}.td-g .tot{font-weight:700;border-top:1px solid var(--mut)}
+.td-sum{display:flex;gap:8px;margin-bottom:10px}.td-sum div{flex:1;background:var(--card2);border-radius:10px;padding:7px 10px}.td-sum b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 /* v44: radar berita (tab Ringkas) */
 #sRadar .pill.g{background:rgba(34,197,94,.14);color:var(--bull);border-color:rgba(34,197,94,.35)}#sRadar .pill.o{background:rgba(249,115,22,.15);color:var(--orange);border-color:rgba(249,115,22,.4)}#sRadar .pill.r{background:rgba(239,68,68,.15);color:var(--bear);border-color:rgba(239,68,68,.4)}
 .rd-hero{display:flex;align-items:center;gap:14px}.rd-ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none}.rd-ring>div{background:var(--card);width:70px;height:70px;border-radius:50%;display:grid;place-items:center;text-align:center}
@@ -534,6 +537,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <!-- ================= MOD RINGKAS ================= -->
   <section id="viewSimple" class="view" hidden>
     <div class="card sbig" id="sVerdictCard"><div class="shead"><div><div class="k" id="sSym">—</div><div class="p gold" id="sPrice">—</div></div><div class="k" style="text-align:right">Candle tutup dalam<br><b id="sTimer">—</b></div></div><div class="k">KEPUTUSAN</div><div class="vv" id="sVerdict">—</div><div id="sScore" class="k"></div><div id="sMethod" class="method" style="justify-content:center"></div><div id="sAct" class="action" style="text-align:left"></div></div>
+    <div class="card" id="sToday"></div>
     <div class="card" id="sNextCard">
     <div class="sumtabs two">
       <button data-s="t"><span class="k">Signal aktif</span><b id="smST">—</b></button>
@@ -1421,7 +1425,19 @@ function renderSimple(){if(!R)return;try{const o=allTfHtml();$('sAllTf').innerHT
      <div class="sgrid"><div class="tbox"><div class="k">Masuk di</div><div class="v gold">${fx(q.level)}</div></div><div class="tbox"><div class="k">Batal jika sentuh</div><div class="v bear">${fx(q.sl)}</div></div></div>
      <div class="k" style="margin-top:8px">Sah ${q.left} candle lagi. Jangan kejar harga.</div>${d1Line(v)}${lotLine(q.level,q.sl,v,q.dir)}`;}
   else $('sTrade').innerHTML='<div class="ttl"><h2>Signal aktif</h2></div><div class="k" style="font-size:15px">Tiada posisi. Tunggu signal seterusnya.</div>';
-  $('sNews').innerHTML='';renderRadar();}
+  $('sNews').innerHTML='';renderToday();renderRadar();}
+// v44: ringkasan trade hari ini (MYT) setiap TF, dari log signal
+function renderToday(){const el=$('sToday');if(!el)return;const n=Math.floor(Date.now()/1000),d0=Math.floor((n+28800)/86400)*86400-28800;
+  const xs=Object.values(logDB).filter(x=>x.sym===sym&&((x.res!=='run'&&(x.exitT||x.t)>=d0)||(x.res==='run'&&x.t>=d0)));
+  const tfs=['M5','M15','H1','H4'].filter(k=>xs.some(x=>x.tf===k)),win=x=>x.res==='tp'||(x.res==='inv'&&(x.r||0)>0);
+  const sg=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d),col=v=>v>0?'var(--bull)':v<0?'var(--bear)':'var(--mut)';
+  const st=a=>{const done=a.filter(x=>x.res!=='run');return{tp:done.filter(x=>x.res==='tp').length,sl:done.filter(x=>x.res==='sl').length,oth:done.filter(x=>x.res==='be'||x.res==='inv').length,run:a.length-done.length,w:done.filter(win).length,n:done.length,r:done.reduce((s,x)=>s+(x.r||0),0),p:done.reduce((s,x)=>s+pipsOf(x),0)};};
+  const T=st(xs),day=new Date(n*1000).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Kuala_Lumpur'});
+  const head=`<div class="ttl"><h2>Hari ini</h2><span class="k">${day}</span><span class="sp"></span><span class="pill ${T.r>0?'b':T.r<0?'s':'n'}">${sg(T.r,2)}R</span></div>`;
+  if(!xs.length){el.innerHTML=head+'<div class="k" style="font-size:14px">Belum ada signal hari ini.</div>';return;}
+  const row=(lab,o,c)=>`<span class="tf ${c||''}">${lab}</span><span class="${c||''}" style="color:var(--bull)">${o.tp}</span><span class="${c||''}" style="color:var(--bear)">${o.sl}</span><span class="${c||''}">${o.oth}</span><span class="r ${c||''}" style="color:${col(o.r)}">${sg(o.r,2)}R</span><span class="r ${c||''}" style="color:${col(o.p)}">${fP(o.p)}</span>`;
+  el.innerHTML=head+`<div class="td-sum"><div><span class="k">Menang</span><b>${T.n?Math.round(T.w/T.n*100)+'%':'—'}</b></div><div><span class="k">Jumlah pips</span><b style="color:${col(T.p)}">${fP(T.p)}</b></div><div><span class="k">Selesai${T.run?' · '+T.run+' jalan':''}</span><b>${T.n}</b></div></div>
+   <div class="td-g"><span class="h">TF</span><span class="h">TP</span><span class="h">SL</span><span class="h">BE/Batal</span><span class="h r">R</span><span class="h r">Pips</span>${tfs.map(k=>row(k,st(xs.filter(x=>x.tf===k)))).join('')}${tfs.length>1?row('Semua',T,'tot'):''}</div>`;}
 
 // ---------- v44: RADAR BERITA (tab Ringkas). Kajian 2022-2026: meneka arah sebelum berita ~50%, jadi radar untuk elak trade, bukan signal.
 // [corak tajuk, nama, gerak median 15 minit pertama dalam pip]
