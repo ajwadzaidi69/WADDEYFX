@@ -140,14 +140,23 @@ async function main() {
     try {
       const news = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')).events || [];
       state.news = state.news || {};
-      for (const n of news) {
-        if (n.impact !== 'High') continue;
-        const mins = (n.t - now) / 60;
-        const key = n.t + '|' + n.title;
-        if (mins > 0 && mins <= 30 && !state.news[key]) {
-          state.news[key] = 1; writeState(state);
-          const hm = new Date(n.t * 1000).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kuala_Lumpur' });
-          await sendAll(subs, { title: `⚠️ Berita ${n.country} dalam ${Math.round(mins)} minit`, body: `${n.title} (${hm} MYT). Emas boleh bergerak kuat — elak buka trade baru, ketatkan SL.`, tag: 'wsz-news' });
+      // v44: berita serentak digabung jadi satu notifikasi, dengan anggaran gerak biasa (kajian 2022-2026), dan satu lagi bila fasa liar tamat
+      const NCAT = [[/Non-Farm/, 'NFP (Pekerjaan)', 102], [/Federal Funds|FOMC Statement/, 'FOMC (Kadar faedah)', 121], [/FOMC Press/, 'FOMC sidang media', 121], [/CPI/, 'CPI (Inflasi)', 181], [/PPI/, 'PPI (Inflasi kilang)', 70], [/PCE/, 'PCE (Inflasi)', 78], [/Retail Sales/, 'Jualan runcit', 76], [/GDP/, 'GDP (Ekonomi)', 92], [/Unemployment Claims/, 'Tuntutan pengangguran', 68], [/ISM/, 'ISM PMI', 83], [/JOLTS/, 'JOLTS (Kekosongan kerja)', 79], [/Powell/, 'Ucapan Powell', 69], [/PMI/, 'Flash PMI', 83], [/ADP/, 'ADP (Pekerjaan)', 66], [/Consumer|Sentiment/, 'Keyakinan pengguna', 68], [/Minutes/, 'Minit FOMC', 66]];
+      const cat = ts => { for (const [re, nm, pp] of NCAT) if (ts.some(x => re.test(x))) return { nm, pp }; return { nm: ts[0], pp: 66 }; };
+      const grp = {};
+      news.filter(n => n.impact === 'High').forEach(n => (grp[n.t] = grp[n.t] || []).push(n));
+      for (const t of Object.keys(grp).map(Number)) {
+        const es = grp[t], c = cat(es.map(e => e.title)), mins = (t - now) / 60, cty = es[0].country;
+        const hm = new Date(t * 1000).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kuala_Lumpur' });
+        const kPre = t + '|pra', kPost = t + '|lepas';
+        if (mins > 0 && mins <= 30 && !state.news[kPre] && !es.some(e => state.news[t + '|' + e.title])) {
+          state.news[kPre] = 1; writeState(state);
+          const fc = es.filter(e => e.forecast).map(e => `${e.title}: jangkaan ${e.forecast}${e.previous ? ' (sebelum ' + e.previous + ')' : ''}`).join('\n');
+          await sendAll(subs, { title: `⚠️ ${c.nm}${es.length > 1 ? ' ×' + es.length : ''} dalam ${Math.round(mins)} minit`, body: `${cty} ${hm} MYT. Biasanya emas bergerak ~${c.pp} pip dalam 15 minit pertama. Jangan buka trade baru, ketatkan SL.${fc ? '\n' + fc : ''}`, tag: 'wsz-news' });
+        }
+        if (mins <= -15 && mins > -30 && !state.news[kPost]) {
+          state.news[kPost] = 1; writeState(state);
+          await sendAll(subs, { title: `✅ Fasa liar ${c.nm} tamat`, body: `15 minit selepas berita ${hm} MYT. Harga masih boleh berpusing; ikut signal Waddey biasa, jangan kejar lonjakan.`, tag: 'wsz-news' });
         }
       }
       for (const k of Object.keys(state.news)) if (+k.split('|')[0] < now - 86400) delete state.news[k];
