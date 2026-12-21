@@ -303,6 +303,28 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 #tog{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:6px;padding-bottom:2px}#tog::-webkit-scrollbar{display:none}#tog button{flex:none;white-space:nowrap}
 .chartcard>.ttl{flex-wrap:wrap}
 #aiCard.fold>*:not(.ttl){display:none}#aiCard.fold>.ttl{margin-bottom:0}.aichev{margin-left:6px;color:var(--mut);transition:transform .2s}#aiCard.fold .aichev{transform:rotate(-90deg)}
+
+/* v48: Trading Desk */
+.dk-head{display:flex;align-items:center;gap:10px;padding:12px 14px}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0}
+.dk-logo{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--gold);display:grid;place-items:center;color:#f3d27a;font-weight:900;flex:none;box-shadow:0 0 14px rgba(212,175,55,.25)}
+.dk-name{font-weight:800;font-size:15px;white-space:nowrap}.dk-hl>div:last-child{min-width:0}.dk-hl .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.dk-name span{color:var(--gold)}.dk-bal{margin-left:auto;text-align:right;flex:none}.dk-bal b{font:800 18px var(--mono);transition:color .4s;white-space:nowrap}.dk-bal .k{white-space:nowrap}.dk-bal .k{font-size:11px}
+.dk-main{display:grid;grid-template-columns:82px 1fr;padding:10px 6px 4px 12px}.dk-kpi>div{margin-bottom:10px}.dk-kpi span{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.4px}.dk-kpi b{font:800 16px var(--mono)}
+.dk-rad svg{width:100%;max-width:300px;display:block;margin:auto;overflow:visible}
+.dk-ring{transform-origin:150px 150px;animation:dkspin 18s linear infinite}.dk-ring2{transform-origin:150px 150px;animation:dkspin 40s linear infinite reverse}
+@keyframes dkspin{to{transform:rotate(360deg)}}
+.dk-n circle{transition:fill .6s,stroke .6s}.dk-n line{transition:stroke .6s,stroke-opacity .6s}.dk-n text.s{transition:fill .6s}
+.dk-n.on circle.c{animation:dkpulse 2.4s ease-in-out infinite}@keyframes dkpulse{50%{fill-opacity:.38}}
+.dk-core{animation:dkglow 3s ease-in-out infinite}@keyframes dkglow{50%{filter:drop-shadow(0 0 8px rgba(212,175,55,.6))}}
+.dk-dec{display:flex;align-items:center;gap:12px;padding:9px 13px}.dk-dec>.k{font-size:10px;line-height:1.25}.dk-dec b{font-size:21px;font-weight:900;min-width:92px;text-align:center;transition:color .5s}
+.dk-bar{height:5px;border-radius:9px;background:var(--card2);margin-top:6px;overflow:hidden}.dk-bar i{display:block;height:100%;border-radius:9px;transition:width .8s ease,background .5s}
+.dk-lgd{display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--mut);margin:-2px 0 10px}.dk-lgd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#dkCv{width:100%;height:190px;display:block}
+.dk-tfs{display:flex;gap:18px;margin-top:6px}.dk-tfs label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important;font-weight:700}.dk-tfs input{width:18px;height:18px;margin:0}
+#dkPL{white-space:nowrap}
+.dk-row{display:grid;grid-template-columns:40px 34px 48px 1fr 54px;gap:6px;align-items:center;font-size:11.5px;padding:6px 0;border-top:1px solid var(--line);color:var(--tx)}.dk-row:first-child{border-top:0}
+.dk-row .t{color:var(--mut);font-family:var(--mono)}.dk-row .tf{font-weight:800}.dk-row .pl{color:#fff;font-weight:800;font-size:9.5px;text-align:center;border-radius:5px;padding:2px 0}
+.dk-row .r{color:#c7cede;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dk-row .p{text-align:right;font:700 11px var(--mono)}
+.dk-row.new{animation:dkin .6s ease}@keyframes dkin{from{opacity:0;transform:translateY(-6px);background:rgba(212,175,55,.12)}}
 </style>
 </head>
 <body>
@@ -612,7 +634,38 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v47 · 18 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+
+  <!-- ========== v48: TRADING DESK ========== -->
+  <section id="viewDesk" class="view" hidden>
+    <div class="card dk-head">
+      <div class="dk-hl"><div class="dk-logo">W</div><div><div class="dk-name">Waddey <span>Trading Desk</span></div><div class="k" id="dkSub">akaun demo</div></div></div>
+      <div class="dk-bal"><b id="dkBal">—</b><div class="k" id="dkPct">—</div></div>
+    </div>
+    <div class="card dk-main">
+      <div class="dk-kpi">
+        <div><span>SIGNAL 24J</span><b id="dkK1">—</b></div><div><span>SELESAI 24J</span><b id="dkK2">—</b></div><div><span>DISEKAT 24J</span><b id="dkK3" style="color:#94a3b8">—</b></div>
+        <div><span>MENANG</span><b id="dkK4">—</b></div><div><span>DRAWDOWN</span><b id="dkK5">—</b></div>
+      </div>
+      <div class="dk-rad"><svg id="dkRadar" viewBox="0 0 300 300"></svg></div>
+    </div>
+    <div class="card dk-dec"><div class="k">KEPUTUSAN<br>SEKARANG</div><b id="dkDec">—</b><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
+    <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
+    <div class="card"><div class="ttl"><h2>Chart M1</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="190"></canvas></div>
+    <div class="card"><div class="ttl"><h2>Log keputusan</h2><span class="sp"></span><span class="k">BUY · SELL · BLOCK · TP · SL</span></div><div id="dkLog" class="k">Memuatkan…</div></div>
+    <div class="card"><div class="ttl"><h2>Akaun demo</h2><span class="k" id="dkSince"></span><span class="sp"></span><b id="dkPL">—</b></div><svg id="dkEq" viewBox="0 0 360 60" preserveAspectRatio="none" style="width:100%;height:60px"></svg>
+      <details id="dkSet" style="margin-top:8px"><summary class="k" style="cursor:pointer">Setting akaun demo ▾</summary>
+        <div class="lotg ly-in" style="margin-top:8px">
+          <label>Baki mula<input id="dkBalIn" type="number" inputmode="decimal" step="any"></label>
+          <label>Jenis akaun<select id="dkCur"><option value="USC">Cent (USC)</option><option value="USD">Standard (USD)</option></select></label>
+          <label>Lot setiap signal<input id="dkLot" type="number" inputmode="decimal" step="0.01"></label>
+          <label>Spread broker ($)<input id="dkSpr" type="number" inputmode="decimal" step="0.01"></label>
+          <div style="grid-column:span 2"><div class="k">Ikut signal TF</div><div class="dk-tfs"><label><input type="checkbox" class="dkTf" value="M5">M5</label><label><input type="checkbox" class="dkTf" value="M15">M15</label><label><input type="checkbox" class="dkTf" value="H1">H1</label></div></div>
+        </div>
+        <div class="k">Simulasi sahaja: dikira dari signal dalam Log Signal, tolak spread. Tiada trade sebenar dibuka. Untuk trade sebenar guna EA di MT5.</div>
+      </details></div>
+  </section>
+
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v48 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -623,7 +676,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   <div style="display:flex;gap:8px;margin-top:14px"><button value="save" id="jSave" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan</button><button value="del" id="jDel">Buang</button><button value="cancel">Batal</button></div>
 </form></dialog>
 
-<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navSimple"><span class="ic"><svg class="ico"><use href="#i-target"/></svg></span>Ringkas</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
+<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navSimple"><span class="ic"><svg class="ico"><use href="#i-target"/></svg></span>Ringkas</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
 
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="sz-engine.js"></script>
@@ -1121,10 +1174,10 @@ function chipGroup(id,key){$(id).onclick=e=>{const b=e.target.closest('button');
 chipGroup('fRes','res');chipGroup('fTf','tf');chipGroup('fSym','sym');chipGroup('fD1','d1');
 let unseen=store.get('unseen',0);
 function setBadge(){$('logBadge').innerHTML=unseen>0?`<span class="badge">${unseen}</span>`:'';}
-function showView(v){['Dash','Simple','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});
+function showView(v){['Dash','Simple','Desk','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});
   store.set('view',v);
-  if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='simple'){renderSimple();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
-$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navSimple').onclick=()=>showView('simple');
+  if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='simple'){renderSimple();}else if(v==='desk'){openDesk();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
+$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navSimple').onclick=()=>showView('simple');$('navDesk').onclick=()=>showView('desk');
 $('logCsv').onclick=()=>{const rows=logRows();const h='Simbol,TF,Arah,Masa masuk,Entry,SL,TP,Hasil,R,Masa tamat,Harga tamat,Sokongan,Ambil,Lot,Untung/Rugi,Nota';
   const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=rows.map(x=>[x.symN,x.tf,x.d>0?'BUY':'SELL',fT(x.t),fx(x.entry),fx(x.sl),fx(x.tp),x.res.toUpperCase(),x.r!=null&&x.res!=='run'?x.r.toFixed(2):'',x.exitT?fT(x.exitT):'',x.exit!=null?fx(x.exit):'',(x.tags||[]).join(' / '),x.j?'YA':'',x.j&&x.j.lot!=null?x.j.lot:'',x.j&&x.j.pl!=null?x.j.pl:'',x.j?x.j.note:''].map(esc).join(','));
@@ -1767,7 +1820,7 @@ const fMYT=t=>new Date(t*1000).toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lump
 function showStale(){if(live!=null&&Date.now()-lastTickAt<120000)return;const lt=all.length?all[all.length-1].t:0;
   const op=mktOpenAt();const msg=op&&op>nowS()?('🔒 PASARAN TUTUP · buka semula '+fMYT(op)+' (waktu Malaysia). Harga candle terakhir dipaparkan.'):/closed/i.test(tickErr)?'🔒 PASARAN TUTUP (cuti / hujung minggu). Harga candle terakhir dipaparkan.':tickErr?('⚠️ Tiada harga live: '+tickErr):(lt?'⚠️ Tiada harga live sejak '+ago(lastTickAt?lastTickAt/1000:lt)+'. Pasaran mungkin tutup (cuti / hujung minggu). Harga candle terakhir dipaparkan.':'⚠️ Menunggu harga live…');
   $('chg').textContent=msg;$('chg').className='chg gold';}
-function onTick(ep,p){live=p;lastTickAt=Date.now();lastDataAt=Date.now();checkLiveHit(p);const pe=$('price'),pv=pe._p;pe._p=p;pe.classList.remove('skel');pe.textContent=fx(p);
+function onTick(ep,p){live=p;dkTick(p);lastTickAt=Date.now();lastDataAt=Date.now();checkLiveHit(p);const pe=$('price'),pv=pe._p;pe._p=p;pe.classList.remove('skel');pe.textContent=fx(p);
   if(pv!=null&&p!==pv){pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(p>pv?'fu':'fd');}updChg();
   if(!cur)return;const sec=TFS[tf],bs=bucket(ep,sec);
   if(bs>cur.time){cur={time:bs,open:p,high:p,low:p,close:p};cs.update(cur);setTimeout(()=>refresh(),1500);return;}
@@ -1825,8 +1878,105 @@ $('resetSet').onclick=()=>{cfg=Object.assign({},DASH_DEF);store.set('cfg',{});bu
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 try{showTab(store.get('tab','zb'));}catch(e){showTab('zb');}
 sizeAll();refresh(true);loadNews();setInterval(loadNews,15*60000);setTimeout(()=>loadUSD(true),6000);setInterval(()=>loadUSD(),5*60000);setInterval(()=>{renderNews();},60000);
+const TF_SEC={M5:300,M15:900,H1:3600,H4:14400,D1:86400,W1:604800};
+// ---------- v48: TRADING DESK (paparan + akaun demo; signal sama dengan dashboard, tiada trade sebenar)
+const dkDef={bal:800,cur:'USC',lot:0.01,spr:0.3,tfs:['M5','M15','H1']};
+const dkCfg=()=>Object.assign({},dkDef,store.get('desk',{}));
+let dkM1=[],dkM1Busy=false,dkRaf=0,dkDisp=null,dkLo=null,dkHi=null,dkSeen=new Set(),dkBalShown=null,dkTimer=0;
+const DK_IN=[['M1',60],['M5',300],['M15',900],['M30',1800],['H1',3600],['H4',14400]],DK_OUT=['D1','DXY','EMAS','BERITA','ZON','RUANG','SESI','BB/RSI'];
+const dkCol={b:'#22c55e',s:'#ef4444',w:'#f59e0b',n:'#64748b'};
+function dkBuildRadar(){const sv=$('dkRadar');if(!sv||sv.dataset.ok)return;sv.dataset.ok=1;const cx=150,cy=150,R1=64,R2=118;let h='';
+  h+=`<circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="#1e293b" stroke-dasharray="2 4"/><circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="#1e293b" stroke-dasharray="2 4"/>`;
+  h+=`<g class="dk-ring"><circle cx="${cx}" cy="${cy}" r="42" fill="none" stroke="#d4af37" stroke-opacity=".35" stroke-width="9" stroke-dasharray="38 13"/></g><g class="dk-ring2"><circle cx="${cx}" cy="${cy}" r="${R1+26}" fill="none" stroke="#d4af37" stroke-opacity=".12" stroke-width="2" stroke-dasharray="3 9"/></g>`;
+  const nd=(id,r,a,lab,sz)=>{const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);return `<g class="dk-n" id="dkn_${id.replace('/','_')}"><line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#64748b" stroke-opacity="0" stroke-width="1.2"/><circle class="c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz}" fill="#64748b" fill-opacity=".18" stroke="#64748b" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${(y+(sz>16?-2:1)).toFixed(1)}" fill="#e5e7eb" font-size="${lab.length>4?8.5:9.5}" font-weight="800" text-anchor="middle" dominant-baseline="middle">${lab}</text>${sz>16?`<text class="s" x="${x.toFixed(1)}" y="${(y+9).toFixed(1)}" fill="#64748b" font-size="7.5" font-weight="700" text-anchor="middle">—</text>`:''}</g>`;};
+  DK_IN.forEach(([k],i)=>h+=nd(k,R1,-Math.PI/2+i*2*Math.PI/DK_IN.length,k,15));
+  DK_OUT.forEach((k,i)=>h+=nd(k,R2,-Math.PI/2+(i+.5)*2*Math.PI/DK_OUT.length,k,21));
+  h+=`<g class="dk-core"><rect x="124" y="124" width="52" height="52" rx="14" fill="#111827" stroke="#d4af37" stroke-width="2"/><path d="M135 141 L143 161 L150 147 L157 161 L165 141" fill="none" stroke="#f3d27a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  sv.innerHTML=h;}
+function dkSet(id,st,sub){const g=$('dkn_'+id.replace('/','_'));if(!g)return;const c=dkCol[st]||dkCol.n;g.querySelector('circle').setAttribute('fill',c);g.querySelector('circle').setAttribute('stroke',c);
+  const ln=g.querySelector('line');ln.setAttribute('stroke',c);ln.setAttribute('stroke-opacity',st==='n'?0:.4);g.classList.toggle('on',st!=='n');const s=g.querySelector('text.s');if(s&&sub!=null){s.textContent=sub;s.setAttribute('fill',c);}}
+const dkEma=(a,l)=>{const k=2/(l+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k));};
+const dkDir=cs=>{if(!cs||cs.length<20)return 0;const C=cs.map(b=>b.c);if(live!=null)C[C.length-1]=live;const f=dkEma(C,5),s=dkEma(C,13),n=C.length-1;return f[n]>s[n]?1:f[n]<s[n]?-1:0;};
+async function dkLoadM1(){if(dkM1Busy)return;dkM1Busy=true;try{await ensure();const r=await send({ticks_history:sym,end:'latest',style:'candles',granularity:60,count:90});dkM1=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){}dkM1Busy=false;}
+function dkTick(p){if(!dkM1.length)return;const t=Math.floor(nowS()/60)*60,l=dkM1[dkM1.length-1];if(t>l.t){dkM1.push({t,o:l.c,h:Math.max(l.c,p),l:Math.min(l.c,p),c:p});if(dkM1.length>120)dkM1.shift();}else{l.c=p;l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);}}
+function dkState(){const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),st={},sc={b:0,s:0,tot:0};const vote=(k,d,sub)=>{st[k]=[d>0?'b':d<0?'s':'n',sub];if(d){sc.tot++;d>0?sc.b++:sc.s++;}};
+  vote('M1',dkDir(dkM1));DK_IN.slice(1).forEach(([k])=>vote(k,dkDir(tools&&tools.tf[k])));
+  const bd=d1Now();if(bd)vote('D1',bd,bd>0?'Naik':'Turun');else st.D1=['n','—'];
+  if(usd){const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;vote('DXY',-Math.sign(lv),['Lemah','Lemah','Neutral','Kuat','Kuat'][lv+2]);}else st.DXY=['n','—'];
+  if(gold&&gold.sym===sym){const s=gold.d1*0.7+gold.h4*0.3,lv=s>=0.8?2:s>=0.3?1:s<=-0.8?-2:s<=-0.3?-1:0;vote('EMAS',Math.sign(lv),['Lemah','Lemah','Neutral','Kuat','Kuat'][lv+2]);}else st.EMAS=['n','—'];
+  const ts=[...new Set(news.filter(e=>e.impact==='High'&&e.country==='USD').map(e=>e.t))].sort((a,b)=>a-b),cur=ts.filter(t=>t<=n&&n-t<900).pop(),nx=ts.find(t=>t>n);
+  const nw=cur!=null?['w','Liar']:nx!=null&&nx-n<=1800?['w',Math.ceil((nx-n)/60)+'m']:['b','Tiada'];st.BERITA=nw;const newsHot=nw[0]==='w';
+  if(R&&px!=null){const inD=(R.dem||[]).some(z=>px>=z.bot&&px<=z.top),inS=(R.sup||[]).some(z=>px>=z.bot&&px<=z.top);vote('ZON',inD&&!inS?1:inS&&!inD?-1:0,inD&&!inS?'Demand':inS&&!inD?'Supply':'Tiada');}
+  const tfS=TF_SEC[tf]||300,rb=(R&&R.blocks||[]).filter(b=>/ruang/i.test(b.why)&&b.t>=n-tfS*6);st.RUANG=rb.length?['w','Sekat']:['b','OK'];
+  const uh=new Date(n*1000).getUTCHours(),wd=new Date(n*1000).getUTCDay(),ses=[uh<8?'Asia':null,uh>=7&&uh<16?'London':null,uh>=12&&uh<21?'NY':null].filter(Boolean);st.SESI=wd===0||wd===6?['n','Tutup']:ses.length>1?['b','Bertindih']:ses[0]==='Asia'?['n','Asia']:ses.length?['b',ses[0]]:['n','Senyap'];
+  const m5=tools&&tools.tf.M5;if(m5&&m5.length>25){const C=m5.map(b=>b.c);if(px!=null)C[C.length-1]=px;const bb=bbOf(C),r=rsiOf(C),c=C[C.length-1];vote('BB/RSI',bb&&c<bb.l&&r<=20?1:bb&&c>bb.u&&r>=80?-1:0,bb&&c<bb.l&&r<=20?'Murah':bb&&c>bb.u&&r>=80?'Mahal':'Normal');}
+  return{st,sc,newsHot};}
+function dkDemo(){const c=dkCfg(),cs=/XAU/.test(sym)?100:/XAG/.test(sym)?5000:100000,xs=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res!=='run'&&x.exit!=null).sort((a,b)=>(a.exitT||a.t)-(b.exitT||b.t));
+  let bal=+c.bal||0,pk=bal,dd=0;const eq=[bal];xs.forEach(x=>{bal+=((x.exit-x.entry)*x.d-(+c.spr||0))*(+c.lot||0)*cs;eq.push(bal);pk=Math.max(pk,bal);dd=Math.max(dd,(pk-bal)/(pk||1));});
+  const px=live??(R?R.C[R.C.length-1]:null);let fl=0;if(px!=null)Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run').forEach(x=>fl+=((px-x.entry)*x.d-(+c.spr||0))*(+c.lot||0)*cs);
+  return{eq,bal,fl,dd,n:xs.length,w:xs.filter(x=>x.res==='tp'||(x.r||0)>0).length,since:xs.length?xs[0].t:null,cur:c.cur,start:+c.bal||0};}
+function dkLog(){const n=nowS(),c=dkCfg(),rows=[],pip=pipOf(sym),pf=v=>(v>=0?'+':'−')+Math.abs(Math.round(v/pip))+' pip';
+  Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.t>=n-2*86400).forEach(x=>{const v=['Lawan D1','','Searah D1'][d1Of(x.tags||[],x.d,x.tf)+1];
+    rows.push({id:'o'+x.tf+x.t,t:x.t+(TF_SEC[x.tf]||0),tf:x.tf,a:x.d>0?'BUY':'SELL',r:`@ ${fx(x.entry)}${v?' · '+v:''}`,p:''});
+    if(x.res!=='run'&&x.exitT){const pl=(x.exit-x.entry)*x.d,a=x.res==='tp'?'TP':x.res==='sl'?'SL':x.res==='be'?'BE':'TUTUP';rows.push({id:'c'+x.tf+x.t,t:x.exitT,tf:x.tf,a,r:`${x.d>0?'BUY':'SELL'} → ${fx(x.exit)}`,p:pf(pl)});}});
+  (R&&R.blocks||[]).filter(b=>b.t>=n-2*86400).forEach(b=>rows.push({id:'b'+tf+b.t+b.d,t:b.t+(TF_SEC[tf]||0),tf,a:'BLOCK',r:`${b.d>0?'BUY':'SELL'}: ${b.why}`,p:''}));
+  rows.sort((a,b)=>b.t-a.t);return rows;}
+const DK_PILL={BUY:'#16a34a',SELL:'#dc2626',BLOCK:'#475569',TP:'#15803d',SL:'#b91c1c',BE:'#64748b',TUTUP:'#64748b'};
+function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS(),c=dkCfg(),S=dkState();
+  Object.entries(S.st).forEach(([k,v])=>dkSet(k,v[0],v[1]));
+  // keputusan
+  let dec='TUNGGU',col='var(--mut)',txt='Tiada signal Waddey aktif di '+tf,frac=S.sc.tot?Math.max(S.sc.b,S.sc.s)/S.sc.tot:0,bc=S.sc.b>=S.sc.s?'var(--bull)':'var(--bear)';
+  if(S.newsHot){dec='ELAK';col='#f59e0b';txt='Berita USD impak tinggi: elak entry baru';bc='#f59e0b';frac=1;}
+  else if(R&&R.pos){dec=R.pos.dir>0?'BUY':'SELL';col=R.pos.dir>0?'var(--bull)':'var(--bear)';const agree=R.pos.dir>0?S.sc.b:S.sc.s;txt=`${tf} aktif dari ${fx(R.pos.entry)} · ${agree} daripada ${S.sc.tot} nod sokong ${dec}`;frac=S.sc.tot?agree/S.sc.tot:0;bc=col;}
+  else if(R&&R.pend){dec=R.pend.dir>0?'BUY':'SELL';col=R.pend.dir>0?'var(--bull)':'var(--bear)';txt=`${tf} tunggu pullback ke ${fx(R.pend.level)} · ${R.pend.dir>0?S.sc.b:S.sc.s} daripada ${S.sc.tot} nod sokong`;frac=S.sc.tot?(R.pend.dir>0?S.sc.b:S.sc.s)/S.sc.tot:0;bc=col;}
+  else if(S.sc.tot)txt+=` · nod: ${S.sc.b} BUY, ${S.sc.s} SELL`;
+  $('dkDec').textContent=dec;$('dkDec').style.color=col;$('dkDecTxt').textContent=txt;$('dkDecBar').style.width=Math.round(frac*100)+'%';$('dkDecBar').style.background=bc;
+  // akaun demo
+  const D=dkDemo(),tot=D.bal+D.fl,pct=D.start?(tot/D.start-1)*100:0,un=D.cur;
+  dkTween(tot,un);$('dkBal').style.color=tot>=D.start?'var(--bull)':'var(--bear)';$('dkPct').textContent=`${pct>=0?'+':''}${pct.toFixed(2)}%${D.fl?` · terapung ${D.fl>=0?'+':''}${D.fl.toFixed(2)}`:''}`;
+  $('dkSub').textContent=`${symName()} · mula ${D.start.toLocaleString('en-US')} ${un} · ${Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k]))?'v29 + Ruang TP':'setting sendiri'}`;
+  const pl=D.bal-D.start;$('dkPL').textContent=`${pl>=0?'+':''}${pl.toFixed(2)} ${un}`;$('dkPL').style.color=pl>=0?'var(--bull)':'var(--bear)';
+  $('dkSince').textContent=D.since?`${D.n} trade · ${new Date(D.since*1000).toLocaleDateString('ms-MY',{day:'numeric',month:'short'})}`:'belum ada trade selesai';
+  const e=D.eq,mn=Math.min(...e),mx=Math.max(...e),sp=(mx-mn)||1,pts=e.map((v,i)=>`${(i/Math.max(1,e.length-1)*360).toFixed(1)},${(56-(v-mn)/sp*52).toFixed(1)}`).join(' ');
+  $('dkEq').innerHTML=`<polygon points="0,60 ${pts} 360,60" fill="#d4af37" fill-opacity=".1"/><polyline points="${pts}" fill="none" stroke="#d4af37" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  // KPI 24j
+  const xs=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.t>=n-86400),dn=xs.filter(x=>x.res!=='run');
+  $('dkK1').textContent=xs.length;$('dkK2').textContent=dn.length;$('dkK3').textContent=(R&&R.blocks||[]).filter(b=>b.t>=n-86400).length;
+  $('dkK4').textContent=dn.length?Math.round(dn.filter(x=>x.res==='tp'||(x.r||0)>0).length/dn.length*100)+'%':'—';$('dkK4').style.color='var(--bull)';
+  $('dkK5').textContent=D.n?'−'+(D.dd*100).toFixed(1)+'%':'—';$('dkK5').style.color='var(--bear)';
+  // log
+  const rows=dkLog().slice(0,14),first=!dkSeen.size;
+  $('dkLog').innerHTML=rows.length?rows.map(r=>{const nw=!first&&!dkSeen.has(r.id);return `<div class="dk-row${nw?' new':''}"><span class="t">${new Date(r.t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'})}</span><span class="tf">${r.tf}</span><span class="pl" style="background:${DK_PILL[r.a]}">${r.a}</span><span class="r">${r.r}</span><span class="p" style="color:${r.p.startsWith('+')?'var(--bull)':r.p?'var(--bear)':'var(--mut)'}">${r.p||'—'}</span></div>`;}).join(''):'<div class="k">Belum ada signal dalam 2 hari terakhir.</div>';
+  rows.forEach(r=>dkSeen.add(r.id));
+  const p=R&&R.pos;$('dkPos').textContent=p?`${tf} ${p.dir>0?'BUY':'SELL'} · TP ${fx(p.tp)} · SL ${fx(p.sl)}`:R&&R.pend?`${tf} menunggu ${fx(R.pend.level)}`:'';}
+function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.now();dkBalShown=to;const step=now=>{const k=Math.min(1,(now-t0)/700),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+// chart M1: dilukis setiap frame, harga dan skala bergerak lancar
+function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=190;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const bs=dkM1.slice(-60);
+  if(bs.length>2){const tgt=live??bs[bs.length-1].c;dkDisp=dkDisp==null?tgt:dkDisp+(tgt-dkDisp)*0.18;const last=bs[bs.length-1];
+    let lo=Math.min(...bs.map(b=>b.l)),hi=Math.max(...bs.map(b=>b.h));const p=R&&R.pos,pl=!p&&R&&R.pend?R.pend.level:null;if(p){lo=Math.min(lo,p.sl,p.tp);hi=Math.max(hi,p.sl,p.tp);}if(pl!=null){lo=Math.min(lo,pl);hi=Math.max(hi,pl);}const pd=(hi-lo)*0.08||1;lo-=pd;hi+=pd;
+    dkLo=dkLo==null?lo:dkLo+(lo-dkLo)*0.1;dkHi=dkHi==null?hi:dkHi+(hi-dkHi)*0.1;const W2=w-58,y=v=>h-6-(v-dkLo)/((dkHi-dkLo)||1)*(h-12),bw=W2/60;
+    g.strokeStyle='rgba(148,163,184,.08)';g.lineWidth=1;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,h*i/4);g.lineTo(W2,h*i/4);g.stroke();}
+    bs.forEach((b,i)=>{const x=(60-bs.length+i)*bw+bw/2,c=i===bs.length-1?dkDisp:b.c,hh=i===bs.length-1?Math.max(b.h,c):b.h,ll=i===bs.length-1?Math.min(b.l,c):b.l,up=c>=b.o,col=up?'#22c55e':'#ef4444';
+      g.strokeStyle=col;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.32,t,bw*.64,Math.max(1,bt-t));});
+    // tanda signal dari log (semua TF yang diikut) pada masa candle M1
+    const c0=bs[0].t,cfg2=dkCfg();Object.values(logDB).filter(x=>x.sym===sym&&cfg2.tfs.includes(x.tf)).forEach(x=>{[[x.t+(TF_SEC[x.tf]||0),x.d>0?'BUY':'SELL',x.entry,x.d>0?'#16a34a':'#dc2626'],x.exitT&&x.res!=='run'?[x.exitT,x.res==='tp'?'TP':x.res==='sl'?'SL':'X',x.exit,x.res==='tp'?'#15803d':'#b91c1c']:null].forEach(m=>{if(!m||m[0]<c0)return;const i=Math.round((m[0]-c0)/60);if(i<0||i>=bs.length)return;
+      const x=(60-bs.length+i)*bw+bw/2,yy=y(m[2]);g.fillStyle=m[3];g.beginPath();g.arc(x,yy,3,0,7);g.fill();g.font='700 9px system-ui';const tw=g.measureText(m[1]).width+8;g.fillRect(x-tw/2,yy-17,tw,12);g.fillStyle='#fff';g.textAlign='center';g.fillText(m[1],x,yy-8);});});
+    const ln=(v,col,lab)=>{g.setLineDash([4,3]);g.strokeStyle=col;g.beginPath();g.moveTo(0,y(v));g.lineTo(W2,y(v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.font='600 9px system-ui';g.textAlign='right';g.fillText(lab,W2-2,y(v)-3);};
+    if(p){ln(p.tp,'#22c55e','TP '+fx(p.tp));ln(p.entry,'#d4af37','Entry '+fx(p.entry));ln(p.sl,'#ef4444','SL '+fx(p.sl));}else if(R&&R.pend)ln(R.pend.level,'#d4af37','Menunggu '+fx(R.pend.level));
+    const yp=y(dkDisp),up=dkDisp>=last.o;g.strokeStyle=up?'#22c55e':'#ef4444';g.setLineDash([2,2]);g.beginPath();g.moveTo(0,yp);g.lineTo(W2,yp);g.stroke();g.setLineDash([]);
+    g.fillStyle=up?'#16a34a':'#dc2626';g.fillRect(W2+2,yp-9,56,18);g.fillStyle='#fff';g.font='700 10.5px ui-monospace,Menlo,monospace';g.textAlign='left';g.fillText(fx(dkDisp),W2+5,yp+4);
+    $('dkPx').textContent='live · '+fx(tgt);}
+  else{g.fillStyle='#7f8aa3';g.font='12px system-ui';g.fillText('Memuatkan candle M1…',12,24);}
+  dkRaf=requestAnimationFrame(dkDraw);}
+async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.bal;$('dkCur').value=c.cur;$('dkLot').value=c.lot;$('dkSpr').value=c.spr;document.querySelectorAll('.dkTf').forEach(b=>b.checked=c.tfs.includes(b.value));
+  if(!store.get('desk',null))$('dkSet').open=true;renderDesk();if(!dkRaf)dkRaf=requestAnimationFrame(dkDraw);
+  await Promise.all([dkLoadM1(),loadTools(true),loadUSD()]);renderDesk();clearInterval(dkTimer);dkTimer=setInterval(()=>{if($('viewDesk').hidden){clearInterval(dkTimer);return;}renderDesk();if(Date.now()%60000<2500)loadTools();},2500);}
+['dkBalIn','dkCur','dkLot','dkSpr'].forEach(id=>$(id).addEventListener('input',()=>{const c=dkCfg();c.bal=+$('dkBalIn').value||0;c.cur=$('dkCur').value;c.lot=+$('dkLot').value||0;c.spr=+$('dkSpr').value||0;store.set('desk',c);dkBalShown=null;renderDesk();}));
+document.querySelectorAll('.dkTf').forEach(b=>b.addEventListener('change',()=>{const c=dkCfg();c.tfs=[...document.querySelectorAll('.dkTf')].filter(x=>x.checked).map(x=>x.value);store.set('desk',c);renderDesk();}));
 {const v=store.get('view','dash');if(v!=='dash')setTimeout(()=>showView(v),50);}
 })();
+
 </script>
 </body>
 </html>

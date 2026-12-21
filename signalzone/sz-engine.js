@@ -111,7 +111,7 @@ function compute(bars, cfgIn, startBars) {
 
   // ---- gelung utama
   const S = Math.max(3, N - (startBars || 1500));
-  const Mk = []; let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
+  const Mk = [], Blk = []; let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
   const ZDT = new Uint8Array(N), ZST = new Uint8Array(N);   // candle menyentuh zon Demand / Supply
   let lastDemTouch = -1e9, lastSupTouch = -1e9, lastDemStr = '', lastSupStr = '', lastReB = -1e9, lastReS = -1e9, lastDemBot = 0, lastSupTop = 0;
   // arah TF besar pada masa candle k tutup (candle TF besar yang sudah tutup sahaja, tiada repaint)
@@ -211,6 +211,7 @@ function compute(bars, cfgIn, startBars) {
     if (P.minGrade > 1) { stB = stB && gB >= P.minGrade; stS = stS && gS >= P.minGrade; }
     let buy = (useEma && emaB) || stB, sell = (useEma && emaS) || stS;
     if (buy && sell) { buy = false; sell = false; }
+    const rawB = buy, rawS = sell;   // v48: untuk rekod signal yang disekat (paparan Desk sahaja)
     if (P.requireZone) { buy = buy && zBuy; sell = sell && zSell; }
     if (P.requireBBMA) { buy = buy && BTr[k] === 1; sell = sell && BTr[k] === -1; }
     if (P.requireHTF && HT) { buy = buy && hdK === 1; sell = sell && hdK === -1; }
@@ -230,6 +231,19 @@ function compute(bars, cfgIn, startBars) {
     if (P.sessLN && P.tfSec <= 3600) { const hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); if (hh < 7 || hh >= 17) { buy = false; sell = false; } }
     if (P.extFilter && ((H[k] - L[k]) > P.extCandleATR * A[k] || Math.abs(C[k] - E50[k]) > P.extEmaATR * A[k])) { buy = false; sell = false; }
     if (P.bbwFilter) { let sw = 0, nw = 0; for (let j = Math.max(1, k - 50); j < k; j++) { sw += UP[j] - LO[j]; nw++; } if (nw > 10 && w < 0.7 * (sw / nw)) { buy = false; sell = false; } }
+    if (k >= N - 600 && ((rawB && !buy) || (rawS && !sell))) {   // v48: sebab signal disekat (tidak mengubah signal)
+      const d0 = rawB ? 1 : -1, hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); let why = 'Penapis lain';
+      if (P.requireZone && !(d0 > 0 ? zBuy : zSell)) why = 'Bukan di zon supply/demand';
+      else if (P.requireBBMA && BTr[k] !== d0) why = 'Lawan trend BBMA';
+      else if (P.requireHTF && HT && hdK !== d0) why = 'Lawan arah TF besar';
+      else if (P.requireBias && BS && bdK !== d0) why = 'Lawan D1';
+      else if (newsBlk) why = 'Berita impak tinggi';
+      else if (P.asiaFilter && P.tfSec <= 3600 && hh < 7) why = 'Sesi Asia';
+      else if (P.sessLN && P.tfSec <= 3600 && (hh < 7 || hh >= 17)) why = 'Luar sesi London/NY';
+      else if (P.extFilter && ((H[k] - L[k]) > P.extCandleATR * A[k] || Math.abs(C[k] - E50[k]) > P.extEmaATR * A[k])) why = 'Harga terlampau jauh dari purata';
+      else if (P.bbwFilter) why = 'Band terlalu sempit';
+      Blk.push({ k, d: d0, why });
+    }
 
     // ---- bina pelan trade (entry, SL, TP) dari candle signal ks
     const plan = (d, ks, e, zT) => {
@@ -247,8 +261,8 @@ function compute(bars, cfgIn, startBars) {
       const t0 = e + d * r0 * P.rr;
       // ruang ke TP: tiada zon lawan di antara entry dan TP, termasuk zon yang sudah mengandungi harga entry (v46: dibaiki)
       if (P.roomFilter) {
-        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) return null;
-        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) return null;
+        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Tiada ruang ke TP: zon supply di laluan' }); return null; }
+        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Tiada ruang ke TP: zon demand di laluan' }); return null; }
       }
       return { e, sl: e - d * r0, tp: t0, risk: r0 };
     };
@@ -326,6 +340,7 @@ function compute(bars, cfgIn, startBars) {
   return {
     ZDT, ZST, T, O, H, L, C, A, EF, ES, UP, MD, LO, MHF, MHS, MLF, MLS, E50, BTr, S,
     sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, last: lastFlags,
+    blocks: (() => { const seen = new Set(); return Blk.filter(b => { const key = b.k + '|' + b.d; if (seen.has(key)) return false; seen.add(key); return true; }).map(b => ({ t: T[b.k], d: b.d, why: b.why })); })(),
     pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice() } : null,
     pend: (pend && P.pbBars - (N - 1 - pend.k0) > 0) ? { dir: pend.d, level: pend.level, sl: pend.sl0, t: T[pend.k0], left: P.pbBars - (N - 1 - pend.k0), tags: pend.tags } : null,
     trend: EF[k] > ES[k] ? 1 : -1, bbma: BTr[k]
