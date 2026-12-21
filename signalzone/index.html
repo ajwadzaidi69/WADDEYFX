@@ -318,7 +318,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .dk-dec{display:flex;align-items:center;gap:12px;padding:9px 13px}.dk-dec>.k{font-size:10px;line-height:1.25}.dk-dec b{font-size:21px;font-weight:900;min-width:92px;text-align:center;transition:color .5s}
 .dk-bar{height:5px;border-radius:9px;background:var(--card2);margin-top:6px;overflow:hidden}.dk-bar i{display:block;height:100%;border-radius:9px;transition:width .8s ease,background .5s}
 .dk-lgd{display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--mut);margin:-2px 0 10px}.dk-lgd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-#dkCv{width:100%;height:190px;display:block}
+#dkCv{width:100%;height:260px;display:block}
 .dk-tfs{display:flex;gap:18px;margin-top:6px}.dk-tfs label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important;font-weight:700}.dk-tfs input{width:18px;height:18px;margin:0}
 #dkPL{white-space:nowrap}
 .dk-row{display:grid;grid-template-columns:40px 34px 48px 1fr 54px;gap:6px;align-items:center;font-size:11.5px;padding:6px 0;border-top:1px solid var(--line);color:var(--tx)}.dk-row:first-child{border-top:0}
@@ -650,7 +650,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
     <div class="card dk-dec"><div class="k">KEPUTUSAN<br>SEKARANG</div><b id="dkDec">—</b><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
     <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
-    <div class="card"><div class="ttl"><h2>Chart M5</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="190"></canvas></div>
+    <div class="card"><div class="ttl"><h2>Chart M5</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="260"></canvas></div>
     <div class="card"><div class="ttl"><h2>Log keputusan</h2><span class="sp"></span><span class="k">BUY · SELL · BLOCK · TP · SL</span></div><div id="dkLog" class="k">Memuatkan…</div></div>
     <div class="card"><div class="ttl"><h2>Akaun demo</h2><span class="k" id="dkSince"></span><span class="sp"></span><b id="dkPL">—</b></div><svg id="dkEq" viewBox="0 0 360 60" preserveAspectRatio="none" style="width:100%;height:60px"></svg>
       <details id="dkSet" style="margin-top:8px"><summary class="k" style="cursor:pointer">Setting akaun demo ▾</summary>
@@ -1897,7 +1897,7 @@ function dkSet(id,st,sub){const g=$('dkn_'+id.replace('/','_'));if(!g)return;con
   const ln=g.querySelector('line');ln.setAttribute('stroke',c);ln.setAttribute('stroke-opacity',st==='n'?0:.4);g.classList.toggle('on',st!=='n');const s=g.querySelector('text.s');if(s&&sub!=null){s.textContent=sub;s.setAttribute('fill',c);}}
 const dkEma=(a,l)=>{const k=2/(l+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k));};
 const dkDir=cs=>{if(!cs||cs.length<20)return 0;const C=cs.map(b=>b.c);if(live!=null)C[C.length-1]=live;const f=dkEma(C,5),s=dkEma(C,13),n=C.length-1;return f[n]>s[n]?1:f[n]<s[n]?-1:0;};
-async function dkLoadM1(){if(dkM1Busy)return;dkM1Busy=true;try{await ensure();const r=await send({ticks_history:sym,end:'latest',style:'candles',granularity:300,count:90});dkM1=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){}dkM1Busy=false;}
+async function dkLoadM1(){if(dkM1Busy)return;dkM1Busy=true;try{await ensure();const r=await send({ticks_history:sym,end:'latest',style:'candles',granularity:300,count:60});dkM1=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){}dkM1Busy=false;}
 function dkTick(p){if(!dkM1.length)return;const t=Math.floor(nowS()/300)*300,l=dkM1[dkM1.length-1];if(t>l.t){dkM1.push({t,o:l.c,h:Math.max(l.c,p),l:Math.min(l.c,p),c:p});if(dkM1.length>120)dkM1.shift();}else{l.c=p;l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);}}
 function dkState(){const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),st={},sc={b:0,s:0,tot:0};const vote=(k,d,sub)=>{st[k]=[d>0?'b':d<0?'s':'n',sub];if(d){sc.tot++;d>0?sc.b++:sc.s++;}};
   DK_IN.forEach(([k])=>vote(k,dkDir(tools&&tools.tf[k])));
@@ -1927,7 +1927,7 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   // keputusan
   let dec='TUNGGU',col='var(--mut)',txt='Tiada signal Waddey aktif di '+tf,frac=S.sc.tot?Math.max(S.sc.b,S.sc.s)/S.sc.tot:0,bc=S.sc.b>=S.sc.s?'var(--bull)':'var(--bear)';
   if(S.newsHot){dec='ELAK';col='#f59e0b';txt='Berita USD impak tinggi: elak entry baru';bc='#f59e0b';frac=1;}
-  else if(R&&R.pos){dec=R.pos.dir>0?'BUY':'SELL';col=R.pos.dir>0?'var(--bull)':'var(--bear)';const agree=R.pos.dir>0?S.sc.b:S.sc.s;txt=`${tf} aktif dari ${fx(R.pos.entry)} · ${agree} daripada ${S.sc.tot} nod sokong ${dec}`;frac=S.sc.tot?agree/S.sc.tot:0;bc=col;}
+  else if(dkActive()){const A=dkActive();dec=A.d>0?'BUY':'SELL';col=A.d>0?'var(--bull)':'var(--bear)';const agree=A.d>0?S.sc.b:S.sc.s;txt=`${A.tf} aktif dari ${fx(A.e)} · ${agree} daripada ${S.sc.tot} nod sokong ${dec}`;frac=S.sc.tot?agree/S.sc.tot:0;bc=col;}
   else if(R&&R.pend){dec=R.pend.dir>0?'BUY':'SELL';col=R.pend.dir>0?'var(--bull)':'var(--bear)';txt=`${tf} tunggu pullback ke ${fx(R.pend.level)} · ${R.pend.dir>0?S.sc.b:S.sc.s} daripada ${S.sc.tot} nod sokong`;frac=S.sc.tot?(R.pend.dir>0?S.sc.b:S.sc.s)/S.sc.tot:0;bc=col;}
   else if(S.sc.tot)txt+=` · nod: ${S.sc.b} BUY, ${S.sc.s} SELL`;
   $('dkDec').textContent=dec;$('dkDec').style.color=col;$('dkDecTxt').textContent=txt;$('dkDecBar').style.width=Math.round(frac*100)+'%';$('dkDecBar').style.background=bc;
@@ -1948,24 +1948,50 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   const rows=dkLog().slice(0,14),first=!dkSeen.size;
   $('dkLog').innerHTML=rows.length?rows.map(r=>{const nw=!first&&!dkSeen.has(r.id);return `<div class="dk-row${nw?' new':''}"><span class="t">${new Date(r.t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'})}</span><span class="tf">${r.tf}</span><span class="pl" style="background:${DK_PILL[r.a]}">${r.a}</span><span class="r">${r.r}</span><span class="p" style="color:${r.p.startsWith('+')?'var(--bull)':r.p?'var(--bear)':'var(--mut)'}">${r.p||'—'}</span></div>`;}).join(''):'<div class="k">Belum ada signal dalam 2 hari terakhir.</div>';
   rows.forEach(r=>dkSeen.add(r.id));
-  const p=R&&R.pos;$('dkPos').textContent=p?`${tf} ${p.dir>0?'BUY':'SELL'} · TP ${fx(p.tp)} · SL ${fx(p.sl)}`:R&&R.pend?`${tf} menunggu ${fx(R.pend.level)}`:'';}
+  const A=dkActive();$('dkPos').textContent=A?`${A.tf} ${A.d>0?'BUY':'SELL'} aktif`:R&&R.pend?`${tf} menunggu ${fx(R.pend.level)}`:'';}
 function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.now();dkBalShown=to;const step=now=>{const k=Math.min(1,(now-t0)/700),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 // chart M5: dilukis setiap frame, harga dan skala bergerak lancar
-function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=190;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const bs=dkM1.slice(-60);
-  if(bs.length>2){const tgt=live??bs[bs.length-1].c;dkDisp=dkDisp==null?tgt:dkDisp+(tgt-dkDisp)*0.18;const last=bs[bs.length-1];
-    let lo=Math.min(...bs.map(b=>b.l)),hi=Math.max(...bs.map(b=>b.h));const p=R&&R.pos,pl=!p&&R&&R.pend?R.pend.level:null;if(p){lo=Math.min(lo,p.sl,p.tp);hi=Math.max(hi,p.sl,p.tp);}if(pl!=null){lo=Math.min(lo,pl);hi=Math.max(hi,pl);}const pd=(hi-lo)*0.08||1;lo-=pd;hi+=pd;
-    dkLo=dkLo==null?lo:dkLo+(lo-dkLo)*0.1;dkHi=dkHi==null?hi:dkHi+(hi-dkHi)*0.1;const W2=w-58,y=v=>h-6-(v-dkLo)/((dkHi-dkLo)||1)*(h-12),bw=W2/60;
-    g.strokeStyle='rgba(148,163,184,.08)';g.lineWidth=1;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,h*i/4);g.lineTo(W2,h*i/4);g.stroke();}
-    bs.forEach((b,i)=>{const x=(60-bs.length+i)*bw+bw/2,c=i===bs.length-1?dkDisp:b.c,hh=i===bs.length-1?Math.max(b.h,c):b.h,ll=i===bs.length-1?Math.min(b.l,c):b.l,up=c>=b.o,col=up?'#22c55e':'#ef4444';
-      g.strokeStyle=col;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.32,t,bw*.64,Math.max(1,bt-t));});
-    // tanda signal dari log (semua TF yang diikut) pada masa candle M1
-    const c0=bs[0].t,cfg2=dkCfg(),boxes=[];Object.values(logDB).filter(x=>x.sym===sym&&cfg2.tfs.includes(x.tf)).forEach(x=>{[[x.t+(TF_SEC[x.tf]||0),x.d>0?'BUY':'SELL',x.entry,x.d>0?'#16a34a':'#dc2626'],x.exitT&&x.res!=='run'?[x.exitT,x.res==='tp'?'TP':x.res==='sl'?'SL':'X',x.exit,x.res==='tp'?'#15803d':'#b91c1c']:null].forEach(m=>{if(!m||m[0]<c0)return;const i=Math.floor((m[0]-c0)/300);if(i<0||i>=bs.length)return;
-      const x=(60-bs.length+i)*bw+bw/2,yy=y(m[2]);g.fillStyle=m[3];g.beginPath();g.arc(x,yy,3,0,7);g.fill();g.font='700 9px system-ui';const tw=g.measureText(m[1]).width+8;let ty=yy-17;while(boxes.some(q=>Math.abs(q[0]-x)<(q[1]+tw)/2&&Math.abs(q[2]-ty)<13))ty-=13;boxes.push([x,tw,ty]);g.fillRect(x-tw/2,ty,tw,12);g.fillStyle='#fff';g.textAlign='center';g.fillText(m[1],x,ty+9);});});
-    const ln=(v,col,lab)=>{g.setLineDash([4,3]);g.strokeStyle=col;g.beginPath();g.moveTo(0,y(v));g.lineTo(W2,y(v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.font='600 9px system-ui';g.textAlign='right';g.fillText(lab,W2-2,y(v)-3);};
-    if(p){ln(p.tp,'#22c55e','TP '+fx(p.tp));ln(p.entry,'#d4af37','Entry '+fx(p.entry));ln(p.sl,'#ef4444','SL '+fx(p.sl));}else if(R&&R.pend)ln(R.pend.level,'#d4af37','Menunggu '+fx(R.pend.level));
-    const yp=y(dkDisp),up=dkDisp>=last.o;g.strokeStyle=up?'#22c55e':'#ef4444';g.setLineDash([2,2]);g.beginPath();g.moveTo(0,yp);g.lineTo(W2,yp);g.stroke();g.setLineDash([]);
-    g.fillStyle=up?'#16a34a':'#dc2626';g.fillRect(W2+2,yp-9,56,18);g.fillStyle='#fff';g.font='700 10.5px ui-monospace,Menlo,monospace';g.textAlign='left';g.fillText(fx(dkDisp),W2+5,yp+4);
+// trade aktif untuk Desk: TF dashboard dahulu, kalau tiada ambil trade terbuka terkini dari Log Signal (TF yang diikut)
+function dkActive(){if(R&&R.pos)return{tf,d:R.pos.dir,e:R.pos.entry,tp:R.pos.tp,sl:R.pos.sl,t:R.pos.t+(TF_SEC[tf]||0)};const c=dkCfg();
+  const x=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.tp!=null).sort((a,b)=>b.t-a.t)[0];return x?{tf:x.tf,d:x.d,e:x.entry,tp:x.tp,sl:x.sl,t:x.t+(TF_SEC[x.tf]||0)}:null;}
+// chart M5: zoom 40 candle, zon trade (entry/TP/SL) gaya TradingView, harga bergerak lancar setiap frame
+const DK_N=40;
+function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=260;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const bs=dkM1.slice(-DK_N);
+  if(bs.length>2){const tgt=live??bs[bs.length-1].c;dkDisp=dkDisp==null?tgt:dkDisp+(tgt-dkDisp)*0.18;const last=bs[bs.length-1],A=dkActive(),pl=!A&&R&&R.pend?R.pend.level:null;
+    let lo=Math.min(...bs.map(b=>b.l)),hi=Math.max(...bs.map(b=>b.h));if(A){lo=Math.min(lo,A.sl,A.tp);hi=Math.max(hi,A.sl,A.tp);}if(pl!=null){lo=Math.min(lo,pl);hi=Math.max(hi,pl);}
+    const pd=(hi-lo)*0.1||1;lo-=pd;hi+=pd;dkLo=dkLo==null?lo:dkLo+(lo-dkLo)*0.12;dkHi=dkHi==null?hi:dkHi+(hi-dkHi)*0.12;
+    const GW=66,W2=w-GW,top=10,bot=h-22,y=v=>bot-(v-dkLo)/((dkHi-dkLo)||1)*(bot-top),bw=W2/DK_N,xi=i=>(DK_N-bs.length+i)*bw+bw/2,c0=bs[0].t;
+    const ix=t=>{const i=Math.floor((t-c0)/300);return i>=0&&i<bs.length?i:null;};
+    // grid + label harga kiri kecil
+    g.strokeStyle='rgba(148,163,184,.08)';g.lineWidth=1;g.fillStyle='#64748b';g.font='9px system-ui';g.textAlign='left';
+    for(let k=0;k<=4;k++){const v=dkLo+(dkHi-dkLo)*k/4,yy=y(v);g.beginPath();g.moveTo(0,yy);g.lineTo(W2,yy);g.stroke();}
+    // masa bawah
+    g.fillStyle='#64748b';g.textAlign='center';for(let i=bs.length-1;i>=0;i-=8)g.fillText(new Date(bs[i].t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'}),xi(i),h-6);
+    // zon trade aktif
+    const tags=[];
+    if(A){const i0=ix(A.t),x0=i0==null?0:xi(i0)-bw/2,ye=y(A.e),yt=y(A.tp),ys=y(A.sl);
+      g.fillStyle='rgba(34,197,94,.13)';g.fillRect(x0,Math.min(ye,yt),W2-x0,Math.abs(yt-ye));g.fillStyle='rgba(239,68,68,.13)';g.fillRect(x0,Math.min(ye,ys),W2-x0,Math.abs(ys-ye));
+      const hl=(yy,c,dash)=>{g.setLineDash(dash?[5,4]:[]);g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.moveTo(x0,yy);g.lineTo(W2,yy);g.stroke();g.setLineDash([]);};
+      hl(yt,'#22c55e',1);hl(ys,'#ef4444',1);hl(ye,'#d4af37',0);
+      tags.push([yt,'TP '+fx(A.tp),'#15803d'],[ye,fx(A.e),'#a8851f'],[ys,'SL '+fx(A.sl),'#b91c1c']);}
+    else if(pl!=null){const yy=y(pl);g.setLineDash([5,4]);g.strokeStyle='#d4af37';g.beginPath();g.moveTo(0,yy);g.lineTo(W2,yy);g.stroke();g.setLineDash([]);tags.push([yy,'Tunggu '+fx(pl),'#a8851f']);}
+    // candle
+    bs.forEach((b,i)=>{const x=xi(i),lst=i===bs.length-1,c=lst?dkDisp:b.c,hh=lst?Math.max(b.h,c):b.h,ll=lst?Math.min(b.l,c):b.l,col=c>=b.o?'#22c55e':'#ef4444';
+      g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.34,t,bw*.68,Math.max(1,bt-t));});
+    // tanda signal M5 sahaja (sama TF dengan chart): anak panah masuk, bulatan keluar
+    const used=[];const free=(x,yy)=>{while(used.some(q=>Math.abs(q[0]-x)<12&&Math.abs(q[1]-yy)<12))yy+=yy<h/2?12:-12;used.push([x,yy]);return yy;};
+    Object.values(logDB).filter(x=>x.sym===sym&&x.tf==='M5').forEach(x=>{const ie=ix(x.t+300);
+      if(ie!=null){const b=bs[ie],cx=xi(ie),up=x.d>0,col=up?'#22c55e':'#ef4444';let yy=up?y(b.l)+10:y(b.h)-10;yy=free(cx,yy);
+        g.fillStyle=col;g.beginPath();if(up){g.moveTo(cx,yy-6);g.lineTo(cx-5,yy+3);g.lineTo(cx+5,yy+3);}else{g.moveTo(cx,yy+6);g.lineTo(cx-5,yy-3);g.lineTo(cx+5,yy-3);}g.fill();
+        g.strokeStyle='rgba(212,175,55,.55)';g.setLineDash([2,2]);g.beginPath();g.moveTo(cx-bw/2,y(x.entry));g.lineTo(cx+bw/2,y(x.entry));g.stroke();g.setLineDash([]);}
+      if(x.res!=='run'&&x.exitT){const io=ix(x.exitT);if(io!=null){const cx=xi(io),yy=y(x.exit),win=x.res==='tp'||(x.r||0)>0,col=win?'#22c55e':'#ef4444',lab=x.res==='tp'?'TP':x.res==='sl'?'SL':'X';
+        g.fillStyle=col;g.beginPath();g.arc(cx,yy,3.5,0,7);g.fill();g.font='700 9px system-ui';g.textAlign='center';const ly=free(cx,yy+(x.d>0?(win?-10:12):(win?12:-10)));g.fillText(lab,cx,ly+3);}}});
+    // harga semasa
+    const yp=y(dkDisp),up=dkDisp>=last.o;g.strokeStyle=up?'#22c55e':'#ef4444';g.setLineDash([2,2]);g.beginPath();g.moveTo(0,yp);g.lineTo(W2,yp);g.stroke();g.setLineDash([]);tags.push([yp,fx(dkDisp),up?'#16a34a':'#dc2626',1]);
+    // tag kanan tanpa bertindih
+    tags.sort((a,b)=>a[0]-b[0]);for(let k=1;k<tags.length;k++)if(tags[k][0]-tags[k-1][0]<16)tags[k][0]=tags[k-1][0]+16;const ov=tags.length?tags[tags.length-1][0]-(bot+6):0;if(ov>0)tags.forEach(t=>t[0]-=ov);
+    g.font='700 10px ui-monospace,Menlo,monospace';g.textAlign='left';tags.forEach(([yy,txt,bg,cur])=>{g.fillStyle=bg;g.fillRect(W2+2,yy-8,GW-2,16);g.fillStyle='#fff';g.fillText(txt.length>9?txt.replace(/^(TP|SL|Tunggu) /,'$1'):txt,W2+5,yy+3.5);});
     $('dkPx').textContent='live · '+fx(tgt);}
   else{g.fillStyle='#7f8aa3';g.font='12px system-ui';g.fillText('Memuatkan candle M5…',12,24);}
   dkRaf=requestAnimationFrame(dkDraw);}
