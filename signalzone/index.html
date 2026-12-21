@@ -650,7 +650,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
     <div class="card dk-dec"><div class="k">KEPUTUSAN<br>SEKARANG</div><b id="dkDec">—</b><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
     <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
-    <div class="card"><div class="ttl"><h2>Chart M1</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="190"></canvas></div>
+    <div class="card"><div class="ttl"><h2>Chart M5</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="190"></canvas></div>
     <div class="card"><div class="ttl"><h2>Log keputusan</h2><span class="sp"></span><span class="k">BUY · SELL · BLOCK · TP · SL</span></div><div id="dkLog" class="k">Memuatkan…</div></div>
     <div class="card"><div class="ttl"><h2>Akaun demo</h2><span class="k" id="dkSince"></span><span class="sp"></span><b id="dkPL">—</b></div><svg id="dkEq" viewBox="0 0 360 60" preserveAspectRatio="none" style="width:100%;height:60px"></svg>
       <details id="dkSet" style="margin-top:8px"><summary class="k" style="cursor:pointer">Setting akaun demo ▾</summary>
@@ -1897,10 +1897,10 @@ function dkSet(id,st,sub){const g=$('dkn_'+id.replace('/','_'));if(!g)return;con
   const ln=g.querySelector('line');ln.setAttribute('stroke',c);ln.setAttribute('stroke-opacity',st==='n'?0:.4);g.classList.toggle('on',st!=='n');const s=g.querySelector('text.s');if(s&&sub!=null){s.textContent=sub;s.setAttribute('fill',c);}}
 const dkEma=(a,l)=>{const k=2/(l+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k));};
 const dkDir=cs=>{if(!cs||cs.length<20)return 0;const C=cs.map(b=>b.c);if(live!=null)C[C.length-1]=live;const f=dkEma(C,5),s=dkEma(C,13),n=C.length-1;return f[n]>s[n]?1:f[n]<s[n]?-1:0;};
-async function dkLoadM1(){if(dkM1Busy)return;dkM1Busy=true;try{await ensure();const r=await send({ticks_history:sym,end:'latest',style:'candles',granularity:60,count:90});dkM1=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){}dkM1Busy=false;}
-function dkTick(p){if(!dkM1.length)return;const t=Math.floor(nowS()/60)*60,l=dkM1[dkM1.length-1];if(t>l.t){dkM1.push({t,o:l.c,h:Math.max(l.c,p),l:Math.min(l.c,p),c:p});if(dkM1.length>120)dkM1.shift();}else{l.c=p;l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);}}
+async function dkLoadM1(){if(dkM1Busy)return;dkM1Busy=true;try{await ensure();const r=await send({ticks_history:sym,end:'latest',style:'candles',granularity:300,count:90});dkM1=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){}dkM1Busy=false;}
+function dkTick(p){if(!dkM1.length)return;const t=Math.floor(nowS()/300)*300,l=dkM1[dkM1.length-1];if(t>l.t){dkM1.push({t,o:l.c,h:Math.max(l.c,p),l:Math.min(l.c,p),c:p});if(dkM1.length>120)dkM1.shift();}else{l.c=p;l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);}}
 function dkState(){const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),st={},sc={b:0,s:0,tot:0};const vote=(k,d,sub)=>{st[k]=[d>0?'b':d<0?'s':'n',sub];if(d){sc.tot++;d>0?sc.b++:sc.s++;}};
-  vote('M1',dkDir(dkM1));DK_IN.slice(1).forEach(([k])=>vote(k,dkDir(tools&&tools.tf[k])));
+  DK_IN.forEach(([k])=>vote(k,dkDir(tools&&tools.tf[k])));
   const bd=d1Now();if(bd)vote('D1',bd,bd>0?'Naik':'Turun');else st.D1=['n','—'];
   if(usd){const s=usd.d1*0.7+usd.h4*0.3,lv=s>=0.25?2:s>=0.08?1:s<=-0.25?-2:s<=-0.08?-1:0;vote('DXY',-Math.sign(lv),['Lemah','Lemah','Neutral','Kuat','Kuat'][lv+2]);}else st.DXY=['n','—'];
   if(gold&&gold.sym===sym){const s=gold.d1*0.7+gold.h4*0.3,lv=s>=0.8?2:s>=0.3?1:s<=-0.8?-2:s<=-0.3?-1:0;vote('EMAS',Math.sign(lv),['Lemah','Lemah','Neutral','Kuat','Kuat'][lv+2]);}else st.EMAS=['n','—'];
@@ -1950,7 +1950,7 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   rows.forEach(r=>dkSeen.add(r.id));
   const p=R&&R.pos;$('dkPos').textContent=p?`${tf} ${p.dir>0?'BUY':'SELL'} · TP ${fx(p.tp)} · SL ${fx(p.sl)}`:R&&R.pend?`${tf} menunggu ${fx(R.pend.level)}`:'';}
 function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.now();dkBalShown=to;const step=now=>{const k=Math.min(1,(now-t0)/700),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
-// chart M1: dilukis setiap frame, harga dan skala bergerak lancar
+// chart M5: dilukis setiap frame, harga dan skala bergerak lancar
 function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=190;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const bs=dkM1.slice(-60);
   if(bs.length>2){const tgt=live??bs[bs.length-1].c;dkDisp=dkDisp==null?tgt:dkDisp+(tgt-dkDisp)*0.18;const last=bs[bs.length-1];
@@ -1960,14 +1960,14 @@ function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=
     bs.forEach((b,i)=>{const x=(60-bs.length+i)*bw+bw/2,c=i===bs.length-1?dkDisp:b.c,hh=i===bs.length-1?Math.max(b.h,c):b.h,ll=i===bs.length-1?Math.min(b.l,c):b.l,up=c>=b.o,col=up?'#22c55e':'#ef4444';
       g.strokeStyle=col;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.32,t,bw*.64,Math.max(1,bt-t));});
     // tanda signal dari log (semua TF yang diikut) pada masa candle M1
-    const c0=bs[0].t,cfg2=dkCfg();Object.values(logDB).filter(x=>x.sym===sym&&cfg2.tfs.includes(x.tf)).forEach(x=>{[[x.t+(TF_SEC[x.tf]||0),x.d>0?'BUY':'SELL',x.entry,x.d>0?'#16a34a':'#dc2626'],x.exitT&&x.res!=='run'?[x.exitT,x.res==='tp'?'TP':x.res==='sl'?'SL':'X',x.exit,x.res==='tp'?'#15803d':'#b91c1c']:null].forEach(m=>{if(!m||m[0]<c0)return;const i=Math.round((m[0]-c0)/60);if(i<0||i>=bs.length)return;
-      const x=(60-bs.length+i)*bw+bw/2,yy=y(m[2]);g.fillStyle=m[3];g.beginPath();g.arc(x,yy,3,0,7);g.fill();g.font='700 9px system-ui';const tw=g.measureText(m[1]).width+8;g.fillRect(x-tw/2,yy-17,tw,12);g.fillStyle='#fff';g.textAlign='center';g.fillText(m[1],x,yy-8);});});
+    const c0=bs[0].t,cfg2=dkCfg(),boxes=[];Object.values(logDB).filter(x=>x.sym===sym&&cfg2.tfs.includes(x.tf)).forEach(x=>{[[x.t+(TF_SEC[x.tf]||0),x.d>0?'BUY':'SELL',x.entry,x.d>0?'#16a34a':'#dc2626'],x.exitT&&x.res!=='run'?[x.exitT,x.res==='tp'?'TP':x.res==='sl'?'SL':'X',x.exit,x.res==='tp'?'#15803d':'#b91c1c']:null].forEach(m=>{if(!m||m[0]<c0)return;const i=Math.floor((m[0]-c0)/300);if(i<0||i>=bs.length)return;
+      const x=(60-bs.length+i)*bw+bw/2,yy=y(m[2]);g.fillStyle=m[3];g.beginPath();g.arc(x,yy,3,0,7);g.fill();g.font='700 9px system-ui';const tw=g.measureText(m[1]).width+8;let ty=yy-17;while(boxes.some(q=>Math.abs(q[0]-x)<(q[1]+tw)/2&&Math.abs(q[2]-ty)<13))ty-=13;boxes.push([x,tw,ty]);g.fillRect(x-tw/2,ty,tw,12);g.fillStyle='#fff';g.textAlign='center';g.fillText(m[1],x,ty+9);});});
     const ln=(v,col,lab)=>{g.setLineDash([4,3]);g.strokeStyle=col;g.beginPath();g.moveTo(0,y(v));g.lineTo(W2,y(v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.font='600 9px system-ui';g.textAlign='right';g.fillText(lab,W2-2,y(v)-3);};
     if(p){ln(p.tp,'#22c55e','TP '+fx(p.tp));ln(p.entry,'#d4af37','Entry '+fx(p.entry));ln(p.sl,'#ef4444','SL '+fx(p.sl));}else if(R&&R.pend)ln(R.pend.level,'#d4af37','Menunggu '+fx(R.pend.level));
     const yp=y(dkDisp),up=dkDisp>=last.o;g.strokeStyle=up?'#22c55e':'#ef4444';g.setLineDash([2,2]);g.beginPath();g.moveTo(0,yp);g.lineTo(W2,yp);g.stroke();g.setLineDash([]);
     g.fillStyle=up?'#16a34a':'#dc2626';g.fillRect(W2+2,yp-9,56,18);g.fillStyle='#fff';g.font='700 10.5px ui-monospace,Menlo,monospace';g.textAlign='left';g.fillText(fx(dkDisp),W2+5,yp+4);
     $('dkPx').textContent='live · '+fx(tgt);}
-  else{g.fillStyle='#7f8aa3';g.font='12px system-ui';g.fillText('Memuatkan candle M1…',12,24);}
+  else{g.fillStyle='#7f8aa3';g.font='12px system-ui';g.fillText('Memuatkan candle M5…',12,24);}
   dkRaf=requestAnimationFrame(dkDraw);}
 async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.bal;$('dkCur').value=c.cur;$('dkLot').value=c.lot;$('dkSpr').value=c.spr;document.querySelectorAll('.dkTf').forEach(b=>b.checked=c.tfs.includes(b.value));
   if(!store.get('desk',null))$('dkSet').open=true;renderDesk();if(!dkRaf)dkRaf=requestAnimationFrame(dkDraw);
