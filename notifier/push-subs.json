@@ -7,5 +7,13 @@
    "p256dh": "BMMgQrFv2D2h3FQr75S4yiTE7MPcia8xA1u0-vNDJ8egeR8Wag2HD1ozLlxv9r6JO3xM2nM42t74COjfcn70fTE",
    "auth": "lu2kLWmUT1t1gQkY2Au55w"
   }
+ },
+ {
+  "endpoint": "https://web.push.apple.com/QJItkjq9jwTzKjmMXj-lx-cZdSyxB1E7nMv54tAyvH8VxyXfcc6nqD1WYfZOrZKvSu20Ql6OnPQA92tG5kJzb7AxDwefS0bU5oICyuF8jqQGMv7A5OtZJxCEQEd3OKeEDD-P8EQkcJWy_buTxA4zKq2DHc9oBUBkp4yXhgBATZ8",
+  "expirationTime": null,
+  "keys": {
+   "p256dh": "BL4YgGXXP8AREp-OILWBLC5UdGBNVRAiWM38I0zrdg5noxakSpvcVTfydd4hcGv7CudFsxfOv0CEW7L3yaDpK6M",
+   "auth": "tzcovwVCURFysYJ949-XGg"
+  }
  }
 ]
