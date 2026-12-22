@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
+<script>try{if(JSON.parse(localStorage.getItem('wsz_lg')??'true'))document.documentElement.classList.add('lg');}catch(e){document.documentElement.classList.add('lg');}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -357,6 +358,27 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .dk-row .t{color:var(--mut);font-family:var(--mono)}.dk-row .tf{font-weight:800}.dk-row .pl{color:#fff;font-weight:800;font-size:9.5px;text-align:center;border-radius:5px;padding:2px 0}
 .dk-row .r{color:#c7cede;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dk-row .p{text-align:right;font:700 11px var(--mono)}
 .dk-row.new{animation:dkin .6s ease}@keyframes dkin{from{opacity:0;transform:translateY(-6px);background:rgba(212,175,55,.12)}}
+
+/* ===== v51: LIQUID GLASS ===== */
+html.lg body{background:transparent}
+html.lg body::before{content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;will-change:transform;
+  background:radial-gradient(38% 32% at 18% 14%,rgba(212,175,55,.26),transparent 70%),radial-gradient(34% 30% at 88% 28%,rgba(56,189,248,.16),transparent 70%),
+  radial-gradient(42% 36% at 62% 82%,rgba(168,85,247,.17),transparent 72%),radial-gradient(30% 26% at 10% 70%,rgba(34,197,94,.10),transparent 70%);animation:lgDrift 26s ease-in-out infinite alternate}
+@keyframes lgDrift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.06)}100%{transform:translate3d(-4%,3%,0) rotate(-6deg) scale(1.02)}}
+html.lg .card:not(.spane):not(.card .card){background:linear-gradient(140deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(255,255,255,.055))!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.35)!important;position:relative;isolation:isolate}
+html.lg .card:not(.spane):not(.card .card)::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:linear-gradient(115deg,rgba(255,255,255,.13),rgba(255,255,255,0) 28%,rgba(255,255,255,0) 72%,rgba(255,255,255,.06))}
+html.lg header,html.lg nav.bnav{background:rgba(14,16,22,.42)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-color:rgba(255,255,255,.10)!important;overflow:hidden}
+html.lg header::after,html.lg nav.bnav::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:35%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);animation:lgSheen 9s ease-in-out infinite}
+html.lg nav.bnav::after{animation-delay:4.5s}
+@keyframes lgSheen{0%,55%{transform:translateX(0)}100%{transform:translateX(420%)}}
+html.lg .seg button,html.lg .sumtabs button,html.lg .tabbar,html.lg .st,html.lg .pill,html.lg .jbtn,html.lg .tog button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html.lg .seg button.on{background:linear-gradient(180deg,#f3d27a,#c99a2e)!important;color:#1a1305!important;border-color:rgba(255,236,170,.7)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(212,175,55,.35)}
+html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+@media (prefers-reduced-motion:reduce){html.lg body::before,html.lg header::after,html.lg nav.bnav::after{animation:none}}
 </style>
 </head>
 <body>
@@ -581,6 +603,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     <div class="tpane" data-p="set" hidden>
   <!-- SETTING -->
   <div class="card fold" data-fold="set"><div class="ttl"><h2>Setting &amp; notifikasi</h2><span class="sp"></span></div>
+    <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-weight:700">✨ Paparan liquid glass<input type="checkbox" id="lgOn" style="width:20px;height:20px"></label>
     <div id="settings" style="margin-top:8px"></div>
     <div style="display:flex;gap:8px;margin-top:10px"><button id="saveSet" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan &amp; kira semula</button><button id="resetSet">Default</button></div>
   </div>
@@ -699,7 +722,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v50.1 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v51 · 23 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -2076,7 +2099,7 @@ setInterval(()=>{try{newsChipTick();}catch(e){}},1000);
 function tStripTick(){const el=$('tStrip');if(!el)return;let A=null;try{A=dkActive();}catch(e){}if(!A){el.hidden=true;return;}
   const px=live??(R?R.C[R.C.length-1]:A.e),pip=pipOf(sym),pp=(px-A.e)*A.d/pip,toTp=Math.abs(A.tp-px)/pip,toSl=Math.abs(px-A.sl)/pip,lo=Math.min(A.sl,A.tp),hi=Math.max(A.sl,A.tp);
   const pos=Math.max(0,Math.min(100,(px-lo)/((hi-lo)||1)*100)),zE=(A.e-lo)/((hi-lo)||1)*100;
-  el.hidden=false;el.innerHTML=`<span class="tsd" style="background:${A.d>0?'#16a34a':'#dc2626'}">${A.tf} ${A.d>0?'BUY':'SELL'}</span><span class="tsm">${fx(A.e)} · TP ${Math.round(toTp)} · SL ${Math.round(toSl)} pip</span><span class="tsb" style="--z:${A.d>0?zE:100-zE}%"><i style="left:${A.d>0?pos:100-pos}%"></i></span><span class="tsp" style="color:${pp>=0?'var(--bull)':'var(--bear)'}">${pp>=0?'+':'−'}${Math.abs(Math.round(pp))}</span>`;}
+  el.hidden=false;el.innerHTML=`<span class="tsd" style="background:${A.d>0?'#16a34a':'#dc2626'}">${A.tf} ${A.d>0?'BUY':'SELL'}</span><span class="tsm">TP ${Math.round(toTp)} · SL ${Math.round(toSl)} pip</span><span class="tsb" style="--z:${A.d>0?zE:100-zE}%"><i style="left:${A.d>0?pos:100-pos}%"></i></span><span class="tsp" style="color:${pp>=0?'var(--bull)':'var(--bear)'}">${pp>=0?'+':'−'}${Math.abs(Math.round(pp))}</span>`;}
 setInterval(()=>{try{tStripTick();}catch(e){}},1000);
 $('tStrip').onclick=()=>{showView('dash');setTimeout(()=>{const c=document.querySelector('.chartcard');c&&c.scrollIntoView({behavior:'smooth',block:'start'});},80);};
 // v49.1 (5): pusing phone melintang di Dashboard = chart skrin penuh terus; tegak semula = kembali
@@ -2085,6 +2108,8 @@ $('tStrip').onclick=()=>{showView('dash');setTimeout(()=>{const c=document.query
    const set=on=>{c.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('fsBtn').textContent=on?'✕ Tutup':'⛶ Penuh';setTimeout(sizeAll,80);};   // tanpa kunci orientasi supaya boleh pusing balik
    if(want&&!c.classList.contains('fs')){auto=true;set(true);}else if(!mq.matches&&auto&&c.classList.contains('fs')){auto=false;set(false);}};
  try{mq.addEventListener('change',onOri);}catch(e){try{mq.addListener(onOri);}catch(e2){}}window.addEventListener('orientationchange',()=>setTimeout(onOri,250));}
+// v51: suis liquid glass
+{const c=$('lgOn');c.checked=document.documentElement.classList.contains('lg');c.onchange=()=>{document.documentElement.classList.toggle('lg',c.checked);store.set('lg',c.checked);};}
 // v49: Desk dahulu, kemudian alat Ringkas
 try{$('viewSimple').before($('viewDesk'));}catch(e){}
 // v48.4: kad boleh lipat (tertutup secara asal, ingat pilihan)
