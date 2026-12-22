@@ -304,6 +304,18 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .chartcard>.ttl{flex-wrap:wrap}
 #aiCard.fold>*:not(.ttl){display:none}#aiCard.fold>.ttl{margin-bottom:0}.aichev{margin-left:6px;color:var(--mut);transition:transform .2s}#aiCard.fold .aichev{transform:rotate(-90deg)}
 
+/* v49.1: cip kiraan detik berita, jalur trade aktif, chart melintang */
+.nchip{background:rgba(245,158,11,.16)!important;border-color:rgba(245,158,11,.6)!important;color:#fbbf24!important;flex:none}
+.nchip.hot{background:rgba(239,68,68,.18)!important;border-color:rgba(239,68,68,.6)!important;color:#fca5a5!important;animation:npulse 1.6s ease-in-out infinite}
+@keyframes npulse{50%{opacity:.6}}
+@media (orientation:landscape) and (max-height:520px){.chartcard.fs .legend,.chartcard.fs #rsiWrap{display:none!important}.chartcard.fs .tog{flex-wrap:nowrap;overflow-x:auto}.chartcard.fs{padding:6px 10px!important}}
+#tStrip{display:flex;align-items:center;gap:8px;padding:6px 14px 7px;border-top:1px solid var(--line);cursor:pointer;font-size:12.5px}
+#tStrip[hidden]{display:none}
+#tStrip .tsd{font-weight:900;border-radius:6px;padding:2px 7px;color:#fff;font-size:11.5px}
+#tStrip .tsm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c7cede;font-family:var(--mono)}
+#tStrip .tsp{font:800 13px var(--mono)}
+#tStrip .tsb{position:relative;width:64px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--bear) 0 var(--z,45%),var(--bull) var(--z,45%) 100%);opacity:.85;flex:none}
+#tStrip .tsb i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#fff;transform:translateX(-50%);transition:left .4s}
 /* v49: Ringkas digabung dalam Desk (selepas kad Desk); kad bertindih disorok */
 #viewSimple #sVerdictCard,#viewSimple #sNextCard{display:none!important}
 #viewSimple::before{content:'ALAT PASARAN';display:block;font:800 12px system-ui;letter-spacing:2px;color:var(--mut);margin:18px 4px 10px}
@@ -395,7 +407,8 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </select>
   </div>
   <div class="seg" id="tfSeg"></div>
-  <div class="sbar"><span id="stBar" class="st skel">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
+  <div class="sbar"><span id="newsChip" class="st nchip" hidden></span><span id="stBar" class="st skel">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
+  <div id="tStrip" hidden></div>
 </header>
 
 <main>
@@ -685,7 +698,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v49 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v49.1 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -2049,6 +2062,27 @@ async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.ba
   await Promise.all([dkLoadM1(),loadTools(true),loadUSD()]);renderDesk();clearInterval(dkTimer);dkTimer=setInterval(()=>{if($('viewDesk').hidden){clearInterval(dkTimer);return;}renderDesk();if(Date.now()%60000<2500)loadTools();},2500);}
 ['dkBalIn','dkCur','dkLot','dkSpr','dkFrom'].forEach(id=>$(id).addEventListener('input',()=>{const c=dkCfg();c.bal=+$('dkBalIn').value||0;c.cur=$('dkCur').value;c.lot=+$('dkLot').value||0;c.spr=+$('dkSpr').value||0;c.from=$('dkFrom').value||dkToday();store.set('desk',c);dkBalShown=null;renderDesk();}));
 document.querySelectorAll('.dkTf').forEach(b=>b.addEventListener('change',()=>{const c=dkCfg();c.tfs=[...document.querySelectorAll('.dkTf')].filter(x=>x.checked).map(x=>x.value);store.set('desk',c);renderDesk();}));
+// v49.1 (3): cip kiraan detik berita USD impak tinggi dalam header (30 minit sebelum hingga 15 minit selepas)
+function newsChipTick(){const el=$('newsChip');if(!el)return;const n=Math.floor(nowS()),hi=news.filter(e=>e.impact==='High'&&e.country==='USD');
+  const nx=hi.filter(e=>e.t>n&&e.t-n<=1800).sort((a,b)=>a.t-b.t)[0],cur=hi.filter(e=>e.t<=n&&n-e.t<900).sort((a,b)=>b.t-a.t)[0];
+  const nm=e=>{const c=ncat([e.title]);return c?c.n.replace(/ \(.*\)/,''):e.title.replace(/^(Core |Prelim |Flash )/,'').split(' ').slice(0,2).join(' ');};
+  if(cur){const m=Math.ceil((900-(n-cur.t))/60);el.textContent=`🔥 ${nm(cur)} liar ${m}m`;el.className='st nchip hot';el.hidden=false;}
+  else if(nx){const d=nx.t-n,m=Math.floor(d/60),sc=d%60;el.textContent=`⚠ ${nm(nx)} ${m}:${String(sc).padStart(2,'0')}`;el.className='st nchip'+(d<=300?' hot':'');el.hidden=false;}
+  else el.hidden=true;}
+setInterval(()=>{try{newsChipTick();}catch(e){}},1000);
+// v49.1 (6): jalur trade aktif bawah header, nampak di semua tab
+function tStripTick(){const el=$('tStrip');if(!el)return;let A=null;try{A=dkActive();}catch(e){}if(!A){el.hidden=true;return;}
+  const px=live??(R?R.C[R.C.length-1]:A.e),pip=pipOf(sym),pp=(px-A.e)*A.d/pip,toTp=Math.abs(A.tp-px)/pip,toSl=Math.abs(px-A.sl)/pip,lo=Math.min(A.sl,A.tp),hi=Math.max(A.sl,A.tp);
+  const pos=Math.max(0,Math.min(100,(px-lo)/((hi-lo)||1)*100)),zE=(A.e-lo)/((hi-lo)||1)*100;
+  el.hidden=false;el.innerHTML=`<span class="tsd" style="background:${A.d>0?'#16a34a':'#dc2626'}">${A.tf} ${A.d>0?'BUY':'SELL'}</span><span class="tsm">${fx(A.e)} · TP ${Math.round(toTp)} · SL ${Math.round(toSl)} pip</span><span class="tsb" style="--z:${A.d>0?zE:100-zE}%"><i style="left:${A.d>0?pos:100-pos}%"></i></span><span class="tsp" style="color:${pp>=0?'var(--bull)':'var(--bear)'}">${pp>=0?'+':'−'}${Math.abs(Math.round(pp))}</span>`;}
+setInterval(()=>{try{tStripTick();}catch(e){}},1000);
+$('tStrip').onclick=()=>{showView('dash');setTimeout(()=>{const c=document.querySelector('.chartcard');c&&c.scrollIntoView({behavior:'smooth',block:'start'});},80);};
+// v49.1 (5): pusing phone melintang di Dashboard = chart skrin penuh terus; tegak semula = kembali
+{const mq=window.matchMedia('(orientation: landscape) and (max-height: 520px)');let auto=false;
+ const onOri=()=>{const c=document.querySelector('.chartcard');if(!c)return;const want=mq.matches&&!$('viewDash').hidden;
+   const set=on=>{c.classList.toggle('fs',on);document.body.classList.toggle('fsOn',on);$('fsBtn').textContent=on?'✕ Tutup':'⛶ Penuh';setTimeout(sizeAll,80);};   // tanpa kunci orientasi supaya boleh pusing balik
+   if(want&&!c.classList.contains('fs')){auto=true;set(true);}else if(!mq.matches&&auto&&c.classList.contains('fs')){auto=false;set(false);}};
+ try{mq.addEventListener('change',onOri);}catch(e){try{mq.addListener(onOri);}catch(e2){}}window.addEventListener('orientationchange',()=>setTimeout(onOri,250));}
 // v49: Desk dahulu, kemudian alat Ringkas
 try{$('viewSimple').before($('viewDesk'));}catch(e){}
 // v48.4: kad boleh lipat (tertutup secara asal, ingat pilihan)
