@@ -3,10 +3,10 @@ on: { push: { branches: [tmp-wr4] } }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cd tmp && python3 duka_m1.py 370
-      - run: node --max-old-space-size=6000 tmp/wr-test9.js
+      - run: npm i playwright@1.49.0 && npx playwright install --with-deps chromium
+      - run: node tmp/fnlive.mjs
