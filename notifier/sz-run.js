@@ -252,6 +252,20 @@ async function main() {
         : Q ? { s: Q.dir > 0 ? 'pb-buy' : 'pb-sell', e: r2(Q.level), sl: r2(Q.sl), left: Q.left, t: Q.t + sec, d1: d1Tag(Q.tags) }
         : { s: 'tiada', last: lastSig ? { s: lastSig.type, t: lastSig.t + sec, res: lastRes && lastRes.t >= lastSig.t ? lastRes.type : null } : null };
       status.tf[tf].c = bars.slice(-32).map(b => [r2(b.o), r2(b.h), r2(b.l), r2(b.c)]);   // candle untuk chart widget
+      // v50.2: data radar mini untuk widget (sama dengan radar Desk)
+      const rad = status.rad = status.rad || { tf: {} };
+      rad.tf[tf] = R.trend;
+      if (htf && htf.length && HTF[tf] === 'H4') rad.tf.H4 = htf[htf.length - 1].d;
+      if (tf === 'M5') {
+        const px = bars[bars.length - 1].c, inD = (R.dem || []).some(z => px >= z.bot && px <= z.top), inS = (R.sup || []).some(z => px >= z.bot && px <= z.top);
+        rad.zon = inD && !inS ? 1 : inS && !inD ? -1 : 0;
+        rad.ruang = (R.blocks || []).some(b => /halang TP/.test(b.why) && b.t >= lastT - sec * 6) ? 0 : 1;
+        const C = bars.map(b => b.c), n = C.length - 1, w = C.slice(-20), mu = w.reduce((a, v) => a + v, 0) / 20, sd = Math.sqrt(w.reduce((a, v) => a + (v - mu) ** 2, 0) / 20);
+        let g = 0, l = 0; for (let i = n - 7; i <= n; i++) { const d = C[i] - C[i - 1]; if (d > 0) g += d; else l -= d; } const rsi = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+        rad.bb = C[n] < mu - 2 * sd && rsi <= 20 ? 1 : C[n] > mu + 2 * sd && rsi >= 80 ? -1 : 0;
+      }
+      if (tf === 'H1' && bars.length > 30) { const n = bars.length - 1, ch = k => (bars[n].c / bars[n - k].c - 1) * 100, sc = ch(24) * 0.7 + ch(4) * 0.3;
+        rad.emas = sc >= 0.8 ? 2 : sc >= 0.3 ? 1 : sc <= -0.8 ? -2 : sc <= -0.3 ? -1 : 0; }
     }
     const st = state.tf[tf] = state.tf[tf] || {};
     // peristiwa baru sejak candle terakhir yang disemak. GitHub selalunya jalankan workflow ~sekali sejam
@@ -307,6 +321,12 @@ async function main() {
       status.dxy = { lv, d1, h4, h1: ch(1), w1: ch(120), tr, t: ts[n] + 3600 };
     }
   } catch (e) { console.log('DXY gagal:', e.message); }
+  try {   // v50.2: radar: bias D1 dan berita USD impak tinggi (24 jam akan datang + 15 minit lepas)
+    const rad = status.rad = status.rad || { tf: {} };
+    if (bias && bias.length) rad.d1 = bias[bias.length - 1].d;
+    const ev = (JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')).events || []).filter(n => n.impact === 'High' && String(n.country).toUpperCase() === 'USD' && n.t >= now - 900 && n.t <= now + 86400).sort((a, b) => a.t - b.t);
+    rad.news = [...new Map(ev.map(n => [n.t, { t: n.t, n: String(n.title || '').slice(0, 24) }])).values()].slice(0, 4);
+  } catch (e) { console.log('radar gagal:', e.message); }
   try { fs.writeFileSync(path.join(__dirname, 'status.json'), JSON.stringify(status)); console.log('status.json:', JSON.stringify(status)); } catch (e) {}
   writeState(state);
   try { ws.close(); } catch (e) {}
