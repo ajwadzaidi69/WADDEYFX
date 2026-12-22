@@ -18,8 +18,8 @@
 :root{--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--line:#252b38;--tx:#eceef3;--mut:#8a91a3;--gold:#d4af37;--bull:#22c55e;--bear:#ef4444;--blue:#3b82f6;--orange:#f97316;--purple:#a855f7;--yellow:#facc15}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 16px)}
-header{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body{padding:0 0 calc(env(safe-area-inset-bottom) + 16px)}
+header{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:rgba(11,13,18,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:8px;padding:10px 14px}
 .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#f3d27a,#b8901f);color:#0b0d12;font-weight:900;display:flex;align-items:center;justify-content:center}
 .brand{line-height:1.1}.brand b{display:block;font-size:13px;letter-spacing:.6px}.brand small{color:var(--gold);font-size:10px;letter-spacing:1.5px;font-weight:700}
@@ -175,7 +175,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 }
 @media (max-width:1099px){#chartWrap{height:340px;flex:none}
   /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
-  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}.dside>#goldCard{order:1}#sumCard{order:2}.dchart{order:3}#nextCard{order:5}.dtabs{order:7}}
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}.dside>#goldCard{order:1}#sumCard{order:2}.dchart{order:0}#nextCard{order:5}.dtabs{order:7}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
 .method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -304,6 +304,11 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .chartcard>.ttl{flex-wrap:wrap}
 #aiCard.fold>*:not(.ttl){display:none}#aiCard.fold>.ttl{margin-bottom:0}.aichev{margin-left:6px;color:var(--mut);transition:transform .2s}#aiCard.fold .aichev{transform:rotate(-90deg)}
 
+/* v48.4: kad boleh lipat */
+.card.fold>.ttl{cursor:pointer;user-select:none;-webkit-user-select:none}
+.card.fold>.ttl::after{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0 10px;transition:transform .25s;flex:none}
+.card.fold.folded>.ttl::after{transform:rotate(-45deg);margin-top:0}
+.card.fold.folded>:not(.ttl){display:none!important}.card.fold.folded>.ttl{margin-bottom:0}
 /* v48: Trading Desk */
 .dk-head{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}@media(max-width:430px){.dk-bal{margin-left:44px!important;text-align:left!important;width:100%}.dk-bal b{font-size:20px!important}}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0}
 .dk-logo{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--gold);display:grid;place-items:center;color:#f3d27a;font-weight:900;flex:none;box-shadow:0 0 14px rgba(212,175,55,.25)}
@@ -480,7 +485,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
   </div>
   <div>
     <!-- BBMA -->
-    <div class="card"><div class="ttl"><h2>BBMA</h2><span class="sp"></span><span id="bbTrend" class="pill n">—</span></div>
+    <div class="card fold" data-fold="bbma"><div class="ttl"><h2>BBMA</h2><span class="sp"></span><span id="bbTrend" class="pill n">—</span></div>
       <div id="bbState" style="margin-bottom:8px"></div><div class="k" style="margin-bottom:4px">Setup terkini <span class="k">(★ = gred: TF besar searah, di zon, dekat EMA50)</span></div><div id="bbSetups"></div>
       <div class="k" style="margin:10px 0 4px">Kadar menang setiap setup <span class="k">(data di chart · SL 1 ATR, TP 1 ATR, dalam 30 candle)</span></div><div id="bbStats"></div></div>
   </div>
@@ -547,7 +552,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
     </div>
     <div class="tpane" data-p="set" hidden>
   <!-- SETTING -->
-  <div class="card"><div class="ttl"><h2>Setting &amp; notifikasi</h2></div>
+  <div class="card fold" data-fold="set"><div class="ttl"><h2>Setting &amp; notifikasi</h2><span class="sp"></span></div>
     <div id="settings" style="margin-top:8px"></div>
     <div style="display:flex;gap:8px;margin-top:10px"><button id="saveSet" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan &amp; kira semula</button><button id="resetSet">Default</button></div>
   </div>
@@ -666,7 +671,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v48.3 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v48.4 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1727,20 +1732,20 @@ function d1Line(v){if(!v)return'';const b=d1Now();return`<div class="d1line">${d
 function planLevels(){const out=[],n=nowS(),dc=biasCache.c;
   if(dc){const cl=dc.filter(b=>b.t+86400<=n+1),y=cl[cl.length-1];if(y){out.push(['PDH',y.h,'bear']);out.push(['PDL',y.l,'bull']);}}
   const rm=tf==='M15'?R:(mtfData.M15&&mtfData.M15.r);if(rm){const d0=Math.floor(n/86400)*86400;let ah=-1e9,al=1e9;rm.T.forEach((t,i)=>{if(t>=d0&&t<d0+7*3600){ah=Math.max(ah,rm.H[i]);al=Math.min(al,rm.L[i]);}});if(ah>-1e9){out.push(['Asia tinggi',ah,'bear']);out.push(['Asia rendah',al,'bull']);}}
-  const px=live??(R?R.C[R.C.length-1]:0);if(R){const su=(R.sup||[]).filter(z=>z.bot>px).sort((a,b)=>a.bot-b.bot)[0],de=(R.dem||[]).filter(z=>z.top<px).sort((a,b)=>b.top-a.top)[0];if(su)out.push(['Supply terdekat',su.bot,'bear']);if(de)out.push(['Demand terdekat',de.top,'bull']);}
-  const b=d1Now();return`<div class="plv"><span class="${b>0?'bull':b<0?'bear':''}">Bias D1: <b>${b>0?'NAIK ▲':b<0?'TURUN ▼':'—'}</b>${b?` · utamakan ${b>0?'BUY':'SELL'}`:''}</span>${out.map(([nm,v,c])=>`<span>${nm} <b class="${c}">${fx(v)}</b></span>`).join('')}</div>`;}
+  const px=live??(R?R.C[R.C.length-1]:0);if(R){const su=(R.sup||[]).filter(z=>z.bot>px).sort((a,b)=>a.bot-b.bot)[0],de=(R.dem||[]).filter(z=>z.top<px).sort((a,b)=>b.top-a.top)[0];if(su)out.push(['Supply',su.bot,'bear']);if(de)out.push(['Demand',de.top,'bull']);}
+  const b=d1Now();return`<div class="plv"><span class="${b>0?'bull':b<0?'bear':''}">D1 <b>${b>0?'NAIK ▲':b<0?'TURUN ▼':'—'}</b>${b?` · utama ${b>0?'BUY':'SELL'}`:''}</span>${out.map(([nm,v,c])=>`<span>${nm} <b class="${c}">${fx(v)}</b></span>`).join('')}</div>`;}
 function planFor(k){const r=k===tf?R:(mtfData[k]&&mtfData[k].r);const head=t=>`<div class="phead"><b class="atfk">${k}</b>${t}</div>`;
   if(!r)return`<div class="prow">${head('<span class="k skel" style="flex:1">memuatkan…</span>')}</div>`;
   const n=r.C.length-1,C=r.C[n],EF=r.EF[n],ES=r.ES[n],E50=r.E50[n],A=r.A[n],up=EF>ES,dir=up?1:-1,px=live??C;
-  if(r.pos){const p=r.pos;return`<div class="prow">${head(`<span class="pill ${p.dir>0?'b':'s'}">Dalam trade ${p.dir>0?'BUY':'SELL'}</span>${d1Badge(d1Of(p.tags,p.dir,k))}`)}<div class="pcond">E <b class="gold">${fx(p.entry)}</b> · SL <b class="bear">${fx(p.sl)}</b> · TP <b class="bull">${fx(p.tp)}</b>. Tiada entry baru di ${k} sehingga trade ini tamat.</div></div>`;}
-  if(r.pend){const q=r.pend;return`<div class="prow">${head(`<span class="pill n">${q.dir>0?'BUY':'SELL'} LIMIT menunggu</span>${d1Badge(d1Of(q.tags,q.dir,k))}`)}<div class="pgrid"><div>Entry<b class="gold">${fx(q.level)}</b></div><div>Batal jika sentuh<b class="bear">${fx(q.sl)}</b></div><div>Baki masa<b>${q.left} candle</b></div></div><div class="pcond">Signal dah keluar. Order masuk bila harga ${q.dir>0?'turun':'naik'} ke paras entry. Jarak sekarang ${fxd(Math.abs(px-q.level))}.</div></div>`;}
+  if(r.pos){const p=r.pos;return`<div class="prow">${head(`<span class="pill ${p.dir>0?'b':'s'}">Dalam trade ${p.dir>0?'BUY':'SELL'}</span>${d1Badge(d1Of(p.tags,p.dir,k))}`)}<div class="pgrid"><div>Entry<b class="gold">${fx(p.entry)}</b></div><div>SL<b class="bear">${fx(p.sl)}</b></div><div>TP<b class="bull">${fx(p.tp)}</b></div></div></div>`;}
+  if(r.pend){const q=r.pend;return`<div class="prow">${head(`<span class="pill n">${q.dir>0?'BUY':'SELL'} LIMIT menunggu</span>${d1Badge(d1Of(q.tags,q.dir,k))}`)}<div class="pgrid"><div>Entry<b class="gold">${fx(q.level)}</b></div><div>Batal jika sentuh<b class="bear">${fx(q.sl)}</b></div><div>Baki<b>${q.left} candle</b></div></div><div class="pcond">Masuk bila harga ${q.dir>0?'turun':'naik'} ke entry · jarak ${fxd(Math.abs(px-q.level))}</div></div>`;}
   const lo3=Math.min(...r.L.slice(n-2,n+1)),hi3=Math.max(...r.H.slice(n-2,n+1)),eA=ES;let slA=dir>0?Math.min(lo3,eA)-cfg.slMult*A:Math.max(hi3,eA)+cfg.slMult*A,rk=Math.abs(eA-slA);if(rk<0.3*A){rk=0.3*A;slA=eA-dir*rk;}const tpA=eA+dir*cfg.rr*rk;
-  const condA=dir>0?(C>E50?`Harga turun sentuh EMA5 (<b>${fx(EF)}</b>) dan candle tutup hijau atas EMA13, kemudian BUY LIMIT di EMA13`:`Harga perlu tutup semula atas EMA50 (<b>${fx(E50)}</b>) dulu, atau tunggu signal RE BBMA BUY`):(C<E50?`Harga naik sentuh EMA5 (<b>${fx(EF)}</b>) dan candle tutup merah bawah EMA13, kemudian SELL LIMIT di EMA13`:`Harga perlu tutup semula bawah EMA50 (<b>${fx(E50)}</b>) dulu, atau tunggu signal RE BBMA SELL`);
+  const condA=dir>0?(C>E50?`Tunggu harga turun ke EMA5 <b>${fx(EF)}</b> + candle hijau → BUY LIMIT di EMA13`:`Tunggu harga tutup atas EMA50 <b>${fx(E50)}</b> atau signal RE BUY`):(C<E50?`Tunggu harga naik ke EMA5 <b>${fx(EF)}</b> + candle merah → SELL LIMIT di EMA13`:`Tunggu harga tutup bawah EMA50 <b>${fx(E50)}</b> atau signal RE SELL`);
   const a5=2/(cfg.emaFast+1),a13=2/(cfg.emaSlow+1),Px=((1-a13)*ES-(1-a5)*EF)/(a5-a13),vA=d1Of(null,dir,k),vB=d1Of(null,-dir,k);
-  const box=(lab,d,v,inner)=>`<div class="psc ${v>0?'good':''}"><div class="phead"><span class="pill ${d>0?'b':'s'}">${lab}</span>${d1Badge(v)}${v>0?'<span class="k">· senario utama</span>':''}</div>${inner}</div>`;
-  return`<div class="prow">${head(`<span class="k">Trend EMA ${up?'naik ▲':'turun ▼'} · harga ${C>E50?'atas':'bawah'} EMA50</span>`)}
-   ${box(dir>0?'BUY ikut trend':'SELL ikut trend',dir,vA,`<div class="pgrid"><div>Entry anggaran<b class="gold">${fx(eA)}</b></div><div>SL anggaran<b class="bear">${fx(slA)}</b></div><div>TP ${cfg.rr}R<b class="bull">${fx(tpA)}</b></div></div><div class="pcond">${condA}. Jarak harga ke entry: ${fxd(Math.abs(px-eA))}.</div>`)}
-   ${box(dir>0?'SELL jika berbalik':'BUY jika berbalik',-dir,vB,`<div class="pcond">EMA5 silang ${dir>0?'ke bawah':'ke atas'} EMA13 jika candle ${k} tutup ${dir>0?'bawah':'atas'} lebih kurang <b class="gold">${fx(Px)}</b> sebagai candle ${dir>0?'merah':'hijau'}. Entry, SL dan TP dikira bila signal keluar.</div>`)}
+  const box=(lab,d,v,inner)=>`<div class="psc ${v>0?'good':''}"><div class="phead"><span class="pill ${d>0?'b':'s'}">${lab}</span>${d1Badge(v)}</div>${inner}</div>`;
+  return`<div class="prow">${head(`<span class="k">Trend ${up?'naik ▲':'turun ▼'} · ${C>E50?'atas':'bawah'} EMA50</span>`)}
+   ${box(dir>0?'BUY ikut trend':'SELL ikut trend',dir,vA,`<div class="pgrid"><div>Entry ~<b class="gold">${fx(eA)}</b></div><div>SL ~<b class="bear">${fx(slA)}</b></div><div>TP ${cfg.rr}R<b class="bull">${fx(tpA)}</b></div></div><div class="pcond">${condA} · jarak ${fxd(Math.abs(px-eA))}</div>`)}
+   ${box(dir>0?'SELL jika berbalik':'BUY jika berbalik',-dir,vB,`<div class="pcond">Jika candle ${k} tutup ${dir>0?'merah bawah':'hijau atas'} <b class="gold">${fx(Px)}</b> (EMA5 silang EMA13)</div>`)}
   </div>`;}
 function renderPlan(){const el=$('plan');if(!el)return;try{el.innerHTML=planLevels()+['M5','M15','H1'].map(planFor).join('');}catch(e){console.log('plan',e);}}
 function lotLine(e,sl,v,dir){const dist=Math.abs(e-sl);if(!dist||(dir&&(e-sl)*dir<=0)||typeof lot==='undefined'||!lot.bal||!lot.risk)return'';const cs=CONTRACT(sym),rk=lot.risk*(v<0?0.5:1),money=lot.bal*rk/100,l=Math.floor(money/(dist*cs)*100)/100,cur=lot.acc==='cent'?'USC':'USD';
@@ -2005,6 +2010,9 @@ async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.ba
   await Promise.all([dkLoadM1(),loadTools(true),loadUSD()]);renderDesk();clearInterval(dkTimer);dkTimer=setInterval(()=>{if($('viewDesk').hidden){clearInterval(dkTimer);return;}renderDesk();if(Date.now()%60000<2500)loadTools();},2500);}
 ['dkBalIn','dkCur','dkLot','dkSpr','dkFrom'].forEach(id=>$(id).addEventListener('input',()=>{const c=dkCfg();c.bal=+$('dkBalIn').value||0;c.cur=$('dkCur').value;c.lot=+$('dkLot').value||0;c.spr=+$('dkSpr').value||0;c.from=$('dkFrom').value||dkToday();store.set('desk',c);dkBalShown=null;renderDesk();}));
 document.querySelectorAll('.dkTf').forEach(b=>b.addEventListener('change',()=>{const c=dkCfg();c.tfs=[...document.querySelectorAll('.dkTf')].filter(x=>x.checked).map(x=>x.value);store.set('desk',c);renderDesk();}));
+// v48.4: kad boleh lipat (tertutup secara asal, ingat pilihan)
+document.querySelectorAll('.card.fold').forEach(c=>{const k='fold_'+c.dataset.fold,o=store.get(k,false);c.classList.toggle('folded',!o);
+  c.querySelector('.ttl').addEventListener('click',e=>{if(e.target.closest('button,select,input,a'))return;const f=c.classList.toggle('folded');store.set(k,!f);});});
 {const v=store.get('view','dash');if(v!=='dash')setTimeout(()=>showView(v),50);}
 })();
 
