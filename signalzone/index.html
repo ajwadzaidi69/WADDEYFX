@@ -319,7 +319,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 #tStrip .tsb i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#fff;transform:translateX(-50%);transition:left .4s}
 /* v49: Ringkas digabung dalam Desk (selepas kad Desk); kad bertindih disorok */
 #viewSimple #sVerdictCard,#viewSimple #sNextCard{display:none!important}
-#viewSimple::before{content:'ALAT PASARAN';display:block;font:800 12px system-ui;letter-spacing:2px;color:var(--mut);margin:18px 4px 10px}
+.altog{display:flex;align-items:center;gap:10px;margin:18px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);cursor:pointer;user-select:none;-webkit-user-select:none}.altog>span:first-child{font:800 12px system-ui;letter-spacing:2px;color:var(--mut)}.altog .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.altog i{width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-top:-4px;transition:transform .25s}#viewSimple.shut .altog i{transform:rotate(-45deg);margin-top:0}#viewSimple.shut>:not(.altog){display:none!important}
 /* v49: DXY + EMAS satu kad, harga satu baris */
 .mktcard:not(:has(>div:not([hidden]))){display:none}
 .mktcard>#goldCard:not([hidden]){border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -338,7 +338,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .card.fold.folded>.ttl::after{transform:rotate(-45deg);margin-top:0}
 .card.fold.folded>:not(.ttl){display:none!important}.card.fold.folded>.ttl{margin-bottom:0}
 /* v48: Trading Desk */
-.dk-head{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}@media(max-width:430px){.dk-bal{margin-left:44px!important;text-align:left!important;width:100%}.dk-bal b{font-size:20px!important}}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0}
+.dk-head{display:flex;align-items:center;gap:10px;padding:11px 13px;flex-wrap:wrap}@media(max-width:430px){.dk-name{font-size:13.5px!important}.dk-bal b{font-size:15px!important}.dk-logo{width:30px!important;height:30px!important;font-size:15px!important}}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 0}
 .dk-logo{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--gold);display:grid;place-items:center;color:#f3d27a;font-weight:900;flex:none;box-shadow:0 0 14px rgba(212,175,55,.25)}
 .dk-name{font-weight:800;font-size:15px;white-space:nowrap}.dk-hl>div:last-child{min-width:0}.dk-hl .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.dk-name span{color:var(--gold)}.dk-bal{margin-left:auto;text-align:right;flex:none}.dk-bal b{font:800 18px var(--mono);transition:color .4s;white-space:nowrap}.dk-bal .k{white-space:nowrap}.dk-bal .k{font-size:11px}
 .dk-main{display:grid;grid-template-columns:82px 1fr;padding:10px 6px 4px 12px}.dk-kpi>div{margin-bottom:10px}.dk-kpi span{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.4px}.dk-kpi b{font:800 16px var(--mono)}
@@ -348,7 +348,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .dk-n circle{transition:fill .6s,stroke .6s}.dk-n line{transition:stroke .6s,stroke-opacity .6s}.dk-n text.s{transition:fill .6s}
 .dk-n.on circle.c{animation:dkpulse 2.4s ease-in-out infinite}@keyframes dkpulse{50%{fill-opacity:.38}}
 .dk-core{animation:dkglow 3s ease-in-out infinite}@keyframes dkglow{50%{filter:drop-shadow(0 0 8px rgba(212,175,55,.6))}}
-.dk-dec{display:flex;align-items:center;gap:12px;padding:9px 13px}.dk-dec>.k{font-size:10px;line-height:1.25}.dk-dec b{font-size:21px;font-weight:900;min-width:92px;text-align:center;transition:color .5s}
+.dk-dec{display:flex;align-items:center;gap:12px;width:100%;border-top:1px solid var(--line);padding-top:9px;margin-top:1px}.dk-dw{display:flex;flex-direction:column;align-items:center;min-width:74px}.dk-dw span{font-size:8.5px;letter-spacing:.12em;color:var(--mut);font-weight:700}.dk-dec b{font-size:18px;font-weight:900;line-height:1.15;transition:color .5s}.dk-dec .k{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dk-bar{height:5px;border-radius:9px;background:var(--card2);margin-top:6px;overflow:hidden}.dk-bar i{display:block;height:100%;border-radius:9px;transition:width .8s ease,background .5s}
 .dk-lgd{display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--mut);margin:-2px 0 10px}.dk-lgd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #dkCv{width:100%;height:260px;display:block}
@@ -455,7 +455,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
     </select>
   </div>
   <div class="seg" id="tfSeg"></div>
-  <div class="sbar"><span id="newsChip" class="st nchip" hidden></span><span id="stBar" class="st skel">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
+  <div class="sbar"><span id="newsChip" class="st nchip" hidden></span><span id="sprChip" class="st nchip" hidden></span><span id="stBar" class="st skel">Memuatkan…</span><div id="sigRow" class="sigrow"></div><div id="tfBar" class="tfm" hidden></div></div>
   <div id="tStrip" hidden></div>
 </header>
 
@@ -640,6 +640,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
 
   <!-- ================= MOD RINGKAS ================= -->
   <section id="viewSimple" class="view" hidden>
+    <div class="altog" id="altTog" role="button" tabindex="0" aria-expanded="false"><span>ALAT PASARAN</span><span class="k" id="altHint">ringkasan hari ini, berita, pelan trade</span><i></i></div>
     <div class="card sbig" id="sVerdictCard"><div class="shead"><div><div class="k" id="sSym">—</div><div class="p gold" id="sPrice">—</div></div><div class="k" style="text-align:right">Candle tutup dalam<br><b id="sTimer">—</b></div></div><div class="k">KEPUTUSAN</div><div class="vv" id="sVerdict">—</div><div id="sScore" class="k"></div><div id="sMethod" class="method" style="justify-content:center"></div><div id="sAct" class="action" style="text-align:left"></div></div>
     <div class="card" id="sToday"></div>
     <div class="card" id="sNextCard">
@@ -721,24 +722,24 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
     <div class="card dk-head">
       <div class="dk-hl"><div class="dk-logo">W</div><div><div class="dk-name">Waddey <span>Trading Desk</span></div><div class="k" id="dkSub">akaun demo</div></div></div>
       <div class="dk-bal"><b id="dkBal">—</b><div class="k" id="dkPct">—</div></div>
+      <div class="dk-dec"><div class="dk-dw"><span>KEPUTUSAN</span><b id="dkDec">—</b></div><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
     </div>
     <div class="card dk-main">
       <div class="dk-kpi">
-        <div><span>SIGNAL 24J</span><b id="dkK1">—</b></div><div><span>SELESAI 24J</span><b id="dkK2">—</b></div><div><span>DISEKAT 24J</span><b id="dkK3" style="color:#94a3b8">—</b></div>
+        <div><span>TRADE 24J</span><b id="dkK1">—</b></div><div><span>SELESAI 24J</span><b id="dkK2">—</b></div><div><span>DISEKAT 24J</span><b id="dkK3" style="color:#94a3b8">—</b></div>
         <div><span>MENANG</span><b id="dkK4">—</b></div><div><span>DRAWDOWN</span><b id="dkK5">—</b></div>
       </div>
       <div class="dk-rad"><svg id="dkRadar" viewBox="0 0 300 300"></svg></div>
     </div>
-    <div class="card" id="dkFn"><div class="ttl"><h2>Agent funnel</h2><span class="k">24 jam</span><span class="sp"></span><div class="fn-chips" id="fnChips"></div></div>
+    <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
+    <div class="card" id="dkFn"><div class="ttl"><h2 style="white-space:nowrap">Agent funnel</h2><span class="sp"></span><div class="fn-chips" id="fnChips"></div></div>
       <div class="fn-sum" id="fnSum">Memuatkan…</div>
       <div class="fn-top"><div class="fn-track"><i></i><i style="animation-delay:1.5s"></i></div><div class="fn-orbs" id="fnOrbs"></div></div>
       <div id="fnRows" style="margin-top:8px"></div>
       <div class="fn-log"><div class="k" style="margin-bottom:3px">Log langsung</div><div id="fnLog"></div></div></div>
-    <div class="card dk-dec"><div class="k">KEPUTUSAN<br>SEKARANG</div><b id="dkDec">—</b><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
-    <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
     <div class="card"><div class="ttl"><h2>Chart M5</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="260"></canvas></div>
-    <div class="card"><div class="ttl"><h2>Log keputusan</h2><span class="sp"></span><span class="k">BUY · SELL · BLOCK · TP · SL</span></div><div id="dkLog" class="k">Memuatkan…</div></div>
-    <div class="card"><div class="ttl"><h2>Akaun demo</h2><span class="k" id="dkSince"></span><span class="sp"></span><b id="dkPL">—</b></div><svg id="dkEq" viewBox="0 0 360 60" preserveAspectRatio="none" style="width:100%;height:60px"></svg>
+    <div class="card fold" data-fold="dklog"><div class="ttl"><h2>Log keputusan</h2><span class="sp"></span><span class="k" id="dkLogHd">BUY · SELL · BLOCK · TP · SL</span></div><div id="dkLog" class="k">Memuatkan…</div></div>
+    <div class="card fold" data-fold="dkacc"><div class="ttl"><h2>Akaun demo</h2><span class="k" id="dkSince"></span><span class="sp"></span><b id="dkPL">—</b></div><svg id="dkEq" viewBox="0 0 360 60" preserveAspectRatio="none" style="width:100%;height:60px"></svg>
       <details id="dkSet" style="margin-top:8px"><summary class="k" style="cursor:pointer">Setting akaun demo ▾</summary>
         <div class="lotg ly-in" style="margin-top:8px">
           <label>Baki mula<input id="dkBalIn" type="number" inputmode="decimal" step="any"></label>
@@ -752,7 +753,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v52 · 23 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v52.1 · 23 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -826,7 +827,7 @@ function once(url){return new Promise((res,rej)=>{let op=false;const s=new WebSo
   s.onerror=()=>{if(!op){clearTimeout(to);rej(new Error('gagal sambung'))}};
   s.onclose=()=>{if(ws===s){ws=null;pend.forEach(p=>p.reject(new Error('terputus')));pend.clear();tickSub=null;conn('err');setTimeout(()=>refresh(),5000);}};
   s.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
-    if(m.msg_type==='tick'&&m.tick&&m.tick.symbol===sym)onTick(+m.tick.epoch,+m.tick.quote);
+    if(m.msg_type==='tick'&&m.tick&&m.tick.symbol===sym){sprNote(m.tick);onTick(+m.tick.epoch,+m.tick.quote);}
     if(m.req_id&&pend.has(m.req_id)){const p=pend.get(m.req_id);pend.delete(m.req_id);m.error?p.reject(new Error(m.error.message||'Ralat API')):p.resolve(m);}};});}
 async function ensure(){if(ws&&ws.readyState===1)return;let err;for(let a=0;a<ENDPOINTS.length;a++){const u=ENDPOINTS[(ep+a)%ENDPOINTS.length];try{await once(u);ep=(ep+a)%ENDPOINTS.length;return;}catch(e){err=e}}throw err;}
 function send(o){return new Promise((res,rej)=>{if(!ws||ws.readyState!==1)return rej(new Error('Tiada sambungan'));const id=rid++;o.req_id=id;pend.set(id,{resolve:res,reject:rej});
@@ -1919,7 +1920,7 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     const firstLoad=Object.keys(logDB).length===0;const added=logUpsert(R,tf);
     if(!firstLoad&&added>0&&$('viewLog').hidden){unseen+=added;store.set('unseen',unseen);setBadge();}
     if(!$('viewLog').hidden)renderLog();
-    if(!tickSub){try{const r=await send({ticks:sym,subscribe:1});tickSub=r.subscription&&r.subscription.id;tickErr='';if(r.tick)onTick(+r.tick.epoch,+r.tick.quote);}catch(e){tickErr=e.message||'tick gagal';}}
+    if(!tickSub){try{const r=await send({ticks:sym,subscribe:1});tickSub=r.subscription&&r.subscription.id;tickErr='';if(r.tick){sprNote(r.tick);onTick(+r.tick.epoch,+r.tick.quote);}}catch(e){tickErr=e.message||'tick gagal';}}
     if(live==null&&bars.length){$('price').classList.remove('skel');$('price').textContent=fx(all[all.length-1].c);showStale();}
     try{if(dayOpen==null||force){const d=await candles(86400,2);dayOpen=d.length?d[d.length-1].o:null;if(live!=null)updChg();}}catch(e){}
     conn('ok');if(!$('banner').textContent.startsWith('🔔'))banner('');
@@ -2036,7 +2037,7 @@ function dkLog(){const n=nowS(),c=dkCfg(),rows=[],pip=pipOf(sym),pf=v=>(v>=0?'+'
   Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.t>=n-2*86400).forEach(x=>{const v=['Lawan D1','','Searah D1'][d1Of(x.tags||[],x.d,x.tf)+1];
     rows.push({id:'o'+x.tf+x.t,t:x.t+(TF_SEC[x.tf]||0),tf:x.tf,a:x.d>0?'BUY':'SELL',r:`@ ${fx(x.entry)}${v?' · '+v:''}`,p:''});
     if(x.res!=='run'&&x.exitT){const pl=(x.exit-x.entry)*x.d,a=x.res==='tp'?'TP':x.res==='sl'?'SL':x.res==='be'?'BE':'TUTUP';rows.push({id:'c'+x.tf+x.t,t:x.exitT,tf:x.tf,a,r:`${x.d>0?'BUY':'SELL'} → ${fx(x.exit)}`,p:pf(pl)});}});
-  (R&&R.blocks||[]).filter(b=>b.t>=n-2*86400).forEach(b=>rows.push({id:'b'+tf+b.t+b.d,t:b.t+(TF_SEC[tf]||0),tf,a:'BLOCK',r:`${b.d>0?'BUY':'SELL'}: ${b.why}`,p:''}));
+  (R&&R.blocks||[]).filter(b=>b.t>=n-2*86400).forEach(b=>rows.push({id:'b'+tf+b.t+b.d,t:b.t+(TF_SEC[tf]||0),tf,a:'BLOCK',r:`${b.d>0?'BUY':'SELL'}: ${b.why.replace(/^Zon (demand|supply) halang TP$/,'Ruang TP ($1)')}`,p:''}));
   rows.sort((a,b)=>b.t-a.t);return rows;}
 const DK_PILL={BUY:'#16a34a',SELL:'#dc2626',BLOCK:'#475569',TP:'#15803d',SL:'#b91c1c',BE:'#64748b',TUTUP:'#64748b'};
 // ---------- v52 Agent funnel: jejak signal dari Scout hingga Diary (paparan sahaja)
@@ -2090,7 +2091,7 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   let dec='TUNGGU',col='var(--mut)',txt='Tiada signal Waddey aktif di '+tf,frac=S.sc.tot?Math.max(S.sc.b,S.sc.s)/S.sc.tot:0,bc=S.sc.b>=S.sc.s?'var(--bull)':'var(--bear)';
   if(S.newsHot){dec='ELAK';col='#f59e0b';txt='Berita USD impak tinggi: elak entry baru';bc='#f59e0b';frac=1;}
   else if(dkActive()){const A=dkActive();dec=A.d>0?'BUY':'SELL';col=A.d>0?'var(--bull)':'var(--bear)';const agree=A.d>0?S.sc.b:S.sc.s;txt=`${A.tf} aktif dari ${fx(A.e)} · ${agree} daripada ${S.sc.tot} nod sokong ${dec}`;frac=S.sc.tot?agree/S.sc.tot:0;bc=col;}
-  else if(R&&R.pend){dec=R.pend.dir>0?'BUY':'SELL';col=R.pend.dir>0?'var(--bull)':'var(--bear)';txt=`${tf} tunggu pullback ke ${fx(R.pend.level)} · ${R.pend.dir>0?S.sc.b:S.sc.s} daripada ${S.sc.tot} nod sokong`;frac=S.sc.tot?(R.pend.dir>0?S.sc.b:S.sc.s)/S.sc.tot:0;bc=col;}
+  else if(R&&R.pend){dec=R.pend.dir>0?'BUY':'SELL';col=R.pend.dir>0?'var(--bull)':'var(--bear)';txt=`${tf} letak limit ${R.pend.dir>0?'BUY':'SELL'} @ ${fx(R.pend.level)} · ${R.pend.dir>0?S.sc.b:S.sc.s}/${S.sc.tot} nod sokong`;frac=S.sc.tot?(R.pend.dir>0?S.sc.b:S.sc.s)/S.sc.tot:0;bc=col;}
   else if(S.sc.tot)txt+=` · nod: ${S.sc.b} BUY, ${S.sc.s} SELL`;
   $('dkDec').textContent=dec;$('dkDec').style.color=col;$('dkDecTxt').textContent=txt;$('dkDecBar').style.width=Math.round(frac*100)+'%';$('dkDecBar').style.background=bc;
   // akaun demo
@@ -2103,13 +2104,14 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   $('dkEq').innerHTML=`<polygon points="0,60 ${pts} 360,60" fill="#d4af37" fill-opacity=".1"/><polyline points="${pts}" fill="none" stroke="#d4af37" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   // KPI 24j
   const xs=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.t>=n-86400),dn=xs.filter(x=>x.res!=='run');
-  $('dkK1').textContent=xs.length;$('dkK2').textContent=dn.length;$('dkK3').textContent=(R&&R.blocks||[]).filter(b=>b.t>=n-86400).length;
+  $('dkK1').textContent=xs.length;$('dkK2').textContent=dn.length;$('dkK3').textContent=c.tfs.reduce((a,k)=>{const r=k===tf?R:(mtfData[k]&&mtfData[k].r);return a+((r&&r.blocks)||[]).filter(b=>b.t>=n-86400).length;},0);
   $('dkK4').textContent=dn.length?Math.round(dn.filter(x=>x.res==='tp'||(x.r||0)>0).length/dn.length*100)+'%':'—';$('dkK4').style.color='var(--bull)';
   $('dkK5').textContent=D.n?'−'+(D.dd*100).toFixed(1)+'%':'—';$('dkK5').style.color='var(--bear)';
   // log
   const rows=dkLog().slice(0,14),first=!dkSeen.size;
   $('dkLog').innerHTML=rows.length?rows.map(r=>{const nw=!first&&!dkSeen.has(r.id);return `<div class="dk-row${nw?' new':''}"><span class="t">${new Date(r.t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'})}</span><span class="tf">${r.tf}</span><span class="pl" style="background:${DK_PILL[r.a]}">${r.a}</span><span class="r">${r.r}</span><span class="p" style="color:${r.p.startsWith('+')?'var(--bull)':r.p?'var(--bear)':'var(--mut)'}">${r.p||'—'}</span></div>`;}).join(''):'<div class="k">Belum ada signal dalam 2 hari terakhir.</div>';
   rows.forEach(r=>dkSeen.add(r.id));
+  $('dkLogHd').textContent=rows.length?`${rows.length} terkini · akhir ${new Date(rows[0].t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'})} ${rows[0].a}`:'tiada';
   const A=dkActive();$('dkPos').textContent=A?`${A.tf} ${A.d>0?'BUY':'SELL'} aktif`:R&&R.pend?`${tf} menunggu ${fx(R.pend.level)}`:'';}
 function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.now();dkBalShown=to;const step=now=>{const k=Math.min(1,(now-t0)/700),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+un;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 // chart M5: dilukis setiap frame, harga dan skala bergerak lancar
@@ -2169,7 +2171,13 @@ function newsChipTick(){const el=$('newsChip');if(!el)return;const n=Math.floor(
   if(cur){const m=Math.ceil((900-(n-cur.t))/60);el.textContent=`🔥 ${nm(cur)} liar ${m}m`;el.className='st nchip hot';el.hidden=false;}
   else if(nx){const d=nx.t-n,m=Math.floor(d/60),sc=d%60;el.textContent=`⚠ ${nm(nx)} ${m}:${String(sc).padStart(2,'0')}`;el.className='st nchip'+(d<=300?' hot':'');el.hidden=false;}
   else el.hidden=true;}
-setInterval(()=>{try{newsChipTick();}catch(e){}},1000);
+setInterval(()=>{try{newsChipTick();}catch(e){}try{sprChipTick();}catch(e){}},1000);
+// v52.1: amaran spread: spread Deriv melebar (proksi broker) atau waktu rollover 05:00-06:05 MYT
+let sprHist=[];function sprNote(t){if(t.ask==null||t.bid==null)return;const v=(+t.ask-+t.bid)/pipOf(sym);if(isFinite(v)&&v>=0){sprHist.push(v);if(sprHist.length>400)sprHist.shift();}}
+function sprChipTick(){const el=$('sprChip');if(!el)return;const n=nowS(),d=new Date(n*1000),m=d.getUTCHours()*60+d.getUTCMinutes(),wd=d.getUTCDay(),roll=wd>=1&&wd<=5&&m>=1255&&m<1325;
+  const a=sprHist.slice(-200).sort((x,y)=>x-y),med=a.length>=30?a[a.length>>1]:null,cur=sprHist.length?sprHist[sprHist.length-1]:null,wide=med!=null&&cur!=null&&cur>=Math.max(med*1.8,med+3);
+  if(wide){el.textContent=`↔ Spread lebar ${Math.round(cur)} pip`;el.className='st nchip hot';el.hidden=false;}else if(roll){el.textContent='↔ Rollover: spread lebar';el.className='st nchip';el.hidden=false;}else el.hidden=true;
+  el.title='Spread melebar: elak entry M5 (kos makan untung)';}
 // v49.1 (6): jalur trade aktif bawah header, nampak di semua tab
 function tStripTick(){const el=$('tStrip');if(!el)return;let A=null;try{A=dkActive();}catch(e){}if(!A){el.hidden=true;return;}
   const px=live??(R?R.C[R.C.length-1]:A.e),pip=pipOf(sym),pp=(px-A.e)*A.d/pip,toTp=Math.abs(A.tp-px)/pip,toSl=Math.abs(px-A.sl)/pip,lo=Math.min(A.sl,A.tp),hi=Math.max(A.sl,A.tp);
@@ -2187,6 +2195,9 @@ $('tStrip').onclick=()=>{showView('dash');setTimeout(()=>{const c=document.query
 {const c=$('lgOn');c.checked=document.documentElement.classList.contains('lg');c.onchange=()=>{document.documentElement.classList.toggle('lg',c.checked);store.set('lg',c.checked);};}
 // v49: Desk dahulu, kemudian alat Ringkas
 try{$('viewSimple').before($('viewDesk'));}catch(e){}
+// v52.1: Alat pasaran boleh lipat (tertutup secara asal)
+{const vs=$('viewSimple'),tg=$('altTog'),set=o=>{vs.classList.toggle('shut',!o);tg.setAttribute('aria-expanded',o);};set(store.get('alatOpen',false));
+  const flip=()=>{const o=vs.classList.contains('shut');set(o);store.set('alatOpen',o);};tg.addEventListener('click',flip);tg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});}
 // v48.4: kad boleh lipat (tertutup secara asal, ingat pilihan)
 document.querySelectorAll('.card.fold').forEach(c=>{const k='fold_'+c.dataset.fold,o=store.get(k,false);c.classList.toggle('folded',!o);
   c.querySelector('.ttl').addEventListener('click',e=>{if(e.target.closest('button,select,input,a'))return;const f=c.classList.toggle('folded');store.set(k,!f);});});

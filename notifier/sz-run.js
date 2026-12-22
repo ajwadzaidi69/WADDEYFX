@@ -304,6 +304,13 @@ async function main() {
         await sendAll(subs, { title: t + age(m), body: b, tag: 'wsz-res-' + tf + '-' + m.t });
       }
     }
+    // v52.1: order limit baru (masih menunggu pullback): beritahu supaya masuk guna limit, bukan harga pasaran
+    for (const o of (R.funnel || []).filter(f => f.st === 'order' && f.t > since && f.sl != null)) {
+      if (!R.pend || R.pend.t !== o.t) continue;   // sudah diisi atau luput: notifikasi signal/keputusan akan menyusul
+      const d = o.d > 0 ? 'BUY' : 'SELL', r0 = Math.abs(o.v - o.sl), tpL = o.v + o.d * r0 * CFG.rr;
+      await sendAll(subs, { title: `⏳ Limit ${d} ${tf} @ ${fmt(o.v, ref)}`,
+        body: `SL ${fmt(o.sl, ref)} · TP ${fmt(tpL, ref)} · luput ${R.pend.left} candle\nLetak order limit, jangan masuk harga pasaran.`, tag: 'wsz-ord-' + tf + '-' + o.t });
+    }
     console.log(tf, `semak OK · ${fresh.length} peristiwa baru`);
   }
   // kekuatan USD (sama dengan dashboard): 6 pasangan utama, H1, pemberat ala DXY

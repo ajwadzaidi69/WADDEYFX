@@ -112,7 +112,7 @@ function compute(bars, cfgIn, startBars) {
   // ---- gelung utama
   const S = Math.max(3, N - (startBars || 1500));
   const Mk = [], Blk = [], Fn = [];   // Fn: jejak funnel ejen (paparan sahaja, tidak mengubah signal)
-  const fnP = (k, d, st, v) => { if (k >= N - 600) Fn.push({ t: T[k], d, st, v }); };
+  const fnP = (k, d, st, v, sl) => { if (k >= N - 600) Fn.push(sl == null ? { t: T[k], d, st, v } : { t: T[k], d, st, v, sl }); };
   let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
   const ZDT = new Uint8Array(N), ZST = new Uint8Array(N);   // candle menyentuh zon Demand / Supply
   let lastDemTouch = -1e9, lastSupTouch = -1e9, lastDemStr = '', lastSupStr = '', lastReB = -1e9, lastReS = -1e9, lastDemBot = 0, lastSupTop = 0;
@@ -303,9 +303,9 @@ function compute(bars, cfgIn, startBars) {
         if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) {
           // paras pullback di luar paras batal (harga jauh dari EMA13): order tak mungkin diisi
           const bad = (level - sl0) * d <= 0;
-          if (!bad || !P.pbBad) { if (P.roomFilter && !plan(d, k, level, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', level); continue; }
+          if (!bad || !P.pbBad) { if (P.roomFilter && !plan(d, k, level, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', level, sl0); continue; }
           if (P.pbBad === 'skip') continue;           // abaikan signal
-          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; if (P.roomFilter && !plan(d, k, lv, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', lv); continue; }
+          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; if (P.roomFilter && !plan(d, k, lv, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', lv, sl0); continue; }
           // 'market': masuk terus pada harga tutup
         }
       }
