@@ -358,6 +358,31 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 .dk-row .t{color:var(--mut);font-family:var(--mono)}.dk-row .tf{font-weight:800}.dk-row .pl{color:#fff;font-weight:800;font-size:9.5px;text-align:center;border-radius:5px;padding:2px 0}
 .dk-row .r{color:#c7cede;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dk-row .p{text-align:right;font:700 11px var(--mono)}
 .dk-row.new{animation:dkin .6s ease}@keyframes dkin{from{opacity:0;transform:translateY(-6px);background:rgba(212,175,55,.12)}}
+/* v52 Agent funnel: bola ejen bermata */
+.fn-chips{display:flex;gap:4px}.fn-chips button{background:#1D1F26;border:1px solid #3A3D47;color:var(--mut);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700}.fn-chips button.on{background:#2B2617;border-color:#d4af37;color:#F3D27A}
+.fn-sum{font-size:12px;color:#d8ceb2;margin:6px 0 10px;line-height:1.45}
+.fn-top{position:relative;padding:6px 0 2px}.fn-track{position:absolute;left:24px;right:24px;top:28px;height:2px;background:#3A3D47}.fn-track i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#F3D27A;animation:fnflow 3s linear infinite}
+.fn-orbs{position:relative;display:flex;justify-content:space-between}.fn-orbs>div{display:flex;flex-direction:column;align-items:center;gap:8px;width:52px}.fn-orbs span.n{font-size:10.5px;color:#d8ceb2}
+.fn-orb{position:relative;border-radius:50%;flex:none;background:var(--c)}
+.fn-orb::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--c);opacity:0;animation:fnring 2.4s ease-out infinite;animation-delay:var(--d)}
+.fn-orb.hot::before{animation-duration:1.1s}.fn-orb.idle{filter:saturate(.45) brightness(.8)}
+.fn-orb .hl{position:absolute;width:26%;height:18%;top:12%;left:20%;border-radius:50%;background:rgba(255,255,255,.45)}
+.fn-orb.bob{animation:fnbob 3s ease-in-out infinite;animation-delay:var(--d)}
+.fn-eyes{position:absolute;left:0;right:0;top:40%;display:flex;justify-content:center;gap:var(--g);animation:fnlook 5s ease-in-out infinite;animation-delay:var(--d)}
+.fn-eye{width:var(--e);height:calc(var(--e)*1.35);background:#111;border-radius:50%;position:relative;animation:fnblink 4s infinite;animation-delay:var(--d)}
+.fn-eye::after{content:"";position:absolute;width:35%;height:28%;top:16%;right:14%;border-radius:50%;background:#fff}
+.fn-badge{position:absolute;bottom:-6px;right:-9px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#14120E;border:1.5px solid var(--c);color:#F4ECD6;font:700 11px var(--mono);display:flex;align-items:center;justify-content:center}
+.fn-badge.pop{animation:fnpop .6s ease}
+.fn-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.fn-row b.ag{font-weight:800}.fn-row .s{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fn-row .v{font:800 15px var(--mono)}
+.fn-bar{height:4px;border-radius:2px;background:#2A2A30;margin-top:4px;overflow:hidden}.fn-bar i{display:block;height:100%;border-radius:2px;transition:width .8s}
+.fn-log{margin-top:10px;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px}.fn-log div.e{font-size:11.5px;padding:3px 0;color:#d8ceb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fn-log div.e.new{animation:dkin .6s ease}
+.fn-log .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px 0 4px}
+@keyframes fnring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes fnbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes fnblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fnlook{0%,30%{transform:translateX(0)}40%,55%{transform:translateX(3px)}65%,80%{transform:translateX(-3px)}90%,100%{transform:translateX(0)}}
+@keyframes fnflow{0%{left:0%}100%{left:100%}}@keyframes fnpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 
 /* ===== v51: LIQUID GLASS ===== */
 html.lg body{background:transparent}
@@ -704,6 +729,11 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
       </div>
       <div class="dk-rad"><svg id="dkRadar" viewBox="0 0 300 300"></svg></div>
     </div>
+    <div class="card" id="dkFn"><div class="ttl"><h2>Agent funnel</h2><span class="k">24 jam</span><span class="sp"></span><div class="fn-chips" id="fnChips"></div></div>
+      <div class="fn-sum" id="fnSum">Memuatkan…</div>
+      <div class="fn-top"><div class="fn-track"><i></i><i style="animation-delay:1.5s"></i></div><div class="fn-orbs" id="fnOrbs"></div></div>
+      <div id="fnRows" style="margin-top:8px"></div>
+      <div class="fn-log"><div class="k" style="margin-bottom:3px">Log langsung</div><div id="fnLog"></div></div></div>
     <div class="card dk-dec"><div class="k">KEPUTUSAN<br>SEKARANG</div><b id="dkDec">—</b><div style="flex:1;min-width:0"><div class="k" id="dkDecTxt">—</div><div class="dk-bar"><i id="dkDecBar"></i></div></div></div>
     <div class="dk-lgd"><span><i style="background:var(--bull)"></i>sokong BUY</span><span><i style="background:var(--bear)"></i>sokong SELL</span><span><i style="background:#f59e0b"></i>amaran</span><span><i style="background:#64748b"></i>neutral</span></div>
     <div class="card"><div class="ttl"><h2>Chart M5</h2><span class="k" id="dkPx">live</span><span class="sp"></span><span class="k" id="dkPos"></span></div><canvas id="dkCv" height="260"></canvas></div>
@@ -722,7 +752,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v51 · 23 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v52 · 23 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -2009,8 +2039,53 @@ function dkLog(){const n=nowS(),c=dkCfg(),rows=[],pip=pipOf(sym),pf=v=>(v>=0?'+'
   (R&&R.blocks||[]).filter(b=>b.t>=n-2*86400).forEach(b=>rows.push({id:'b'+tf+b.t+b.d,t:b.t+(TF_SEC[tf]||0),tf,a:'BLOCK',r:`${b.d>0?'BUY':'SELL'}: ${b.why}`,p:''}));
   rows.sort((a,b)=>b.t-a.t);return rows;}
 const DK_PILL={BUY:'#16a34a',SELL:'#dc2626',BLOCK:'#475569',TP:'#15803d',SL:'#b91c1c',BE:'#64748b',TUTUP:'#64748b'};
+// ---------- v52 Agent funnel: jejak signal dari Scout hingga Diary (paparan sahaja)
+const FN_AG=[['Scout','#7F77DD','Cari signal'],['Filter','#E24B4A','Tapis'],['Analyst','#378ADD','Lulus · radar'],['Sniper','#EF9F27','Order pullback'],['Guard','#1D9E75','SL dan TP'],['Diary','#D4537E','Keputusan']];
+const FN_TFS=['M5','M15','M30','H1'];let fnTf=store.get('fnTf','M5'),fnPrev={},fnSeen=new Set();
+const fnOrb=(c,s,i,bob,badge)=>`<div class="fn-orb${bob?' bob':''}" id="${badge?'fnO'+i:''}" style="--c:${c};--d:${(i*0.7).toFixed(1)}s;--e:${Math.round(s*0.13)}px;--g:${Math.round(s*0.14)}px;width:${s}px;height:${s}px"><span class="hl"></span><div class="fn-eyes"><span class="fn-eye"></span><span class="fn-eye"></span></div>${badge?`<span class="fn-badge" id="fnB${i}">0</span>`:''}</div>`;
+function fnBuild(){if($('fnOrbs').dataset.ok)return;$('fnOrbs').dataset.ok=1;
+  $('fnOrbs').innerHTML=FN_AG.map((x,i)=>`<div>${fnOrb(x[1],44,i,true,true)}<span class="n">${x[0]}</span></div>`).join('');
+  $('fnRows').innerHTML=FN_AG.map((x,i)=>`<div class="fn-row">${fnOrb(x[1],28,i,false,false)}<div style="min-width:0"><div><b class="ag" style="color:${x[1]}">${x[0]}</b> <span class="k">· ${x[2]}</span></div><div class="s" id="fnS${i}">—</div><div class="fn-bar"><i id="fnBar${i}" style="width:0;background:${x[1]}"></i></div></div><div class="v" id="fnV${i}" style="color:${x[1]}">0</div></div>`).join('');
+  $('fnChips').innerHTML=FN_TFS.map(k=>`<button data-k="${k}" aria-pressed="false">${k}</button>`).join('');
+  $('fnChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{fnTf=b.dataset.k;store.set('fnTf',fnTf);fnPrev={};fnSeen=new Set();renderDesk();});}
+function fnShortWhy(w){return /Zon .* halang TP/.test(w)?'Ruang TP':/Berita/.test(w)?'Berita':/D1/.test(w)?'Lawan D1':/TF besar/.test(w)?'Lawan TF besar':/BBMA/.test(w)?'Lawan BBMA':/zon/i.test(w)?'Bukan di zon':/Asia/.test(w)?'Sesi Asia':/sesi/i.test(w)?'Luar sesi':/jauh/.test(w)?'Harga jauh':/sempit/.test(w)?'Band sempit':w;}
+function renderFunnel(S){if(!$('fnOrbs'))return;fnBuild();
+  $('fnChips').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===fnTf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  const r=fnTf===tf?R:(mtfData[fnTf]&&mtfData[fnTf].r);
+  if(!r||!r.funnel){$('fnSum').textContent=`Memuatkan data ${fnTf}…`;return;}
+  const n=nowS(),cut=n-86400,pip=pipOf(sym),pp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v/pip))+' pip',sec=TF_SEC[fnTf]||300;
+  const fn=r.funnel.filter(f=>f.t>=cut),bl=(r.blocks||[]).filter(b=>b.t>=cut),cnt=st=>fn.filter(f=>f.st===st).length;
+  const zonB=bl.filter(b=>/halang TP/.test(b.why)).length,filtB=bl.length-zonB,lulus=cnt('lulus'),sedia=cnt('sedia');
+  const scout=filtB+lulus,disekat=bl.length+sedia,order=cnt('order'),terus=cnt('terus'),pass=order+terus,isi=cnt('isi')+terus,luput=Math.max(0,order-cnt('isi')-(r.pend?1:0));
+  // keputusan: ikut tanda enjin (buy/sell, kemudian tp/sl/be/inv)
+  let op=null,tpN=0,slN=0,othN=0,pips=0;const ev=[];
+  r.marks.forEach(m=>{if(m.type==='buy'||m.type==='sell'){if(op&&!op.done&&op.t>=cut){op.done=1;othN++;pips+=(r.C[m.k]-op.e)*op.d;}op={d:m.type==='buy'?1:-1,e:m.price,sl:m.sl,tp:m.tp,t:m.t,done:0};return;}
+    if(!op||op.done||op.t<cut||m.t<cut||!['tp','sl','be','inv'].includes(m.type))return;op.done=1;
+    const v=m.type==='tp'?Math.abs(op.tp-op.e):m.type==='sl'?-Math.abs(op.e-op.sl):m.type==='inv'?(r.C[m.k]-op.e)*op.d:0;pips+=v;
+    if(m.type==='tp'){tpN++;ev.push({t:m.t,a:5,x:`${op.d>0?'BUY':'SELL'} kena TP · ${pp(v)}`});}else if(m.type==='sl'){slN++;ev.push({t:m.t,a:4,x:`SL kena · ${pp(v)}`});}else{othN++;ev.push({t:m.t,a:5,x:`Trade ditutup · ${pp(v)}`});}});
+  const done=tpN+slN+othN,active=!!r.pos,pend=r.pend;
+  const why={};bl.forEach(b=>{const w=fnShortWhy(b.why);why[w]=(why[w]||0)+1;});if(sedia)why['Trade sama arah']=sedia;
+  const whyTxt=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([w,c])=>`${w} ${c}`).join(' · ')||'Tiada yang disekat';
+  const vals=[scout,disekat,pass,isi,isi,done],nb=fn.filter(f=>f.st==='lulus'&&f.d>0).length+bl.filter(b=>b.d>0&&!/halang TP/.test(b.why)).length;
+  const sub=[`${scout} signal EMA cross · ${nb} BUY, ${scout-nb} SELL`,whyTxt,S&&S.sc.tot?`Radar: ${S.sc.b} sokong BUY · ${S.sc.s} sokong SELL`:`${pass} lulus semua penapis`,
+    pend?`${order} order · ${isi} diisi · menunggu ${fx(pend.level)}`:`${order} order · ${isi} diisi · ${luput} luput`,
+    `SL ${cfg.slMult} ATR · TP ${cfg.rr}R${active?` · aktif ${r.pos.dir>0?'BUY':'SELL'} ${fx(r.pos.entry)}`:''}`,
+    done?`${tpN} TP · ${slN} SL${othN?` · ${othN} tutup`:''} · ${pp(pips)}`:active?'Trade masih berjalan':'Belum ada keputusan'];
+  const mx=Math.max(1,scout);
+  vals.forEach((v,i)=>{$('fnV'+i).textContent=v;$('fnS'+i).textContent=sub[i];$('fnBar'+i).style.width=Math.round(v/mx*100)+'%';const b=$('fnB'+i);
+    if(b.textContent!==String(v)){b.textContent=v;if(fnPrev[i]!=null){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}fnPrev[i]=v;
+    const o=$('fnO'+i);o.classList.toggle('idle',!v&&!(i===3&&pend)&&!(i===4&&active));o.classList.toggle('hot',(i===3&&!!pend)||(i===4&&active));});
+  $('fnSum').textContent=scout?`${fnTf} · 24 jam: ${scout} signal muncul, ${disekat} ditapis, ${pass} lulus, ${isi} jadi trade${done?`, ${tpN} kena TP dan ${slN} kena SL`:''}.${pend?' Ada order menunggu pullback.':active?' Ada trade sedang berjalan.':''}`
+    :`${fnTf} · 24 jam: belum ada signal EMA cross. Waddey sedang tunggu.`;
+  // log langsung
+  bl.forEach(b=>ev.push({t:b.t+sec,a:1,x:`${b.d>0?'BUY':'SELL'} disekat: ${fnShortWhy(b.why)}`}));
+  fn.forEach(f=>{const D=f.d>0?'BUY':'SELL';if(f.st==='order')ev.push({t:f.t+sec,a:3,x:`Order ${D} @ ${fx(f.v)}`});else if(f.st==='isi'||f.st==='terus')ev.push({t:f.t+sec,a:3,x:`${D} diisi @ ${fx(f.v)}`});
+    else if(f.st==='luput')ev.push({t:f.t+sec,a:3,x:`Order ${D} luput`});else if(f.st==='batal')ev.push({t:f.t+sec,a:3,x:`Order ${D} batal (lepas SL)`});else if(f.st==='berita')ev.push({t:f.t+sec,a:1,x:`Order ${D} batal: berita`});});
+  ev.sort((a,b)=>b.t-a.t);const top=ev.slice(0,5),first=!fnSeen.size;
+  $('fnLog').innerHTML=top.length?top.map(e=>{const id=e.t+e.x,nw=!first&&!fnSeen.has(id);fnSeen.add(id);const g=FN_AG[e.a];return `<div class="e${nw?' new':''}"><span style="color:var(--mut);font-family:var(--mono)">${new Date(e.t*1000).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kuala_Lumpur'})}</span><span class="dot" style="background:${g[1]}"></span><b style="color:${g[1]}">${g[0]}</b> ${e.x}</div>`;}).join(''):'<div class="k">Belum ada kejadian dalam 24 jam.</div>';}
 function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS(),c=dkCfg(),S=dkState();
   Object.entries(S.st).forEach(([k,v])=>dkSet(k,v[0],v[1]));
+  try{renderFunnel(S);}catch(e){}
   // keputusan
   let dec='TUNGGU',col='var(--mut)',txt='Tiada signal Waddey aktif di '+tf,frac=S.sc.tot?Math.max(S.sc.b,S.sc.s)/S.sc.tot:0,bc=S.sc.b>=S.sc.s?'var(--bull)':'var(--bear)';
   if(S.newsHot){dec='ELAK';col='#f59e0b';txt='Berita USD impak tinggi: elak entry baru';bc='#f59e0b';frac=1;}

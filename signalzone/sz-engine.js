@@ -111,7 +111,9 @@ function compute(bars, cfgIn, startBars) {
 
   // ---- gelung utama
   const S = Math.max(3, N - (startBars || 1500));
-  const Mk = [], Blk = []; let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
+  const Mk = [], Blk = [], Fn = [];   // Fn: jejak funnel ejen (paparan sahaja, tidak mengubah signal)
+  const fnP = (k, d, st, v) => { if (k >= N - 600) Fn.push({ t: T[k], d, st, v }); };
+  let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
   const ZDT = new Uint8Array(N), ZST = new Uint8Array(N);   // candle menyentuh zon Demand / Supply
   let lastDemTouch = -1e9, lastSupTouch = -1e9, lastDemStr = '', lastSupStr = '', lastReB = -1e9, lastReS = -1e9, lastDemBot = 0, lastSupTop = 0;
   // arah TF besar pada masa candle k tutup (candle TF besar yang sudah tutup sahaja, tiada repaint)
@@ -279,19 +281,20 @@ function compute(bars, cfgIn, startBars) {
     if (pend && P.noInv && inPos) pend = null;
     if (pend && !(inPos && posType === pend.d)) {
       const d = pend.d;
-      if (k - pend.k0 > P.pbBars || (d > 0 ? L[k] <= pend.sl0 : H[k] >= pend.sl0)) pend = null;
-      else if (NW && (inNews(T[k]) || inNews(T[k] + P.tfSec))) { pend = null; newsBlk = true; }   // berita: batal order menunggu
+      if (k - pend.k0 > P.pbBars || (d > 0 ? L[k] <= pend.sl0 : H[k] >= pend.sl0)) { fnP(k, d, k - pend.k0 > P.pbBars ? 'luput' : 'batal'); pend = null; }
+      else if (NW && (inNews(T[k]) || inNews(T[k] + P.tfSec))) { fnP(k, d, 'berita'); pend = null; newsBlk = true; }   // berita: batal order menunggu
       else if (d > 0 ? L[k] <= pend.level : H[k] >= pend.level) {
         const pl = plan(d, pend.k0, pend.level, pend.zT);
-        if (pl) openPos(d, pl, pend.tags);
+        if (pl) { openPos(d, pl, pend.tags); fnP(k, d, 'isi', pl.e); } else fnP(k, d, 'gagal');
         pend = null;
       }
     }
     for (const d of [1, -1]) {
       if (!(d > 0 ? buy : sell)) continue;
-      if (inPos && posType === d) continue;
+      fnP(k, d, 'lulus');
+      if (inPos && posType === d) { fnP(k, d, 'sedia'); continue; }
       if (P.noInv && inPos) continue;
-      if (opened) continue;
+      if (opened) { fnP(k, d, 'sedia'); continue; }
       const zT = d > 0 ? zBuy : zSell;
       if (P.pullback) {
         // tunggu harga tarik balik ke EMA 5 atau 50% candle signal (mana lebih dekat)
@@ -300,14 +303,14 @@ function compute(bars, cfgIn, startBars) {
         if ((d > 0 && level < C[k]) || (d < 0 && level > C[k])) {
           // paras pullback di luar paras batal (harga jauh dari EMA13): order tak mungkin diisi
           const bad = (level - sl0) * d <= 0;
-          if (!bad || !P.pbBad) { if (P.roomFilter && !plan(d, k, level, zT)) continue; pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; continue; }
+          if (!bad || !P.pbBad) { if (P.roomFilter && !plan(d, k, level, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', level); continue; }
           if (P.pbBad === 'skip') continue;           // abaikan signal
-          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; if (P.roomFilter && !plan(d, k, lv, zT)) continue; pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; continue; }
+          if (P.pbBad === 'mid') { const lv = (C[k] + sl0) / 2; if (P.roomFilter && !plan(d, k, lv, zT)) continue; if (pend) fnP(k, pend.d, 'ganti'); pend = { d, k0: k, level: lv, sl0, zT, tags: sigTags(d) }; fnP(k, d, 'order', lv); continue; }
           // 'market': masuk terus pada harga tutup
         }
       }
       const pl = plan(d, k, C[k], zT);
-      if (pl) openPos(d, pl, sigTags(d));
+      if (pl) { openPos(d, pl, sigTags(d)); fnP(k, d, 'terus', pl.e); }
     }
     const showBuy = !!opened && opened.d > 0, showSell = !!opened && opened.d < 0;
     if (newsBlk) Mk.push({ k, t: T[k], type: 'nblk', txt: 'Disekat berita' });
@@ -339,7 +342,7 @@ function compute(bars, cfgIn, startBars) {
   });
   return {
     ZDT, ZST, T, O, H, L, C, A, EF, ES, UP, MD, LO, MHF, MHS, MLF, MLS, E50, BTr, S,
-    sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, last: lastFlags,
+    sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, last: lastFlags, funnel: Fn,
     blocks: (() => { const seen = new Set(); return Blk.filter(b => { const key = b.k + '|' + b.d; if (seen.has(key)) return false; seen.add(key); return true; }).map(b => ({ t: T[b.k], d: b.d, why: b.why })); })(),
     pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice() } : null,
     pend: (pend && P.pbBars - (N - 1 - pend.k0) > 0) ? { dir: pend.d, level: pend.level, sl: pend.sl0, t: T[pend.k0], left: P.pbBars - (N - 1 - pend.k0), tags: pend.tags } : null,
