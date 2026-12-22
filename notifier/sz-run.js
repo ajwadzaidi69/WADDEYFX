@@ -121,10 +121,10 @@ async function main() {
     const closed = wd === 6 || (wd === 5 && h >= 21) || (wd === 0 && h < 22);
     console.log(`Semakan signal terakhir berjaya ${age.toFixed(0)} minit lalu${closed ? ' (pasaran emas tutup)' : ''}`);
     if (!closed && age > 30 && !state.wdAlert) {
-      await sendAll(subs, { title: '⚠️ Notifikasi signal terhenti', body: `Semakan signal terakhir berjaya ${Math.round(age)} minit lalu, jadi signal baru mungkin tak sampai ke phone. Buka dashboard untuk semak pasaran.`, tag: 'wsz-watchdog' });
+      await sendAll(subs, { title: '⚠️ Notifikasi signal terhenti', body: `Tiada semakan ${Math.round(age)} minit. Semak dashboard.`, tag: 'wsz-watchdog' });
       state.wdAlert = Date.now();
     } else if (state.wdAlert && age <= 15) {
-      await sendAll(subs, { title: '✅ Notifikasi signal pulih', body: 'Semakan signal berjalan semula seperti biasa.', tag: 'wsz-watchdog' });
+      await sendAll(subs, { title: '✅ Notifikasi signal pulih', body: 'Signal berjalan semula.', tag: 'wsz-watchdog' });
       delete state.wdAlert;
     }
     writeState(state); return;
@@ -152,12 +152,12 @@ async function main() {
         const kPre = t + '|pra', kPost = t + '|lepas';
         if (mins > 0 && mins <= 30 && !state.news[kPre] && !es.some(e => state.news[t + '|' + e.title])) {
           state.news[kPre] = 1; writeState(state);
-          const fc = es.filter(e => e.forecast).map(e => `${e.title}: jangkaan ${e.forecast}${e.previous ? ' (sebelum ' + e.previous + ')' : ''}`).join('\n');
-          await sendAll(subs, { title: `⚠️ ${c.nm}${es.length > 1 ? ' ×' + es.length : ''} dalam ${Math.round(mins)} minit`, body: `${cty} ${hm} MYT. Biasanya emas bergerak ~${c.pp} pip dalam 15 minit pertama. Jangan buka trade baru, ketatkan SL.${fc ? '\n' + fc : ''}`, tag: 'wsz-news' });
+          const f0 = es.find(e => e.forecast), fc1 = f0 ? `Jangkaan ${f0.forecast}${f0.previous ? ', sebelum ' + f0.previous : ''}` : '';
+          await sendAll(subs, { title: `⚠️ ${c.nm.replace(/ \(.*\)/, '')} dalam ${Math.round(mins)} minit (${hm})`, body: `Emas boleh gerak ~${c.pp} pip. Jangan buka trade baru.${fc1 ? '\n' + fc1 : ''}`, tag: 'wsz-news' });
         }
         if (mins <= -15 && mins > -30 && !state.news[kPost]) {
           state.news[kPost] = 1; writeState(state);
-          await sendAll(subs, { title: `✅ Fasa liar ${c.nm} tamat`, body: `15 minit selepas berita ${hm} MYT. Harga masih boleh berpusing; ikut signal Waddey biasa, jangan kejar lonjakan.`, tag: 'wsz-news' });
+          await sendAll(subs, { title: `✅ ${c.nm.replace(/ \(.*\)/, '')} tamat`, body: 'Fasa liar selesai. Ikut signal biasa.', tag: 'wsz-news' });
         }
       }
       for (const k of Object.keys(state.news)) if (+k.split('|')[0] < now - 86400) delete state.news[k];
@@ -274,7 +274,7 @@ async function main() {
     const fresh = R.marks.filter(m => m.t > since && (['buy', 'sell', 'tp', 'sl', 'be', 'inv'].includes(m.type) || SZ.setupMatch(m, SETUP_ALERT)));
     st.lastBar = lastT;
     const ref = bars[bars.length - 1].c;
-    const age = m => { const mn = Math.round((now - (m.t + sec)) / 60); return mn >= 10 ? ` (${mn >= 60 ? Math.floor(mn / 60) + ' jam ' + (mn % 60) + ' minit' : mn + ' minit'} lalu)` : ''; };
+    const age = m => { const mn = Math.round((now - (m.t + sec)) / 60); return mn >= 10 ? ` · ${mn >= 60 ? Math.floor(mn / 60) + 'j' + (mn % 60 ? ' ' + (mn % 60) + 'm' : '') : mn + 'm'} lalu` : ''; };
     // gabung: setup BBMA yang searah dengan signal BUY/SELL pada candle yang sama masuk ke dalam notifikasi signal
     for (const m of fresh) {
       if (m.type === 'buy' || m.type === 'sell') {
@@ -284,14 +284,14 @@ async function main() {
         const stars = tg.length >= 2 ? '⭐⭐⭐' : tg.length === 1 ? '⭐⭐' : '⭐';
         const st = fresh.find(x => x.k === m.k && x.type === (m.type === 'buy' ? 'bbB' : 'bbS'));
         const stTxt = st ? `\n${st.lengkap ? '⭐ Setup BBMA lengkap' : 'Setup BBMA'}: ${st.list.join(' · ')} ${'⭐'.repeat(st.grade)}` : '';
-        await sendAll(subs, { title: `${m.type === 'buy' ? '🟢' : '🔴'} ${d} ${sym} ${tf} ${stars}${st && st.lengkap ? ' + BBMA lengkap' : ''}${age(m)}`,
-          body: `Entry ${fmt(m.price, ref)} · SL ${fmt(m.sl, ref)} · TP ${fmt(m.tp, ref)}\nSokongan: ${sup}${stTxt}${OFFSET ? '\n(harga broker)' : ''}`, tag: 'wsz-' + tf + '-' + m.t });
+        await sendAll(subs, { title: `${m.type === 'buy' ? '🟢' : '🔴'} ${d} ${tf} @ ${fmt(m.price, ref)}${age(m)}`,
+          body: `SL ${fmt(m.sl, ref)} · TP ${fmt(m.tp, ref)}\n${lawan ? '⚠️ Lawan D1' : tg.includes('Searah D1') ? '⭐ Searah D1' : stars}${st && st.lengkap ? ' · BBMA lengkap' : ''}${OFFSET ? ' · harga broker' : ''}`, tag: 'wsz-' + tf + '-' + m.t });
       } else if (m.type === 'bbB' || m.type === 'bbS') {
         if (fresh.some(x => x.k === m.k && x.type === (m.type === 'bbB' ? 'buy' : 'sell'))) continue;   // sudah digabung dalam notifikasi signal
         const d = m.type === 'bbB' ? 'BUY' : 'SELL', w = m.why || {};
         const why = [w.htf ? 'TF besar searah' : '', w.zone ? (m.type === 'bbB' ? 'di Demand' : 'di Supply') : '', w.near ? 'dekat EMA50' : ''].filter(Boolean).join(' · ') || 'tiada sokongan tambahan';
-        await sendAll(subs, { title: `${m.lengkap ? '⭐ Setup BBMA lengkap' : '📐 Setup BBMA'} ${d} ${sym} ${tf} ${'⭐'.repeat(m.grade)}${age(m)}`,
-          body: `${m.list.join(' · ')} @ ${fmt(bars[m.k].c, ref)}\nSokongan: ${why}\nIni amaran setup, bukan signal entry. Semak chart dulu.`, tag: 'wsz-bb-' + tf + '-' + m.t });
+        await sendAll(subs, { title: `📐 Setup ${d} ${tf} ${'⭐'.repeat(m.grade)}${age(m)}`,
+          body: `${m.list.join(' · ')} @ ${fmt(bars[m.k].c, ref)}\nAmaran sahaja, bukan signal`, tag: 'wsz-bb-' + tf + '-' + m.t });
       } else if (ALERT_TPSL) {
         // pips trade ini (emas 1 pip = 0.10)
         const sg = R.marks.slice(0, R.marks.indexOf(m)).reverse().find(x => x.type === 'buy' || x.type === 'sell');
@@ -299,8 +299,8 @@ async function main() {
         const ex = !sg ? null : m.type === 'tp' ? sg.tp : m.type === 'sl' ? sg.sl : m.type === 'be' ? sg.price : R.C[m.k];
         const pp = sg && ex != null ? Math.round((ex - sg.price) * (sg.type === 'buy' ? 1 : -1) / pipSz) : null;
         const pTxt = pp == null ? '' : ` · ${pp >= 0 ? '+' : ''}${pp} pip`;
-        const t = m.type === 'tp' ? `✅ TP kena · ${sym} ${tf}${pTxt}` : m.type === 'sl' ? `❌ SL kena · ${sym} ${tf}${pTxt}` : m.type === 'be' ? `⚪ Breakeven · ${sym} ${tf}` : `⚠️ ${m.txt} · ${sym} ${tf}${pTxt}`;
-        const b = m.type === 'tp' ? `Sasaran ${CFG.rr}R tercapai. Trade selesai dengan untung.` : m.type === 'sl' ? 'Stop loss kena. Trade selesai -1R. Tunggu setup seterusnya.' : m.type === 'be' ? 'Harga kembali ke Entry selepas SL dialih. Trade selesai 0R (tiada rugi).' : 'Signal lama dibatalkan kerana signal arah lawan keluar.';
+        const t = m.type === 'tp' ? `✅ TP ${tf}${pTxt}` : m.type === 'sl' ? `❌ SL ${tf}${pTxt}` : m.type === 'be' ? `⚪ Breakeven ${tf}` : `⚠️ Batal ${tf}${pTxt}`;
+        const b = m.type === 'tp' ? `Untung +${CFG.rr}R. Trade selesai.` : m.type === 'sl' ? 'Rugi -1R. Trade selesai.' : m.type === 'be' ? 'Tutup di entry, 0R.' : 'Signal arah lawan keluar.';
         await sendAll(subs, { title: t + age(m), body: b, tag: 'wsz-res-' + tf + '-' + m.t });
       }
     }
