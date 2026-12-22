@@ -1,0 +1,16 @@
+name: tmp semak
+on: { push: { branches: [tmp-wr3] } }
+permissions: { contents: write }
+jobs:
+  semak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i playwright@1.49.0 && npx playwright install --with-deps chromium
+      - run: mkdir -p out && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && node tmp/shot.mjs
+      - if: always()
+        run: |
+          cd out && git init -q && git checkout -q -b tmp-shot && git add . && git -c user.name=bot -c user.email=bot@x commit -qm shot
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-shot
