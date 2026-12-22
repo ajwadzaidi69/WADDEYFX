@@ -3,9 +3,10 @@ on: { push: { branches: [tmp-wr4] } }
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tmp/wr-test8.js
+      - run: cd tmp && python3 duka_m1.py 370
+      - run: node --max-old-space-size=6000 tmp/wr-test9.js
