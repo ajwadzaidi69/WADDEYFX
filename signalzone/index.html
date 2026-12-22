@@ -2056,7 +2056,7 @@ function renderFunnel(S){if(!$('fnOrbs'))return;fnBuild();
   const n=nowS(),cut=n-86400,pip=pipOf(sym),pp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v/pip))+' pip',sec=TF_SEC[fnTf]||300;
   const fn=r.funnel.filter(f=>f.t>=cut),bl=(r.blocks||[]).filter(b=>b.t>=cut),cnt=st=>fn.filter(f=>f.st===st).length;
   const zonB=bl.filter(b=>/halang TP/.test(b.why)).length,filtB=bl.length-zonB,lulus=cnt('lulus'),sedia=cnt('sedia');
-  const scout=filtB+lulus,disekat=bl.length+sedia,order=cnt('order'),terus=cnt('terus'),pass=order+terus,isi=cnt('isi')+terus,luput=Math.max(0,order-cnt('isi')-(r.pend?1:0));
+  const scout=filtB+lulus,order=cnt('order'),terus=cnt('terus'),pass=Math.min(scout,order+terus),disekat=scout-pass,isi=cnt('isi')+terus,luput=Math.max(0,order-cnt('isi')-(r.pend?1:0));
   // keputusan: ikut tanda enjin (buy/sell, kemudian tp/sl/be/inv)
   let op=null,tpN=0,slN=0,othN=0,pips=0;const ev=[];
   r.marks.forEach(m=>{if(m.type==='buy'||m.type==='sell'){if(op&&!op.done&&op.t>=cut){op.done=1;othN++;pips+=(r.C[m.k]-op.e)*op.d;}op={d:m.type==='buy'?1:-1,e:m.price,sl:m.sl,tp:m.tp,t:m.t,done:0};return;}
