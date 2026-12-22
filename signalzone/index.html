@@ -692,13 +692,13 @@ select,button,input{border-color:rgba(255,255,255,.09)}
           <label>Lot setiap signal<input id="dkLot" type="number" inputmode="decimal" step="0.01"></label>
           <label>Spread broker ($)<input id="dkSpr" type="number" inputmode="decimal" step="0.01"></label>
           <label style="grid-column:span 2">Mula kira dari tarikh<input id="dkFrom" type="date"></label>
-          <div style="grid-column:span 2"><div class="k">Ikut signal TF</div><div class="dk-tfs"><label><input type="checkbox" class="dkTf" value="M5">M5</label><label><input type="checkbox" class="dkTf" value="M15">M15</label><label><input type="checkbox" class="dkTf" value="H1">H1</label></div></div>
+          <div style="grid-column:span 2"><div class="k">Ikut signal TF</div><div class="dk-tfs"><label><input type="checkbox" class="dkTf" value="M5">M5</label><label><input type="checkbox" class="dkTf" value="M15">M15</label><label><input type="checkbox" class="dkTf" value="M30">M30</label><label><input type="checkbox" class="dkTf" value="H1">H1</label></div></div>
         </div>
         <div class="k">Simulasi sahaja: dikira dari signal dalam Log Signal mulai tarikh di atas, tolak spread. Letak tarikh yang sama di semua device supaya baki sama. Tiada trade sebenar dibuka. Untuk trade sebenar guna EA di MT5.</div>
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v49.2 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v50 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -718,8 +718,8 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 (function(){
 'use strict';
 const ENDPOINTS=['wss://api.derivws.com/trading/v1/options/ws/public','wss://ws.derivws.com/websockets/v3?app_id=1089'];
-const TFS={M5:300,M15:900,H1:3600,H4:14400,D1:86400,W1:604800};
-const HTF={M5:'H1',M15:'H1',H1:'H4',H4:'D1',D1:'W1',W1:'W1'};
+const TFS={M5:300,M15:900,M30:1800,H1:3600,H4:14400,D1:86400,W1:604800};
+const HTF={M5:'H1',M15:'H1',M30:'H4',H1:'H4',H4:'D1',D1:'W1',W1:'W1'};
 const WOFF=345600; // minggu bermula Isnin 00:00 UTC
 const bucket=(t,sec)=>sec===604800?Math.floor((t-WOFF)/sec)*sec+WOFF:Math.floor(t/sec)*sec;
 const $=id=>document.getElementById(id);
@@ -728,7 +728,7 @@ const ICO=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
 const store={get(k,d){try{const v=localStorage.getItem('wsz_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('wsz_'+k,JSON.stringify(v));}catch(e){}}};
 // Kaedah pilihan (#4 dari Uji Strategi): EMA + Pullback + Tak terlalu jauh, TP 1.5R
 // v29 (kajian 7 Dis, data Deriv M5/M15/H1): EMA + RE BBMA, Pullback EMA13 (tunggu 6 candle), Masuk semula lebih kerap, TP 1.2R. Bias D1 = label sahaja (tidak sekat)
-const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:true,bbwFilter:false,slStruct:false,beR:0,pullback:true,pbDeep:true,pbBars:6,pbBad:'mid',extFilter:false,lateConfirm:2,reEntry:true,reGap:2,reMinBars:2,entrySrc:'ema_re',minGrade:1,requireBias:false,rr:1.2};
+const METHOD={requireZone:false,requireBBMA:false,requireHTF:false,asiaFilter:false,sessLN:false,roomFilter:true,bbwFilter:false,slStruct:false,beR:0,pullback:true,pbDeep:true,pbBars:6,pbBad:'mid',extFilter:false,lateConfirm:2,reEntry:true,reGap:2,reMinBars:2,entrySrc:'ema_re',minGrade:1,requireBias:false,rr:1.0,slMult:0.3};
 const DASH_DEF=Object.assign({},WaddeySZ.DEF,{setupAlert:'off',newsFilter:true},METHOD);
 if(store.get('cfgVer',0)<2){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',2);}
 if(store.get('cfgVer',0)<3){const old=store.get('cfg',{});old.lateConfirm=2;store.set('cfg',old);store.set('cfgVer',3);}
@@ -736,6 +736,7 @@ if(store.get('cfgVer',0)<4){const old=store.get('cfg',{});old.reEntry=true;store
 if(store.get('cfgVer',0)<5){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',5);}   // v29: kaedah baru
 if(store.get('cfgVer',0)<6){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{pbBad:'mid'}));store.set('cfgVer',6);}   // v39: pullback di luar paras batal dibaiki
 if(store.get('cfgVer',0)<7){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{roomFilter:true}));store.set('cfgVer',7);}   // v46: Ruang ke TP (dibaiki) dihidupkan
+if(store.get('cfgVer',0)<8){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{rr:1.0,slMult:0.3}));store.set('cfgVer',8);}   // v50: pilihan B (SL 0.3 ATR, TP 1.0R) lulus ujian setahun dengan spread
 if(!store.get('tfMig',0)){store.set('tfMig',1);if(store.get('tf','M15')==='M5')store.set('tf','M15');}
 let sym=store.get('sym','frxXAUUSD'),tf=store.get('tf','M15'),cfg=Object.assign({},DASH_DEF,store.get('cfg',{})),show=Object.assign({rsi:true,ema:true,bb:true,ma:false,e50:true,zone:true,setup:true,setupF:'all',patF:'proven',lvl:true,ses:true},store.get('show',{}));if(show.lvl===undefined)show.lvl=true;if(show.ses===undefined)show.ses=true;
 if(!store.get('patMig',0)){store.set('patMig',1);if(show.patF==='loc')show.patF='proven';}
@@ -1008,7 +1009,7 @@ function aiData(an){const k=R.C.length-1,c=an.c,a=an.a,out={};
   out.conc=(sc>=2?'Lebih banyak bukti harga akan <b class="bull">naik</b>.':sc<=-2?'Lebih banyak bukti harga akan <b class="bear">turun</b>.':'Bukti naik dan turun hampir seimbang: <b>tiada kelebihan jelas</b>.')+
     (sysDir&&Math.sign(sc)===-sysDir&&Math.abs(sc)>=2?' ⚠️ Bacaan ini <b>berlawanan</b> dengan trade sistem: pertimbang kecilkan lot atau tutup awal.':'')+
     (ext?` ⚠️ <b>Tapi jangan kejar:</b> harga dah ${distE>(+cfg.extEmaATR||3)?'terlalu jauh dari EMA50 ('+distE.toFixed(1)+' ATR)':(dirB>0&&c>R.UP[k])?'di luar BB atas':(dirB<0&&c<R.LO[k])?'di luar BB bawah':'terlalu dekat zon '+(dirB>0?'Supply':'Demand')}. Tunggu harga tarik balik dulu.`:'')+
-    ' Masuk trade hanya bila signal kaedah v29 keluar searah; corak hanya sokongan.';
+    ' Masuk trade hanya bila signal kaedah v50 keluar searah; corak hanya sokongan.';
   return out;}
 function renderAI(an){const d=aiData(an);const el=$('aiRead');
   const row=(i,t)=>`<div class="ar"><b>${i}</b><span>${t}</span></div>`;
@@ -1194,7 +1195,7 @@ function renderLog(){const rows=logRows();const pages=Math.max(1,Math.ceil(rows.
   {const d0=new Date();d0.setHours(0,0,0,0);const w0=new Date(d0);w0.setDate(w0.getDate()-((w0.getDay()+6)%7));const m0=new Date(d0);m0.setDate(1);const tD=d0/1000,tW=w0/1000,tM=m0/1000;
    const bt=Object.values(logDB).filter(x=>(fl.sym==='all'||x.sym===sym)&&d1ok(x)),at=x=>x.t+(TFS[x.tf]||0);
    const cell=g=>{const q=grpStat(g);if(!q.n)return'<td class="k">—</td>';return`<td style="white-space:nowrap"><b>${q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—'}</b> · <b class="${q.nr>=0?'bull':'bear'}">${(q.nr>=0?'+':'')+q.nr.toFixed(1)}R</b><br><span class="k">${fP(q.np)} · ${q.n} signal</span></td>`;};
-   const tl=['M5','M15','H1','H4','D1','W1'].filter(k=>bt.some(x=>x.tf===k));
+   const tl=['M5','M15','M30','H1','H4','D1','W1'].filter(k=>bt.some(x=>x.tf===k));
    $('tfStats').innerHTML=tl.length?tl.map(k=>{const g=bt.filter(x=>x.tf===k);return`<tr><td><b>${k}</b></td>${cell(g.filter(x=>at(x)>=tD))}${cell(g.filter(x=>at(x)>=tW))}${cell(g.filter(x=>at(x)>=tM))}</tr>`;}).join(''):'<tr><td colspan="4" class="k">Belum ada signal.</td></tr>';}
   const tp=base.filter(x=>x.res==='tp').length,sl=base.filter(x=>x.res==='sl').length,inv=base.filter(x=>x.res==='inv').length,run=base.filter(x=>x.res==='run').length;
   const net=base.filter(x=>x.res!=='run').reduce((a,x)=>a+(x.r||0),0),netP=base.reduce((a,x)=>a+pipsOf(x),0),wr=tp+sl?tp/(tp+sl)*100:0;
@@ -1396,7 +1397,7 @@ function methodParts(c){const p=[];p.push(srcName(c));if(c.pullback)p.push(c.pbD
 const nrm=v=>v===true?1:v===false||v==null||v===''?0:isNaN(+v)?String(v):+v;
 let methOpen=false;
 function renderMethod(){const isM=Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k])),parts=methodParts(cfg);
-  const badge=isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah v29</span>':`<span>⚙ Kaedah tersuai</span>`;
+  const badge=isM?'<span style="color:var(--bull);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)">✓ Kaedah v50</span>':`<span>⚙ Kaedah tersuai</span>`;
   const h='<span class="lab">Kaedah:</span>'+badge+(methOpen?parts.map(x=>`<span>${x}</span>`).join('')+'<span class="mtog">tutup ▴</span>':`<span class="mtog">${parts.length} tetapan ▾</span>`);
   $('vMethod').innerHTML=h;$('sMethod').innerHTML=h;}
 ['vMethod','sMethod'].forEach(id=>$(id).addEventListener('click',()=>{methOpen=!methOpen;renderMethod();}));
@@ -1418,7 +1419,7 @@ function renderBars(){if(!R)return;const st=$('stBar'),p=R.pos;
   else if(p){const c=live??R.C[R.C.length-1],risk=p.risk||Math.abs(p.entry-p.sl),r=(c-p.entry)*p.dir/risk;st.className='st '+(p.dir>0?'b':'s');st.textContent=`${tf} ${p.dir>0?'BUY':'SELL'} ${r>=0?'+':''}${r.toFixed(2)}R`;}
   else if(R.pend){st.className='st p';st.innerHTML=`${ICO('hour')} ${tf} ${R.pend.dir>0?'BUY':'SELL'} @ ${fx(R.pend.level)}`;st.title='Menunggu pullback ke paras ini';}
   else{st.className='st';st.textContent=tf+' tiada posisi';}
-  const tfs=['M5','M15','H1','H4'];
+  const tfs=['M5','M15','M30','H1','H4'];
   $('tfBar').innerHTML=tfs.map(k=>{const m=k===tf?{trend:R.trend}:mtfData[k];const v=m?m.trend:0;return `<span class="${v>0?'b':v<0?'s':''}">${k} ${v>0?'▲':v<0?'▼':'·'}</span>`;}).join('');}
 // kesegaran data
 setInterval(()=>{const el=$('fresh');if(!el)return;const s2=Math.round((Date.now()-lastDataAt)/1000);
@@ -1692,7 +1693,7 @@ function renderLayer(){const el=$('lyOut');if(!el)return;const v=Object.assign({
 // v44: ringkasan trade hari ini (MYT) setiap TF, dari log signal
 function renderToday(){const el=$('sToday');if(!el)return;const n=Math.floor(Date.now()/1000),d0=Math.floor((n+28800)/86400)*86400-28800;
   const xs=Object.values(logDB).filter(x=>x.sym===sym&&((x.res!=='run'&&(x.exitT||x.t)>=d0)||(x.res==='run'&&x.t>=d0)));
-  const tfs=['M5','M15','H1','H4'].filter(k=>xs.some(x=>x.tf===k)),win=x=>x.res==='tp'||(x.res==='inv'&&(x.r||0)>0);
+  const tfs=['M5','M15','M30','H1','H4'].filter(k=>xs.some(x=>x.tf===k)),win=x=>x.res==='tp'||(x.res==='inv'&&(x.r||0)>0);
   const sg=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d),col=v=>v>0?'var(--bull)':v<0?'var(--bear)':'var(--mut)';
   const st=a=>{const done=a.filter(x=>x.res!=='run');return{tp:done.filter(x=>x.res==='tp').length,sl:done.filter(x=>x.res==='sl').length,oth:done.filter(x=>x.res==='be'||x.res==='inv').length,run:a.length-done.length,w:done.filter(win).length,n:done.length,r:done.reduce((s,x)=>s+(x.r||0),0),p:done.reduce((s,x)=>s+pipsOf(x),0)};};
   const T=st(xs);todaySt=T;const day=new Date(n*1000).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'short',timeZone:'Asia/Kuala_Lumpur'});
@@ -1799,7 +1800,7 @@ function planFor(k){const r=k===tf?R:(mtfData[k]&&mtfData[k].r);const head=t=>`<
    ${box(dir>0?'BUY ikut trend':'SELL ikut trend',dir,vA,`<div class="pgrid"><div>Entry ~<b class="gold">${fx(eA)}</b></div><div>SL ~<b class="bear">${fx(slA)}</b></div><div>TP ${cfg.rr}R<b class="bull">${fx(tpA)}</b></div></div><div class="pcond">${condA} · jarak ${fxd(Math.abs(px-eA))}</div>`)}
    ${box(dir>0?'SELL jika berbalik':'BUY jika berbalik',-dir,vB,`<div class="pcond">Jika candle ${k} tutup ${dir>0?'merah bawah':'hijau atas'} <b class="gold">${fx(Px)}</b> (EMA5 silang EMA13)</div>`)}
   </div>`;}
-function renderPlan(){const el=$('plan');if(!el)return;try{el.innerHTML=planLevels()+['M5','M15','H1'].map(planFor).join('');}catch(e){console.log('plan',e);}}
+function renderPlan(){const el=$('plan');if(!el)return;try{el.innerHTML=planLevels()+['M5','M15','M30','H1'].map(planFor).join('');}catch(e){console.log('plan',e);}}
 function lotLine(e,sl,v,dir){const dist=Math.abs(e-sl);if(!dist||(dir&&(e-sl)*dir<=0)||typeof lot==='undefined'||!lot.bal||!lot.risk)return'';const cs=CONTRACT(sym),rk=lot.risk*(v<0?0.5:1),money=lot.bal*rk/100,l=Math.floor(money/(dist*cs)*100)/100,cur=lot.acc==='cent'?'USC':'USD';
   return`<div class="lotline">${ICO('calc')}<span class="k">Lot dicadangkan</span><b class="gold">${l>=0.01?l.toFixed(2):'0.01'}</b><span class="k">· risiko ${rk}%${v<0?' (separuh, Lawan D1)':''} ≈ ${cur} ${money.toFixed(2)}${l<0.01?' · baki kecil, 0.01 lot melebihi risiko':''} · <a href="#" onclick="showTab('lot');document.getElementById('lotCard').scrollIntoView({block:'center'});return false">ubah</a></span></div>`;}
 async function notifStatus(){const el=$('nStat');if(!el)return;try{const r=await fetch('https://api.github.com/repos/ajwadzaidi69/WADDEYFX/actions/workflows/signalzone.yml/runs?per_page=1&status=success',{cache:'no-store'});if(!r.ok)return;const w=((await r.json()).workflow_runs||[])[0];if(!w)return;
@@ -1887,7 +1888,7 @@ function onTick(ep,p){live=p;dkTick(p);if(R&&(R.pos||R.pend)&&Date.now()-(onTick
   if(bs<cur.time)return;cur.high=Math.max(cur.high,p);cur.low=Math.min(cur.low,p);cur.close=p;cs.update(cur);
   if(R&&Date.now()-lastRender>3000){lastRender=Date.now();renderTrade();renderBars();setRsi();if(!$('viewSimple').hidden)renderSimple();}}
 // ---------- jalur signal terakhir + kiraan masa candle tutup (v30): M5, M15, H1
-const SIGTF=['M5','M15','H1'];
+const SIGTF=['M5','M15','M30','H1'];
 const trOf=k=>{const m=k===tf&&R?{trend:R.trend}:mtfData[k];const v=m?m.trend:0;return v>0?'<i class="b">▲</i>':v<0?'<i class="s">▼</i>':'<i>·</i>';};
 function renderSigRow(){const el=$('sigRow');if(!el)return;const n=nowS(),closed=(live==null||Date.now()-lastTickAt>120000)&&mktOpenAt()>n;
   el.innerHTML=SIGTF.map(k=>{const sec=TFS[k],left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n)),mm=Math.floor(left/60),ss=left%60;
@@ -1905,7 +1906,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();
 $('sym').onchange=async()=>{sym=$('sym').value;store.set('sym',sym);if(tickSub){try{await send({forget:tickSub})}catch(e){}tickSub=null;}cur=null;live=null;lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;refresh(true);};
 
 // ---------- setting
-const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah #4 lama)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE BBMA (kaedah v29)'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['rr','Risk:Reward (TP akhir)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
+const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah #4 lama)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE BBMA (kaedah v50)'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['rr','Risk:Reward (TP akhir)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
  ['Penapis','h'],['requireZone','Wajib: signal di zon Supply/Demand','b'],['requireBBMA','Wajib: signal searah trend BBMA','b'],['requireHTF','Wajib: TF besar searah (EMA 5/13)','b'],['roomFilter','Ruang ke TP: tiada zon lawan sebelum TP','b'],['pullback','Entry pullback (tunggu harga tarik balik)','b'],['pbDeep','Pullback dalam: tunggu harga sampai EMA13 (v29)','b'],['pbBars','Pullback: tempoh tunggu (candle)','n'],['requireBias','Wajib searah bias D1 (harga vs EMA50 D1). Kadar menang naik, tapi signal kurang separuh','b'],['sessLN','Sesi London + New York sahaja (15:00–01:00 MYT)','b'],['extFilter','Buang signal bila harga terlalu jauh','b'],['lateConfirm','Pengesahan lewat: silang EMA pada candle lawan, tunggu X candle searah (0 = tutup, cadangan 2)','n'],['reEntry','Masuk semula ikut trend: harga tarik balik sentuh EMA5 & tutup searah (lebih banyak signal, kurang hari kosong)','b'],['reGap','Masuk semula: jarak minimum antara signal (candle)','n'],['reMinBars','Masuk semula: candle minimum selepas silang EMA','n'],['bbwFilter','Buang signal bila Bollinger Band terlalu sempit','b'],['zoneBars','Zon disentuh dalam X bar','n'],
  ['Zon','h'],['maxSupply','Max zon Supply','n'],['maxDemand','Max zon Demand','n'],['minZH','Tinggi zon minimum (x ATR)','n'],['maxZH','Tinggi zon maksimum (x ATR)','n'],
  ['BBMA','h'],['bbLen','Bollinger period','n'],['bbDev','Bollinger deviation','n'],['bbEma','EMA trend','n'],['reCooldown','Jarak minimum RE (bar)','n'],
@@ -1938,11 +1939,11 @@ $('resetSet').onclick=()=>{cfg=Object.assign({},DASH_DEF);store.set('cfg',{});bu
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 try{showTab(store.get('tab','zb'));}catch(e){showTab('zb');}
 sizeAll();refresh(true);loadNews();setInterval(loadNews,15*60000);setTimeout(()=>loadUSD(true),6000);setInterval(()=>loadUSD(),5*60000);setInterval(()=>{renderNews();},60000);
-const TF_SEC={M5:300,M15:900,H1:3600,H4:14400,D1:86400,W1:604800};
+const TF_SEC={M5:300,M15:900,M30:1800,H1:3600,H4:14400,D1:86400,W1:604800};
 // ---------- v48: TRADING DESK (paparan + akaun demo; signal sama dengan dashboard, tiada trade sebenar)
-const dkDef={bal:800,cur:'USC',lot:0.01,spr:0.3,tfs:['M5','M15','H1']};
+const dkDef={bal:800,cur:'USC',lot:0.01,spr:0.3,tfs:['M5','M15','M30','H1']};
 const dkToday=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-const dkCfg=()=>{const c=Object.assign({},dkDef,store.get('desk',{}));if(!c.from){c.from=dkToday();store.set('desk',c);}return c;};
+const dkCfg=()=>{const c=Object.assign({},dkDef,store.get('desk',{}));if(!c.m30){c.m30=1;if(!c.tfs.includes('M30'))c.tfs=c.tfs.concat('M30');store.set('desk',c);}if(!c.from){c.from=dkToday();store.set('desk',c);}return c;};
 const dkFrom=c=>Date.parse(c.from+'T00:00:00+08:00')/1000||0;
 let dkM1=[],dkM1Busy=false,dkRaf=0,dkDisp=null,dkLo=null,dkHi=null,dkSeen=new Set(),dkBalShown=null,dkTimer=0;
 const DK_IN=[['M1',60],['M5',300],['M15',900],['M30',1800],['H1',3600],['H4',14400]],DK_OUT=['D1','DXY','EMAS','BERITA','ZON','RUANG','SESI','BB/RSI'];
@@ -1996,7 +1997,7 @@ function renderDesk(){if($('viewDesk').hidden)return;dkBuildRadar();const n=nowS
   // akaun demo
   const D=dkDemo(),tot=D.bal+D.fl,pct=D.start?(tot/D.start-1)*100:0,un=D.cur;
   dkTween(tot,un);$('dkBal').style.color=tot>=D.start?'var(--bull)':'var(--bear)';$('dkPct').textContent=`${pct>=0?'+':''}${pct.toFixed(2)}%${D.fl?` · terapung ${D.fl>=0?'+':''}${D.fl.toFixed(2)}`:''}`;
-  $('dkSub').textContent=`${symName()} · mula ${D.start.toLocaleString('en-US')} ${un} · ${Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k]))?'v29 + Ruang TP':'setting sendiri'}`;
+  $('dkSub').textContent=`${symName()} · mula ${D.start.toLocaleString('en-US')} ${un} · ${Object.keys(METHOD).every(k=>nrm(cfg[k])===nrm(METHOD[k]))?'v50 · SL 0.3 · TP 1R':'setting sendiri'}`;
   const pl=D.bal-D.start;$('dkPL').textContent=`${pl>=0?'+':''}${pl.toFixed(2)} ${un}`;$('dkPL').style.color=pl>=0?'var(--bull)':'var(--bear)';
   $('dkSince').textContent=D.since?`${D.n} trade · ${new Date(D.since*1000).toLocaleDateString('ms-MY',{day:'numeric',month:'short'})}`:'belum ada trade selesai';
   const e=D.eq,mn=Math.min(...e),mx=Math.max(...e),sp=(mx-mn)||1,pts=e.map((v,i)=>`${(i/Math.max(1,e.length-1)*360).toFixed(1)},${(56-(v-mn)/sp*52).toFixed(1)}`).join(' ');
@@ -2015,7 +2016,7 @@ function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.n
 // chart M5: dilukis setiap frame, harga dan skala bergerak lancar
 // trade aktif untuk Desk: TF dashboard dahulu, kalau tiada ambil trade terbuka terkini dari Log Signal (TF yang diikut)
 function dkActive(){if(R&&R.pos&&dkCfg().tfs.includes(tf)&&!(liveHit&&liveHit.key===R.pos.t+'|'+R.pos.entry))return{tf,d:R.pos.dir,e:R.pos.entry,tp:R.pos.tp,sl:R.pos.sl,t:R.pos.t+(TF_SEC[tf]||0)};const c=dkCfg();
-  const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),AGE={M5:6*3600,M15:12*3600,H1:2*86400};const x=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.tp!=null&&n-x.t<(AGE[x.tf]||86400)&&(px==null||(x.d>0?px>x.sl&&px<x.tp:px<x.sl&&px>x.tp))).sort((a,b)=>b.t-a.t)[0];return x?{tf:x.tf,d:x.d,e:x.entry,tp:x.tp,sl:x.sl,t:x.t+(TF_SEC[x.tf]||0)}:null;}
+  const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),AGE={M5:6*3600,M15:12*3600,M30:86400,H1:2*86400};const x=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.tp!=null&&n-x.t<(AGE[x.tf]||86400)&&(px==null||(x.d>0?px>x.sl&&px<x.tp:px<x.sl&&px>x.tp))).sort((a,b)=>b.t-a.t)[0];return x?{tf:x.tf,d:x.d,e:x.entry,tp:x.tp,sl:x.sl,t:x.t+(TF_SEC[x.tf]||0)}:null;}
 // chart M5: zoom 40 candle, zon trade (entry/TP/SL) gaya TradingView, harga bergerak lancar setiap frame
 const DK_N=40;
 function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=260;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}

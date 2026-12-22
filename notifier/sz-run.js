@@ -11,7 +11,8 @@ const VAPID_PUBLIC = 'BHCXo1QEsFGjJK7op_zETF-Cka01bDyWWbR5DpLn9a6V7JVqfBf3pgU_1x
 const SUBJECT = 'https://github.com/';
 const env = (k, d) => { const v = (process.env[k] || '').trim(); return v === '' ? d : v; };
 const SYMBOL = env('SZ_SYMBOL', 'frxXAUUSD');
-const TFLIST = env('SZ_TFS', 'M5,M15,H1').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+const TFLIST = env('SZ_TFS', 'M5,M15,M30,H1').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+if (env('SZ_METHOD', 'v29') !== 'custom' && !TFLIST.includes('M30')) TFLIST.splice(Math.max(0, TFLIST.indexOf('H1')), 0, 'M30');   // v50: M30 sentiasa ada
 const OFFSET = parseFloat(env('BROKER_OFFSET', '0')) || 0;
 const CFG = {
   requireZone: env('SZ_REQUIRE_ZONE', 'false') === 'true',
@@ -36,13 +37,13 @@ const CFG = {
 // supaya notifikasi tidak tersangkut pada kaedah lama. Letak SZ_METHOD=custom untuk guna variables semula.
 const METHOD_V29 = { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: true, bbwFilter: false, slStruct: false, beR: 0,
   pullback: true, pbDeep: true, pbBars: 6, pbBad: 'mid', extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1,
-  requireBias: env('SZ_REQUIRE_BIAS', 'false') === 'true', rr: 1.2 };
+  requireBias: env('SZ_REQUIRE_BIAS', 'false') === 'true', rr: 1.0, slMult: 0.3 };   // v50: pilihan B (SL 0.3 ATR, TP 1.0R)
 if (env('SZ_METHOD', 'v29') !== 'custom') Object.assign(CFG, METHOD_V29);
 const ALERT_TPSL = env('SZ_ALERT_TPSL', 'true') === 'true';
 const ALERT_NEWS = env('SZ_ALERT_NEWS', 'true') === 'true';
 const SETUP_ALERT = env('SZ_SETUP_ALERT', 'off');   // off | re3 | lengkap | all3 | all
-const TFS = { M5: 300, M15: 900, H1: 3600, H4: 14400, D1: 86400 };
-const HTF = { M5: 'H1', M15: 'H1', H1: 'H4', H4: 'D1', D1: 'D1' };
+const TFS = { M5: 300, M15: 900, M30: 1800, H1: 3600, H4: 14400, D1: 86400 };
+const HTF = { M5: 'H1', M15: 'H1', M30: 'H4', H1: 'H4', H4: 'D1', D1: 'D1' };
 const LABEL = { frxXAUUSD: 'XAUUSD', frxXAGUSD: 'XAGUSD', frxEURUSD: 'EURUSD', frxGBPUSD: 'GBPUSD', frxUSDJPY: 'USDJPY' };
 const STATE_FILE = path.join(__dirname, env('SZ_STATE', 'sz-state.json'));
 const MODE = env('MODE', 'signal');   // signal | watchdog | weekly
