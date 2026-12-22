@@ -9,4 +9,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i playwright@1.49.0 && npx playwright install --with-deps chromium
-      - run: node tmp/fnlive.mjs
+      - run: node tmp/tick.mjs
