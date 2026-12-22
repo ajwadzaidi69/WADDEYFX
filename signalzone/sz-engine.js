@@ -233,14 +233,14 @@ function compute(bars, cfgIn, startBars) {
     if (P.bbwFilter) { let sw = 0, nw = 0; for (let j = Math.max(1, k - 50); j < k; j++) { sw += UP[j] - LO[j]; nw++; } if (nw > 10 && w < 0.7 * (sw / nw)) { buy = false; sell = false; } }
     if (k >= N - 600 && ((rawB && !buy) || (rawS && !sell))) {   // v48: sebab signal disekat (tidak mengubah signal)
       const d0 = rawB ? 1 : -1, hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); let why = 'Penapis lain';
-      if (P.requireZone && !(d0 > 0 ? zBuy : zSell)) why = 'Bukan di zon supply/demand';
+      if (P.requireZone && !(d0 > 0 ? zBuy : zSell)) why = 'Bukan di zon';
       else if (P.requireBBMA && BTr[k] !== d0) why = 'Lawan trend BBMA';
       else if (P.requireHTF && HT && hdK !== d0) why = 'Lawan arah TF besar';
       else if (P.requireBias && BS && bdK !== d0) why = 'Lawan D1';
       else if (newsBlk) why = 'Berita impak tinggi';
       else if (P.asiaFilter && P.tfSec <= 3600 && hh < 7) why = 'Sesi Asia';
       else if (P.sessLN && P.tfSec <= 3600 && (hh < 7 || hh >= 17)) why = 'Luar sesi London/NY';
-      else if (P.extFilter && ((H[k] - L[k]) > P.extCandleATR * A[k] || Math.abs(C[k] - E50[k]) > P.extEmaATR * A[k])) why = 'Harga terlampau jauh dari purata';
+      else if (P.extFilter && ((H[k] - L[k]) > P.extCandleATR * A[k] || Math.abs(C[k] - E50[k]) > P.extEmaATR * A[k])) why = 'Harga terlampau jauh';
       else if (P.bbwFilter) why = 'Band terlalu sempit';
       Blk.push({ k, d: d0, why });
     }
@@ -261,8 +261,8 @@ function compute(bars, cfgIn, startBars) {
       const t0 = e + d * r0 * P.rr;
       // ruang ke TP: tiada zon lawan di antara entry dan TP, termasuk zon yang sudah mengandungi harga entry (v46: dibaiki)
       if (P.roomFilter) {
-        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Tiada ruang ke TP: zon supply di laluan' }); return null; }
-        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Tiada ruang ke TP: zon demand di laluan' }); return null; }
+        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Zon supply halang TP' }); return null; }
+        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Zon demand halang TP' }); return null; }
       }
       return { e, sl: e - d * r0, tp: t0, risk: r0 };
     };

@@ -305,7 +305,7 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 #aiCard.fold>*:not(.ttl){display:none}#aiCard.fold>.ttl{margin-bottom:0}.aichev{margin-left:6px;color:var(--mut);transition:transform .2s}#aiCard.fold .aichev{transform:rotate(-90deg)}
 
 /* v48: Trading Desk */
-.dk-head{display:flex;align-items:center;gap:10px;padding:12px 14px}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0}
+.dk-head{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}@media(max-width:430px){.dk-bal{margin-left:44px!important;text-align:left!important;width:100%}.dk-bal b{font-size:20px!important}}.dk-hl{display:flex;align-items:center;gap:10px;min-width:0}
 .dk-logo{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--gold);display:grid;place-items:center;color:#f3d27a;font-weight:900;flex:none;box-shadow:0 0 14px rgba(212,175,55,.25)}
 .dk-name{font-weight:800;font-size:15px;white-space:nowrap}.dk-hl>div:last-child{min-width:0}.dk-hl .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.dk-name span{color:var(--gold)}.dk-bal{margin-left:auto;text-align:right;flex:none}.dk-bal b{font:800 18px var(--mono);transition:color .4s;white-space:nowrap}.dk-bal .k{white-space:nowrap}.dk-bal .k{font-size:11px}
 .dk-main{display:grid;grid-template-columns:82px 1fr;padding:10px 6px 4px 12px}.dk-kpi>div{margin-bottom:10px}.dk-kpi span{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.4px}.dk-kpi b{font:800 16px var(--mono)}
@@ -659,13 +659,14 @@ select,button,input{border-color:rgba(255,255,255,.09)}
           <label>Jenis akaun<select id="dkCur"><option value="USC">Cent (USC)</option><option value="USD">Standard (USD)</option></select></label>
           <label>Lot setiap signal<input id="dkLot" type="number" inputmode="decimal" step="0.01"></label>
           <label>Spread broker ($)<input id="dkSpr" type="number" inputmode="decimal" step="0.01"></label>
+          <label style="grid-column:span 2">Mula kira dari tarikh<input id="dkFrom" type="date"></label>
           <div style="grid-column:span 2"><div class="k">Ikut signal TF</div><div class="dk-tfs"><label><input type="checkbox" class="dkTf" value="M5">M5</label><label><input type="checkbox" class="dkTf" value="M15">M15</label><label><input type="checkbox" class="dkTf" value="H1">H1</label></div></div>
         </div>
-        <div class="k">Simulasi sahaja: dikira dari signal dalam Log Signal, tolak spread. Tiada trade sebenar dibuka. Untuk trade sebenar guna EA di MT5.</div>
+        <div class="k">Simulasi sahaja: dikira dari signal dalam Log Signal mulai tarikh di atas, tolak spread. Letak tarikh yang sama di semua device supaya baki sama. Tiada trade sebenar dibuka. Untuk trade sebenar guna EA di MT5.</div>
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v48.2 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v48.3 · 22 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1113,6 +1114,8 @@ function logUpsert(r,tfk){const o=outcomes(r);let added=0;
   o.forEach(x=>{const key=sym+'|'+tfk+'|'+x.t;const old=logDB[key];
     const rec={sym,symN:symName(),tf:tfk,t:x.t,d:x.d,entry:x.entry,sl:x.sl,tp:x.tp,tags:x.tags,res:x.res,r:x.r,exitT:x.exitT,exit:x.exit,hits:x.hits,rr:cfg.rr};
     if(!old){logDB[key]=rec;added++;}else if(old.res==='run'||old.res!==rec.res){const j=old.j;logDB[key]=Object.assign(old,rec);if(j)logDB[key].j=j;}});
+  // v48.3: trade 'run' lama yang sudah tiada dalam kiraan terkini (ada trade lebih baru) ditutup sebagai Batal, supaya tidak tersangkut 'aktif' selama-lamanya
+  const seen=new Set(o.map(x=>x.t)),newest=o.length?Math.max(...o.map(x=>x.t)):0;Object.values(logDB).forEach(x=>{if(x.sym===sym&&x.tf===tfk&&x.res==='run'&&!seen.has(x.t)&&x.t<newest){x.res='inv';x.r=0;x.exit=null;x.exitT=null;}});
   const keys=Object.keys(logDB);if(keys.length>LOGMAX){keys.sort((a,b)=>logDB[a].t-logDB[b].t).slice(0,keys.length-LOGMAX).forEach(k=>delete logDB[k]);}
   store.set('log',logDB);return added;}
 const fl={res:'tpsl',tf:'all',sym:'cur',d1:'all'};
@@ -1881,7 +1884,9 @@ sizeAll();refresh(true);loadNews();setInterval(loadNews,15*60000);setTimeout(()=
 const TF_SEC={M5:300,M15:900,H1:3600,H4:14400,D1:86400,W1:604800};
 // ---------- v48: TRADING DESK (paparan + akaun demo; signal sama dengan dashboard, tiada trade sebenar)
 const dkDef={bal:800,cur:'USC',lot:0.01,spr:0.3,tfs:['M5','M15','H1']};
-const dkCfg=()=>Object.assign({},dkDef,store.get('desk',{}));
+const dkToday=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+const dkCfg=()=>{const c=Object.assign({},dkDef,store.get('desk',{}));if(!c.from){c.from=dkToday();store.set('desk',c);}return c;};
+const dkFrom=c=>Date.parse(c.from+'T00:00:00+08:00')/1000||0;
 let dkM1=[],dkM1Busy=false,dkRaf=0,dkDisp=null,dkLo=null,dkHi=null,dkSeen=new Set(),dkBalShown=null,dkTimer=0;
 const DK_IN=[['M1',60],['M5',300],['M15',900],['M30',1800],['H1',3600],['H4',14400]],DK_OUT=['D1','DXY','EMAS','BERITA','ZON','RUANG','SESI','BB/RSI'];
 const dkCol={b:'#22c55e',s:'#ef4444',w:'#f59e0b',n:'#64748b'};
@@ -1911,9 +1916,9 @@ function dkState(){const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),st={},sc={
   const uh=new Date(n*1000).getUTCHours(),wd=new Date(n*1000).getUTCDay(),ses=[uh<8?'Asia':null,uh>=7&&uh<16?'London':null,uh>=12&&uh<21?'NY':null].filter(Boolean);st.SESI=wd===0||wd===6?['n','Tutup']:ses.length>1?['b','Bertindih']:ses[0]==='Asia'?['n','Asia']:ses.length?['b',ses[0]]:['n','Senyap'];
   const m5=tools&&tools.tf.M5;if(m5&&m5.length>25){const C=m5.map(b=>b.c);if(px!=null)C[C.length-1]=px;const bb=bbOf(C),r=rsiOf(C),c=C[C.length-1];vote('BB/RSI',bb&&c<bb.l&&r<=20?1:bb&&c>bb.u&&r>=80?-1:0,bb&&c<bb.l&&r<=20?'Murah':bb&&c>bb.u&&r>=80?'Mahal':'Normal');}
   return{st,sc,newsHot};}
-function dkDemo(){const c=dkCfg(),cs=/XAU/.test(sym)?100:/XAG/.test(sym)?5000:100000,xs=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res!=='run'&&x.exit!=null).sort((a,b)=>(a.exitT||a.t)-(b.exitT||b.t));
+function dkDemo(){const c=dkCfg(),cs=/XAU/.test(sym)?100:/XAG/.test(sym)?5000:100000,f0=dkFrom(c),xs=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res!=='run'&&x.exit!=null&&x.t>=f0).sort((a,b)=>(a.exitT||a.t)-(b.exitT||b.t));
   let bal=+c.bal||0,pk=bal,dd=0;const eq=[bal];xs.forEach(x=>{bal+=((x.exit-x.entry)*x.d-(+c.spr||0))*(+c.lot||0)*cs;eq.push(bal);pk=Math.max(pk,bal);dd=Math.max(dd,(pk-bal)/(pk||1));});
-  const px=live??(R?R.C[R.C.length-1]:null);let fl=0;if(px!=null)Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run').forEach(x=>fl+=((px-x.entry)*x.d-(+c.spr||0))*(+c.lot||0)*cs);
+  const px=live??(R?R.C[R.C.length-1]:null);let fl=0;if(px!=null)Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.t>=f0&&nowS()-x.t<2*86400).forEach(x=>fl+=((px-x.entry)*x.d-(+c.spr||0))*(+c.lot||0)*cs);
   return{eq,bal,fl,dd,n:xs.length,w:xs.filter(x=>x.res==='tp'||(x.r||0)>0).length,since:xs.length?xs[0].t:null,cur:c.cur,start:+c.bal||0};}
 function dkLog(){const n=nowS(),c=dkCfg(),rows=[],pip=pipOf(sym),pf=v=>(v>=0?'+':'−')+Math.abs(Math.round(v/pip))+' pip';
   Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.t>=n-2*86400).forEach(x=>{const v=['Lawan D1','','Searah D1'][d1Of(x.tags||[],x.d,x.tf)+1];
@@ -1953,7 +1958,7 @@ function dkTween(to,un){const el=$('dkBal'),from=dkBalShown??to,t0=performance.n
 // chart M5: dilukis setiap frame, harga dan skala bergerak lancar
 // trade aktif untuk Desk: TF dashboard dahulu, kalau tiada ambil trade terbuka terkini dari Log Signal (TF yang diikut)
 function dkActive(){if(R&&R.pos)return{tf,d:R.pos.dir,e:R.pos.entry,tp:R.pos.tp,sl:R.pos.sl,t:R.pos.t+(TF_SEC[tf]||0)};const c=dkCfg();
-  const x=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.tp!=null).sort((a,b)=>b.t-a.t)[0];return x?{tf:x.tf,d:x.d,e:x.entry,tp:x.tp,sl:x.sl,t:x.t+(TF_SEC[x.tf]||0)}:null;}
+  const n=nowS(),px=live??(R?R.C[R.C.length-1]:null),AGE={M5:6*3600,M15:12*3600,H1:2*86400};const x=Object.values(logDB).filter(x=>x.sym===sym&&c.tfs.includes(x.tf)&&x.res==='run'&&x.tp!=null&&n-x.t<(AGE[x.tf]||86400)&&(px==null||(x.d>0?px>x.sl&&px<x.tp:px<x.sl&&px>x.tp))).sort((a,b)=>b.t-a.t)[0];return x?{tf:x.tf,d:x.d,e:x.entry,tp:x.tp,sl:x.sl,t:x.t+(TF_SEC[x.tf]||0)}:null;}
 // chart M5: zoom 40 candle, zon trade (entry/TP/SL) gaya TradingView, harga bergerak lancar setiap frame
 const DK_N=40;
 function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=260;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
@@ -1961,7 +1966,7 @@ function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=
   if(bs.length>2){const tgt=live??bs[bs.length-1].c;dkDisp=dkDisp==null?tgt:dkDisp+(tgt-dkDisp)*0.18;const last=bs[bs.length-1],A=dkActive(),pl=!A&&R&&R.pend?R.pend.level:null;
     let lo=Math.min(...bs.map(b=>b.l)),hi=Math.max(...bs.map(b=>b.h));if(A){lo=Math.min(lo,A.sl,A.tp);hi=Math.max(hi,A.sl,A.tp);}if(pl!=null){lo=Math.min(lo,pl);hi=Math.max(hi,pl);}
     const pd=(hi-lo)*0.1||1;lo-=pd;hi+=pd;dkLo=dkLo==null?lo:dkLo+(lo-dkLo)*0.12;dkHi=dkHi==null?hi:dkHi+(hi-dkHi)*0.12;
-    const GW=66,W2=w-GW,top=10,bot=h-22,y=v=>bot-(v-dkLo)/((dkHi-dkLo)||1)*(bot-top),bw=W2/DK_N,xi=i=>(DK_N-bs.length+i)*bw+bw/2,c0=bs[0].t;
+    const GW=76,W2=w-GW,top=10,bot=h-22,y=v=>bot-(v-dkLo)/((dkHi-dkLo)||1)*(bot-top),bw=W2/DK_N,xi=i=>(DK_N-bs.length+i)*bw+bw/2,c0=bs[0].t;
     const ix=t=>{const i=Math.floor((t-c0)/300);return i>=0&&i<bs.length?i:null;};
     // grid + label harga kiri kecil
     g.strokeStyle='rgba(148,163,184,.08)';g.lineWidth=1;g.fillStyle='#64748b';g.font='9px system-ui';g.textAlign='left';
@@ -1975,7 +1980,7 @@ function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=
       const hl=(yy,c,dash)=>{g.setLineDash(dash?[5,4]:[]);g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.moveTo(x0,yy);g.lineTo(W2,yy);g.stroke();g.setLineDash([]);};
       hl(yt,'#22c55e',1);hl(ys,'#ef4444',1);hl(ye,'#d4af37',0);
       tags.push([yt,'TP '+fx(A.tp),'#15803d'],[ye,fx(A.e),'#a8851f'],[ys,'SL '+fx(A.sl),'#b91c1c']);}
-    else if(pl!=null){const yy=y(pl);g.setLineDash([5,4]);g.strokeStyle='#d4af37';g.beginPath();g.moveTo(0,yy);g.lineTo(W2,yy);g.stroke();g.setLineDash([]);tags.push([yy,'Tunggu '+fx(pl),'#a8851f']);}
+    else if(pl!=null){const yy=y(pl);g.setLineDash([5,4]);g.strokeStyle='#d4af37';g.beginPath();g.moveTo(0,yy);g.lineTo(W2,yy);g.stroke();g.setLineDash([]);tags.push([yy,'⏳'+fx(pl),'#a8851f']);}
     // candle
     bs.forEach((b,i)=>{const x=xi(i),lst=i===bs.length-1,c=lst?dkDisp:b.c,hh=lst?Math.max(b.h,c):b.h,ll=lst?Math.min(b.l,c):b.l,col=c>=b.o?'#22c55e':'#ef4444';
       g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.34,t,bw*.68,Math.max(1,bt-t));});
@@ -1991,14 +1996,14 @@ function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=
     const yp=y(dkDisp),up=dkDisp>=last.o;g.strokeStyle=up?'#22c55e':'#ef4444';g.setLineDash([2,2]);g.beginPath();g.moveTo(0,yp);g.lineTo(W2,yp);g.stroke();g.setLineDash([]);tags.push([yp,fx(dkDisp),up?'#16a34a':'#dc2626',1]);
     // tag kanan tanpa bertindih
     tags.sort((a,b)=>a[0]-b[0]);for(let k=1;k<tags.length;k++)if(tags[k][0]-tags[k-1][0]<16)tags[k][0]=tags[k-1][0]+16;const ov=tags.length?tags[tags.length-1][0]-(bot+6):0;if(ov>0)tags.forEach(t=>t[0]-=ov);
-    g.font='700 10px ui-monospace,Menlo,monospace';g.textAlign='left';tags.forEach(([yy,txt,bg,cur])=>{g.fillStyle=bg;g.fillRect(W2+2,yy-8,GW-2,16);g.fillStyle='#fff';g.fillText(txt.length>9?txt.replace(/^(TP|SL|Tunggu) /,'$1'):txt,W2+5,yy+3.5);});
+    g.font='700 10px ui-monospace,Menlo,monospace';g.textAlign='left';tags.forEach(([yy,txt,bg,cur])=>{g.fillStyle=bg;g.fillRect(W2+2,yy-8,GW-2,16);g.fillStyle='#fff';g.fillText(txt,W2+5,yy+3.5);});
     $('dkPx').textContent='live · '+fx(tgt);}
   else{g.fillStyle='#7f8aa3';g.font='12px system-ui';g.fillText('Memuatkan candle M5…',12,24);}
   dkRaf=requestAnimationFrame(dkDraw);}
-async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.bal;$('dkCur').value=c.cur;$('dkLot').value=c.lot;$('dkSpr').value=c.spr;document.querySelectorAll('.dkTf').forEach(b=>b.checked=c.tfs.includes(b.value));
+async function openDesk(){dkBuildRadar();const c=dkCfg();$('dkBalIn').value=c.bal;$('dkCur').value=c.cur;$('dkLot').value=c.lot;$('dkSpr').value=c.spr;$('dkFrom').value=c.from;document.querySelectorAll('.dkTf').forEach(b=>b.checked=c.tfs.includes(b.value));
   if(!store.get('desk',null))$('dkSet').open=true;renderDesk();if(!dkRaf)dkRaf=requestAnimationFrame(dkDraw);
   await Promise.all([dkLoadM1(),loadTools(true),loadUSD()]);renderDesk();clearInterval(dkTimer);dkTimer=setInterval(()=>{if($('viewDesk').hidden){clearInterval(dkTimer);return;}renderDesk();if(Date.now()%60000<2500)loadTools();},2500);}
-['dkBalIn','dkCur','dkLot','dkSpr'].forEach(id=>$(id).addEventListener('input',()=>{const c=dkCfg();c.bal=+$('dkBalIn').value||0;c.cur=$('dkCur').value;c.lot=+$('dkLot').value||0;c.spr=+$('dkSpr').value||0;store.set('desk',c);dkBalShown=null;renderDesk();}));
+['dkBalIn','dkCur','dkLot','dkSpr','dkFrom'].forEach(id=>$(id).addEventListener('input',()=>{const c=dkCfg();c.bal=+$('dkBalIn').value||0;c.cur=$('dkCur').value;c.lot=+$('dkLot').value||0;c.spr=+$('dkSpr').value||0;c.from=$('dkFrom').value||dkToday();store.set('desk',c);dkBalShown=null;renderDesk();}));
 document.querySelectorAll('.dkTf').forEach(b=>b.addEventListener('change',()=>{const c=dkCfg();c.tfs=[...document.querySelectorAll('.dkTf')].filter(x=>x.checked).map(x=>x.value);store.set('desk',c);renderDesk();}));
 {const v=store.get('view','dash');if(v!=='dash')setTimeout(()=>showView(v),50);}
 })();
