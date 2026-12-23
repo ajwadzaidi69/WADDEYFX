@@ -14,7 +14,7 @@ const SYMBOL = env('SZ_SYMBOL', 'frxXAUUSD');
 const TFLIST = env('SZ_TFS', 'M5,M15,M30,H1').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 if (env('SZ_METHOD', 'v53') !== 'custom' && !TFLIST.includes('M30')) TFLIST.splice(Math.max(0, TFLIST.indexOf('H1')), 0, 'M30');   // v50: M30 sentiasa ada
 const STATUS_TFS = TFLIST.slice();   // widget phone kekal dengan TF asal
-if (env('SZ_METHOD', 'v53') !== 'custom') TFLIST.splice(0, TFLIST.length, 'M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1');   // v53: notifikasi semua timeframe
+if (env('SZ_METHOD', 'v53') !== 'custom') TFLIST.splice(0, TFLIST.length, 'M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1');   // v53: notifikasi semua timeframe. W1 tiada: Deriv beri 53 candle sahaja, ujian menunjukkan signal palsu
 const OFFSET = parseFloat(env('BROKER_OFFSET', '0')) || 0;
 const CFG = {
   requireZone: env('SZ_REQUIRE_ZONE', 'false') === 'true',
