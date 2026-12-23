@@ -14,13 +14,15 @@ const dayOf = t => Math.floor((t + 8 * 3600) / 86400);   // hari ikut waktu Mala
 
 function run({ cap, scale, target = 0, slPct = 20, restart = false, label }) {
   let bal = cap, pos = [], li = 0, peak = 0, lastClose = -1e9, day = -1, dayStart = cap, dayDone = false;
-  const stat = { label, cap, scale, target, baskets: 0, bB: 0, bS: 0, win: 0, loss: 0, blown: 0, blownDays: [], days: {}, worstFloat: 0, slHits: 0, maxLots: 0 };
+  const stat = { label, cap, scale, target, baskets: 0, bB: 0, bS: 0, win: 0, loss: 0, blown: 0, blownDays: [], days: {}, worstFloat: 0, slHits: 0, maxLots: 0, gaps: 0 };
   let runStartDay = null;
   const lotNext = () => Math.max(0.01, Math.round(LOTS[li++ % LOTS.length] * scale * 100) / 100);
   const pnl = px => pos.reduce((s, p) => s + (px - p.e) * p.d * p.l * 100, 0);
   const closeAll = (px, why) => { const v = pnl(px); bal += v; stat.baskets++; if (v >= 0) stat.win++; else stat.loss++; if (why === 'sl') stat.slHits++; pos = []; peak = 0; return v; };
   for (let i = 1; i < M1.length; i++) {
     const b = M1[i], d0 = dayOf(b.t);
+    // lubang data (lebih 30 minit tanpa candle): tutup bakul pada harga terakhir sebelum lubang
+    if (pos.length && b.t - M1[i - 1].t > 1800) { closeAll(M1[i - 1].c, 'gap'); stat.gaps++; lastClose = M1[i - 1].t; }
     if (d0 !== day) { if (day >= 0) stat.days[day] = bal - dayStart; day = d0; dayStart = bal; dayDone = false; if (runStartDay == null) runStartDay = d0; }
     // laluan harga candle ini
     const pts = b.c >= b.o ? [b.o, b.l, b.h, b.c] : [b.o, b.h, b.l, b.c], path = [];
@@ -60,11 +62,11 @@ function finish(s, bal) {
   const med = act.length ? act[act.length >> 1] : 0;
   return { label: s.label, modal: s.cap, skala: s.scale, sasaran: s.target, akhir: Math.round(bal), hari: act.length, purataHari: act.length ? Math.round(act.reduce((a, v) => a + v, 0) / act.length) : 0, medianHari: Math.round(med),
     hariTerbaik: Math.round(act[act.length - 1] || 0), hariTerburuk: Math.round(act[0] || 0), hariCapaiSasaran: s.target ? act.filter(v => v >= s.target * 0.99).length : null,
-    bakul: s.baskets, bakulBUY: s.bB, bakulSELL: s.bS, menang: s.win, kalah: s.loss, kenaHadRugi: s.slHits, hangus: s.blown, hariSebelumHangus: s.blownDays, floatTerburukPct: Math.round(s.worstFloat * 1000) / 10, lotMaks: Math.round(s.maxLots * 100) / 100 };
+    bakul: s.baskets, bakulBUY: s.bB, bakulSELL: s.bS, menang: s.win, kalah: s.loss, kenaHadRugi: s.slHits, hangus: s.blown, hariSebelumHangus: s.blownDays, floatTerburukPct: Math.round(s.worstFloat * 1000) / 10, lotMaks: Math.round(s.maxLots * 100) / 100, tutupLubang: s.gaps };
 }
 const out = [];
 console.log('M1', M1.length, new Date(M1[0].t * 1000).toISOString().slice(0, 10), new Date(M1[M1.length - 1].t * 1000).toISOString().slice(0, 10));
-out.push(run({ cap: 4000, scale: 1, label: 'A: 4000, lot asal (macam ujian kamu)' }));
-out.push(run({ cap: 1000, scale: 0.25, label: 'B: 1000 USC, risiko sama' }));
+out.push(run({ cap: 4000, scale: 1, restart: true, label: 'A: 4000, lot asal (macam ujian kamu), isi semula bila hangus' }));
+out.push(run({ cap: 1000, scale: 0.25, restart: true, label: 'B: 1000 USC, risiko sama, isi semula bila hangus' }));
 for (const sc of [1, 2, 5, 10]) out.push(run({ cap: 1000, scale: sc, target: 1000, restart: true, label: `C: 1000 USC, sasaran 1000/hari, lot x${sc} (isi semula 1000 bila hangus)` }));
-out.forEach(o => console.log('S', JSON.stringify(o)));
+out.forEach(o => { o.hariSebelumHangus = o.hariSebelumHangus.length ? { bil: o.hariSebelumHangus.length, purata: +(o.hariSebelumHangus.reduce((a, v) => a + v, 0) / o.hariSebelumHangus.length).toFixed(1), maks: Math.max(...o.hariSebelumHangus) } : null; console.log('S', JSON.stringify(o)); });

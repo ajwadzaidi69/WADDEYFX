@@ -7,13 +7,13 @@ start = end - dt.timedelta(days=int(sys.argv[1]) if len(sys.argv) > 1 else 370)
 
 def day(d):
     u = URL.format(y=d.year, m=d.month - 1, d=d.day)
-    for i in range(5):
+    for i in range(8):
         try:
             raw = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
             break
         except Exception as e:
             if '404' in str(e): return d, []
-            time.sleep(1 + i)
+            time.sleep(2 + 2 * i)
     else:
         return d, None
     if not raw: return d, []
@@ -28,11 +28,16 @@ def day(d):
 
 days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
 days = [d for d in days if d.weekday() != 5]
-allc, miss = [], 0
-with cf.ThreadPoolExecutor(16) as ex:
+allc, miss, done = [], 0, set()
+with cf.ThreadPoolExecutor(6) as ex:
     for d, c in ex.map(day, days):
         if c is None: miss += 1; continue
-        allc.extend(c)
+        done.add(d); allc.extend(c)
+# cuba semula hari yang gagal, satu demi satu
+retry = [d for d in days if d not in done]
+for d in retry:
+    _, c = day(d)
+    if c is not None: allc.extend(c); miss -= 1
 allc.sort(key=lambda x: x[0])
 print('hari', len(days), 'gagal', miss, 'M1', len(allc), 'dari', dt.datetime.utcfromtimestamp(allc[0][0]), 'hingga', dt.datetime.utcfromtimestamp(allc[-1][0]), flush=True)
 json.dump(allc, gzip.open('m1.json.gz', 'wt'))
