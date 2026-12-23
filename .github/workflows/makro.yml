@@ -1,0 +1,37 @@
+name: Waddey Data Makro
+
+on:
+  schedule:
+    - cron: '41 1,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: waddey-makro
+  cancel-in-progress: true
+
+jobs:
+  makro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil real yield dan COT emas
+        run: node notifier/sz-makro.js
+      - name: Simpan jika berubah
+        run: |
+          if [ -n "$(git status --porcelain signalzone/makro.json)" ]; then
+            git config user.name "waddey-bot"
+            git config user.email "waddey-bot@users.noreply.github.com"
+            git add signalzone/makro.json
+            git commit -m "Kemas kini data makro"
+            git pull --rebase
+            git push
+          else
+            echo "Tiada perubahan"
+          fi
