@@ -754,7 +754,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.1 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1226,6 +1226,7 @@ function zoneCard(p,st){const d=p.dir,px=live??R.C[R.C.length-1],key=p.t+'|'+p.e
    ${I.near?`<div class="warn" style="margin-top:8px">⚠️ TP1 terlalu dekat: spread $0.25 makan ${Math.round(I.cost)}% daripada untung TP1.</div>`:''}
    <div class="help" style="margin-top:8px">${t1&&p.tp2!=null?'✅ TP1 dah kena. Kiraan sistem: tutup separuh, baki tunggu TP2 atau SL. ':''}${I.T?`Rekod ujian ${tf} 2010–2026: kena TP1 ${I.T.hit}%, tamat untung ${I.T.win}%, PF ${I.T.pf}${I.T.pf<1?' (rugi selepas spread, guna sebagai rujukan)':''}${I.T.n<200?` · hanya ${I.T.n} trade`:''}.`:''}</div>`;}
 function renderZbar(){const el=$('zbar');if(!el||!R)return;const p=R.pos,px=live??R.C[R.C.length-1];
+  if(R.thin){el.className='zbar';el.innerHTML=`<b>${tf}</b><span class="k">Untuk lihat arah sahaja. Sumber data beri ${R.thin} candle ${tf}, terlalu sedikit untuk signal yang boleh dipercayai.</span>`;return;}
   if(!p||!p.zone){const l=lastTrade(R);el.className='zbar';el.innerHTML=`<b>${tf}</b><span class="k">Tiada trade aktif${l?` · terakhir ${l.d>0?'BUY':'SELL'} ${l.res?(l.res==='tp'?'untung ✅':'rugi ❌'):''}`:''}. Tunggu signal seterusnya.</span>`;return;}
   const w=outSL(p,px),I=zInfo(p,tf),pp=(px-p.entry)*p.dir/pipOf(sym),t1=p.hit1||liveT1===p.t+'|'+p.entry,c=(k,v,cl)=>`<span><i>${k}</i><b class="${cl||''}">${v}</b></span>`;el.className='zbar '+(p.dir>0?'b':'s');
   el.innerHTML=`<em>${p.dir>0?'BUY':'SELL'}${p.star?' ⭐':''}</em>${c('Entry',fx(p.entry))}${c('TP1'+(t1?' ✅':''),fx(p.tp1),'bull')}${p.tp2!=null?c('TP2',fx(p.tp2),'bull'):''}${c('SL',fx(p.sl),'bear')}${c('Peluang TP1',I.txt)}${c('Sekarang',(pp>=0?'+':'−')+Math.abs(Math.round(pp))+' pip',pp>=0?'bull':'bear')}${w?'<span class="zw">⏳ Luar SL, tunggu candle tutup</span>':I.near?'<span class="zw">⚠️ TP1 terlalu dekat</span>':''}`;}
@@ -1284,6 +1285,7 @@ let logDB=store.get('log',{});const LOGTF=400,LIVE_FROM=1798041600;   // had 400
 // v29.1: padam log lama (kaedah v27/v28) sekali sahaja supaya log hanya mengandungi signal v29. Salinan lama disimpan dalam wsz_logBak28
 if(store.get('logVer',0)>=29&&store.get('logVer',0)<53){try{localStorage.setItem('wsz_logBak52',JSON.stringify(logDB));logDB={};store.set('log',{});store.set('logVer',53);}catch(e){}}   // v53: log kaedah lama disimpan dalam wsz_logBak52
 if(store.get('logVer',0)<29){try{const b=JSON.stringify(logDB);if(b.length>2)localStorage.setItem('wsz_logBak28',b);}catch(e){}logDB={};store.set('log',{});store.set('logVer',53);}
+if(Object.values(logDB).some(x=>x.tf==='W1')){Object.keys(logDB).forEach(k=>{if(logDB[k].tf==='W1')delete logDB[k];});store.set('log',logDB);}   // v53.1: signal W1 dari data pendek tidak sah
 function logUpsert(r,tfk){const o=outcomes(r);let added=0;
   o.forEach(x=>{const key=sym+'|'+tfk+'|'+x.t;const old=logDB[key];
     const rec={sym,symN:symName(),tf:tfk,t:x.t,d:x.d,entry:x.entry,sl:x.sl,tp:x.tp,tags:x.tags,res:x.res,r:x.r,exitT:x.exitT,exit:x.exit,hits:x.hits,h1:!!x.h1,tp1:x.tp1,rr:cfg.rr};
@@ -1949,12 +1951,13 @@ function allTfHtml(){let n=0;const idle=[];const px=live??(R?R.C[R.C.length-1]:n
   return{html:rows.join(''),n};}
 function renderAllTf(){renderPlan();const o=allTfHtml();$('allTf').innerHTML=o.html;$('atfCount').textContent=o.n?o.n+' aktif':'tiada';$('atfCount').className='pill '+(o.n?'b':'n');
   if(!$('viewSimple').hidden){$('sAllTf').innerHTML=o.html;$('satfCount').textContent=$('atfCount').textContent;$('satfCount').className=$('atfCount').className;}}
+function thin(r,n){if(n<200){r.thin=n;r.marks=[];r.pos=null;r.pend=null;r.blocks=[];}return r;}   // sejarah terlalu pendek (W1: Deriv beri setahun sahaja): tiada signal, sebab ujian menunjukkan signal palsu
 function lastSigOf(r){const x=[...r.marks].reverse().find(m=>m.type==='buy'||m.type==='sell');return x?{d:x.type==='buy'?1:-1,t:x.t}:null;}
 const htfM={};async function htfC(k){const key=sym+HTF[k],o=htfM[key];if(o&&(Date.now()-o.at<120000||nowS()<o.a[o.a.length-1].t+TFS[HTF[k]]))return o.a;const a=await htfFor(k).catch(()=>null);if(a)htfM[key]={at:Date.now(),a};return a||(o&&o.a)||null;}   // TF besar: skor AI perlukan arah TF besar untuk setiap TF
 async function loadMTF(force){if(!force&&Date.now()-mtfAt<120000)return;mtfAt=Date.now();
   const sy0=sym,bias=await d1Bias().catch(()=>null);for(const k of Object.keys(TFS)){if(k===tf)continue;const cs0=sym+JSON.stringify(cfg),od=mtfData[k];if(od&&od.cs===cs0&&nowS()<od.nx)continue;   // tiada candle baru tutup: guna kiraan sedia ada (jimat had permintaan Deriv)
     try{const c=await tfCandles(k,1600);if(sym!==sy0)return;const n=nowS();const cb=c.filter(b=>b.t+TFS[k]<=n+1);
-    const r=WaddeySZ.compute(cb,cfgOf(k,{htf:await htfC(k),bias:biasFor(k,bias)}),1500);logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now(),cs:cs0,nx:cb[cb.length-1].t+2*TFS[k],r};}catch(e){}}
+    const r=thin(WaddeySZ.compute(cb,cfgOf(k,{htf:await htfC(k),bias:biasFor(k,bias)}),1500),cb.length);logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now(),cs:cs0,nx:cb[cb.length-1].t+2*TFS[k],r};}catch(e){}}
   if(R){render();renderBars();}if(!$('viewLog').hidden)renderLog();}
 
 // ---------- notifikasi (bila app dibuka)
@@ -1980,10 +1983,10 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     const got=await tfCandles(myTf,1600);
     if(tf!==myTf||sym!==mySym){pendingRefresh=true;return;}   // TF/simbol bertukar semasa memuatkan: buang data lama, muat semula
     all=got;const n=nowS();bars=all.filter(b=>b.t+TFS[tf]<=n+1);barsTf=tf;barsSym=sym;
-    if(bars.length<80)throw new Error('data tak cukup');
+    if(bars.length<30)throw new Error('data tak cukup');
     const htf=await htfDirs().catch(()=>null);   // sentiasa ambil: perlu untuk gred setup BBMA
     const bias=await d1Bias().catch(()=>null);
-    R=WaddeySZ.compute(bars,cfgOf(tf,{htf,bias:biasFor(tf,bias)}),1500);
+    R=thin(WaddeySZ.compute(bars,cfgOf(tf,{htf,bias:biasFor(tf,bias)}),1500),bars.length);
     cs.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));
     const z=all[all.length-1];cur={time:z.t,open:z.o,high:z.h,low:z.l,close:z.c};
     lastDataAt=Date.now();if(liveHit&&!(R.pos&&liveHit.key===(R.pos.t+'|'+R.pos.entry)))liveHit=null;
@@ -2215,7 +2218,7 @@ function dkDraw(){dkRaf=0;if($('viewDesk').hidden)return;const cv=$('dkCv'),dpr=
     bs.forEach((b,i)=>{const x=xi(i),lst=i===bs.length-1,c=lst?dkDisp:b.c,hh=lst?Math.max(b.h,c):b.h,ll=lst?Math.min(b.l,c):b.l,col=c>=b.o?'#22c55e':'#ef4444';
       g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x,y(hh));g.lineTo(x,y(ll));g.stroke();g.fillStyle=col;const t=y(Math.max(b.o,c)),bt=y(Math.min(b.o,c));g.fillRect(x-bw*.34,t,bw*.68,Math.max(1,bt-t));});
     // tanda signal M5 sahaja (sama TF dengan chart): anak panah masuk, bulatan keluar
-    const used=[];const free=(x,yy)=>{while(used.some(q=>Math.abs(q[0]-x)<12&&Math.abs(q[1]-yy)<12))yy+=yy<h/2?12:-12;used.push([x,yy]);return yy;};
+    const used=[];const free=(x,yy)=>{const s=yy<h/2?12:-12;for(let n=0;n<20&&used.some(q=>Math.abs(q[0]-x)<12&&Math.abs(q[1]-yy)<12);n++)yy+=s;used.push([x,yy]);return yy;};   // satu arah dan berhad: dahulu boleh berpusing tanpa henti
     Object.values(logDB).filter(x=>x.sym===sym&&x.tf==='M5').forEach(x=>{const ie=ix(x.t+300);
       if(ie!=null){const b=bs[ie],cx=xi(ie),up=x.d>0,col=up?'#22c55e':'#ef4444';let yy=up?y(b.l)+10:y(b.h)-10;yy=free(cx,yy);
         g.fillStyle=col;g.beginPath();if(up){g.moveTo(cx,yy-6);g.lineTo(cx-5,yy+3);g.lineTo(cx+5,yy+3);}else{g.moveTo(cx,yy+6);g.lineTo(cx-5,yy-3);g.lineTo(cx+5,yy-3);}g.fill();
