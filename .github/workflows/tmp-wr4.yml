@@ -1,24 +1,14 @@
 name: tmp uji ketahanan
 on: { push: { branches: [tmp-wr4] } }
+permissions: { contents: read, actions: read }
 jobs:
-  data:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { p: [0,1,2,3,4,5,6,7,8,9,10,11,12] } }
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 tmp/duka_part.py ${{ matrix.p }}
-      - uses: actions/upload-artifact@v4
-        with: { name: "part${{ matrix.p }}", path: "part${{ matrix.p }}.json" }
   sim:
-    needs: data
-    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: parts, merge-multiple: true }
-      - run: node --max-old-space-size=6000 tmp/basket-sim.js
+        with: { path: parts, merge-multiple: true, run-id: 51251239204, github-token: "${{ github.token }}" }
+      - run: node --max-old-space-size=6000 tmp/basket-sim2.js
