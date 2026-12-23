@@ -324,6 +324,10 @@ select,button,input{border-color:rgba(255,255,255,.09)}
 /* v49: DXY + EMAS satu kad, harga satu baris */
 .mktcard:not(:has(>div:not([hidden]))){display:none}
 .mktcard>#goldCard:not([hidden]){border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+/* v53.4: gambaran besar emas (real yield + COT) */
+.mktcard>#makroCard:not([hidden]){border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#makroBox.open .usdp{display:grid}#makroBox .usdp{grid-template-columns:1fr 1fr}
+.cotbar{display:flex;height:6px;border-radius:5px;overflow:hidden;margin-top:9px;background:#64748b}.cotbar i{display:block;background:var(--bull)}.cotbar i+i{background:var(--bear)}
+.mknote{display:none;font-size:11px;line-height:1.45;margin-top:7px}#makroBox.open .mknote{display:block}
 .dside>.mktcard{order:1}.mktcard{padding:10px 12px!important}.mktcard>div{padding:0!important}
 @media (max-width:1099px){
  .pricebar{display:flex!important;align-items:center;gap:12px;padding:10px 14px!important}
@@ -478,7 +482,8 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
 
   <!-- KEKUATAN USD (v41: ringkas, bawah harga live) -->
   <div class="card mktcard"><div id="usdCard" hidden><div id="usdBox"></div></div>
-  <div id="goldCard" hidden><div id="goldBox"></div></div></div>
+  <div id="goldCard" hidden><div id="goldBox"></div></div>
+  <div id="makroCard" hidden><div id="makroBox"></div></div></div>
 
   <!-- RINGKASAN (v35): keputusan + signal aktif + zon dalam satu kotak -->
   <div class="card" id="sumCard">
@@ -758,7 +763,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.3 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.4 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1700,6 +1705,21 @@ function renderGold(){const el=$('goldBox');if(!el)return;const ok=gold&&gold.sy
     <div><span>Tinggi 5h</span><b>${fp(g.h5)}</b></div><div><span>Rendah 5h</span><b>${fp(g.l5)}</b></div><div><span>Dalam julat 5h</span><b>${Math.round(g.pos5)}%</b></div>
     ${g.ag24!=null?`<div><span>Perak 24j</span><b style="color:${g.ag24>0?'var(--bull)':g.ag24<0?'var(--bear)':''}">${f(g.ag24)}</b></div>`:''}</div>`;}
 renderGold();
+// v53.4: GAMBARAN BESAR EMAS: real yield AS 10 tahun + COT. Ujian 2012-2026 (757 minggu): menerangkan gerakan semasa (r -0.43), TIDAK meramal minggu depan (r ~0). Jangan guna dalam signal.
+let makro=store.get('makro',null);
+async function loadMakro(){try{const r=await fetch('makro.json',{cache:'no-store'});if(r.ok){const m=await r.json();if(m&&(m.yield||m.cot)){makro=m;store.set('makro',m);}}}catch(e){}renderMakro();}
+function renderMakro(){const el=$('makroBox');if(!el)return;const ok=makro&&/XAU/.test(sym);$('makroCard').hidden=!ok;if(!ok){el.innerHTML='';return;}
+  const y=makro.yield,c=makro.cot,sg=(v,n)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n),dt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('ms-MY',{day:'numeric',month:'short',timeZone:'UTC'}),
+    age=d=>(Date.now()-Date.parse(d+'T00:00:00Z'))/864e5,yo=y&&age(y.d)<=8,co=c&&age(c.d)<=15,k=v=>v>0?'+'+Math.round(v).toLocaleString('en-US'):v<0?'−'+Math.abs(Math.round(v)).toLocaleString('en-US'):'0';
+  const lv=!yo?0:y.c20>=.1?1:y.c20<=-.1?-1:0,lab=!yo?'DATA LAMA':['YIELD TURUN','YIELD MENDATAR','YIELD NAIK'][lv+1],msg=!yo?'Real yield belum dikemas kini':lv>0?'Biasanya menekan emas':lv<0?'Biasanya menyokong emas':'Kesan pada emas neutral';
+  const bp=c?c.l/(c.l+c.s)*100:0,ps=c?(c.pct>=90?'sesak BUY':c.pct<=10?'paling sedikit BUY':'biasa'):'';
+  el.innerHTML=`<div class="um1"><span class="k">MAKRO</span><b class="uml" style="color:var(--gold2)">${lab}</b><span style="flex:1"></span>${y?`<b class="umv">${y.v.toFixed(2)}%</b><span class="k">${dt(y.d)}</span>`:''}</div>
+   <div class="um2">${y?`<span>5h <b>${sg(y.c5,2)}</b></span><span>20h <b>${sg(y.c20,2)}</b></span>`:''}${c?`<span>COT BUY <b>${bp.toFixed(0)}%</b> (${ps})</span>`:''}<span class="sp"></span><a href="#" onclick="this.closest('#makroBox').classList.toggle('open');return false">Butiran ▾</a></div>
+   ${c?`<div class="cotbar" role="img" aria-label="COT: BUY ${bp.toFixed(0)}%, SELL ${(100-bp).toFixed(0)}%"><i style="width:${bp}%"></i><i style="flex:1"></i></div>`:''}
+   <div class="um3 k">${msg} · bukan signal</div>
+   ${c?`<div class="usdp"><div><span>BUY</span><b>${c.l.toLocaleString('en-US')}</b></div><div><span>SELL</span><b>${c.s.toLocaleString('en-US')}</b></div><div><span>BUY minggu ini</span><b>${k(c.dl)}</b></div><div><span>SELL minggu ini</span><b>${k(c.ds)}</b></div><div><span>Aras 3 tahun</span><b>${c.pct}%</b></div><div><span>Laporan COT</span><b>${dt(c.d)}${co?'':' · lama'}</b></div></div>`:''}
+   <div class="mknote k">Yield ialah hasil bon AS 10 tahun selepas inflasi; 5h dan 20h ialah perubahan dalam hari dagangan. COT ialah kontrak spekulator besar, terbit mingguan; mereka memang selalu lebih BUY, jadi lihat aras 3 tahun (0% paling rendah, 100% paling tinggi). Ujian 2012–2026: yield membantu menerangkan gerakan emas semasa, tetapi kedua-duanya tidak meramal minggu depan.</div>`;}
+renderMakro();loadMakro();setInterval(loadMakro,60*60000);
 
 // v42: kad Bacaan AI dilipat secara asal (tekan tajuk untuk buka)
 (()=>{const c=$('aiCard');if(!c)return;const set=o=>{c.classList.toggle('fold',!o);store.set('aiOpen',o?1:0);};set(!!store.get('aiOpen',0));$('aiHead').onclick=()=>set(c.classList.contains('fold'));})();
@@ -2036,7 +2056,7 @@ setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTick
   const ss=session();$('sess').innerHTML=`Sesi <b class="${ss[2]==='b'?'bull':'mut'}">${ss[0]}</b>`;},1000);
 setInterval(()=>{if(!busy&&(!ws||ws.readyState!==1))refresh();},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-$('sym').onchange=async()=>{sym=$('sym').value;store.set('sym',sym);if(tickSub){try{await send({forget:tickSub})}catch(e){}tickSub=null;}cur=null;live=null;lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;refresh(true);};
+$('sym').onchange=async()=>{sym=$('sym').value;setTimeout(renderMakro,0);store.set('sym',sym);if(tickSub){try{await send({forget:tickSub})}catch(e){}tickSub=null;}cur=null;live=null;lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;refresh(true);};
 
 // ---------- setting
 const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah v53)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE BBMA (kaedah v50 lama)'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['zoneTP','TP di zon lawan (kurang 3 pip) dan SL sah bila candle tutup','b'],['rr','Risk:Reward (hanya bila TP di zon lawan ditutup)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
