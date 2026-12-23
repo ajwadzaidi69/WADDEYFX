@@ -404,6 +404,10 @@ html.lg nav.bnav::after{animation-delay:4.5s}
 html.lg .seg button,html.lg .sumtabs button,html.lg .tabbar,html.lg .st,html.lg .pill,html.lg .jbtn,html.lg .tog button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 html.lg .seg button.on{background:linear-gradient(180deg,#f3d27a,#c99a2e)!important;color:#1a1305!important;border-color:rgba(255,236,170,.7)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(212,175,55,.35)}
 html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+/* v53.3: gaya kaca menimpa position:fixed chart penuh, lalu halaman terkunci tanpa chart jadi penuh */
+html body.fsOn .card.chartcard.fs.fs.fs{position:fixed!important;inset:0;z-index:60;background:#0d1017!important;border:0!important;box-shadow:none!important;height:100vh!important;height:100dvh!important;
+  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px)!important}
+html body.fsOn .chartcard.fs #chartWrap{min-height:0}
 @media (prefers-reduced-motion:reduce){html.lg body::before,html.lg header::after,html.lg nav.bnav::after{animation:none}}
 </style>
 </head>
@@ -754,7 +758,7 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.1 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.3 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
