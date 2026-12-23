@@ -1,14 +1,13 @@
 name: tmp uji ketahanan
 on: { push: { branches: [tmp-wr4] } }
-permissions: { contents: read, actions: read }
 jobs:
-  sim:
+  tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { p: [0,1,2,3,4,5,6,7,8,9,10,11,12] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { path: parts, merge-multiple: true, run-id: 51251239204, github-token: "${{ github.token }}" }
-      - run: node --max-old-space-size=6000 tmp/basket-sim3.js
+      - run: python3 tmp/tick_week.py ${{ matrix.p }}
+      - run: node --max-old-space-size=6000 tmp/tick-sim.js ${{ matrix.p }}
