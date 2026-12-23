@@ -15,7 +15,7 @@ for (const b of M1) { e5 = e5 == null ? b.c : b.c * a5 + e5 * (1 - a5); e13 = e1
 const nearNews = t => newsT.some(n => Math.abs(n - t) <= 1800);
 const dayOf = t => Math.floor((t + 8 * 3600) / 86400);   // hari ikut waktu Malaysia
 
-function run({ from = 1, to = 1e12, cap, scale, target = 0, slPct = 20, slAbs = 0, restart = false, label, mode = 'lama', minit = false, flip = false, sz = null, main = null, rev = false }) {
+function run({ from = 1, to = 1e12, cap, scale, target = 0, slPct = 20, slAbs = 0, restart = false, label, mode = 'lama', D = null, hold = null, barSec = 60, rev = false, minit = false, flip = false, sz = null }) {
   let dep = cap, dead = false, targetDays = 0, bal = cap, pos = [], li = 0, peak = 0, lastClose = -1e9, day = -1, dayStart = cap, dayDone = false;
   const stat = { label, cap, scale, target, baskets: 0, bB: 0, bS: 0, win: 0, loss: 0, blown: 0, blownDays: [], days: {}, worstFloat: 0, slHits: 0, maxLots: 0, gaps: 0 };
   let runStartDay = null;
@@ -30,14 +30,15 @@ function run({ from = 1, to = 1e12, cap, scale, target = 0, slPct = 20, slAbs = 
     if (pos.length && b.t - M1[i - 1].t > 1800) { closeAll(M1[i - 1].c, 'gap'); stat.gaps++; lastClose = M1[i - 1].t; }
     if (d0 !== day) { if (day >= 0) stat.days[day] = bal - dayStart; day = d0; dayStart = bal; dayDone = false; if (runStartDay == null) runStartDay = d0; }
     // laluan harga candle ini
-    const pts = b.c >= b.o ? [b.o, b.l, b.h, b.c] : [b.o, b.h, b.l, b.c], path = [];
+    const pts = (b.c >= b.o) !== rev ? [b.o, b.l, b.h, b.c] : [b.o, b.h, b.l, b.c], path = [];
     for (let k = 0; k < 3; k++) { const a = pts[k], z = pts[k + 1], n = Math.max(1, Math.round(Math.abs(z - a) / 0.1)); for (let s = 1; s <= n; s++) path.push(a + (z - a) * s / n); }
     // dot bertukar arah: tutup bakul pada harga buka candle baru
     if (flip && pos.length && (E5[i - 1] > E13[i - 1] ? 1 : -1) !== pos[0].d) { closeAll(b.o, 'flip'); lastClose = -1e9; }
+    if (hold && pos.length && hold[i - 1] !== pos[0].d) { closeAll(b.o, 'flip'); lastClose = -1e9; }
     // mula bakul pada awal candle (arah dari candle tertutup sebelumnya)
-    if (!pos.length && !dayDone && (mode === 'dot' || b.t - lastClose >= 30)) {
-      const p = M1[i - 1], dir = (rev ? -1 : 1) * (E5[i - 1] > E13[i - 1] ? 1 : E5[i - 1] < E13[i - 1] ? -1 : 0);
-      const ok = mode === 'dot' ? dir !== 0 && (!main || main[i - 1] === dir) && (!sz || sz[i - 1] === dir) : dir > 0 ? p.c > p.o && p.c >= E5[i - 1] : dir < 0 ? p.c < p.o && p.c <= E5[i - 1] : false;
+    if (!pos.length && !dayDone && (!minit || barSec === 60 || Math.floor(M1[i - 1].t / barSec) !== Math.floor(b.t / barSec)) && (mode === 'dot' || b.t - lastClose >= 30)) {
+      const p = M1[i - 1], dir = D ? D[i - 1] : E5[i - 1] > E13[i - 1] ? 1 : E5[i - 1] < E13[i - 1] ? -1 : 0;
+      const ok = mode === 'dot' ? dir !== 0 && (!sz || sz[i - 1] === dir) : dir > 0 ? p.c > p.o && p.c >= E5[i - 1] : dir < 0 ? p.c < p.o && p.c <= E5[i - 1] : false;
       if (ok && !nearNews(b.t)) { li = 0; for (let k = 0; k < 3; k++) pos.push({ d: dir, e: b.o + dir * SPREAD, l: lotNext() }); if (dir > 0) stat.bB++; else stat.bS++; }
     }
     for (const px of path) {
@@ -55,7 +56,7 @@ function run({ from = 1, to = 1e12, cap, scale, target = 0, slPct = 20, slAbs = 
       if (pos.length < 10) { const last = pos[pos.length - 1], mv = (px - (last.e - last.d * SPREAD)) * last.d / PIP;
         if (mv <= -3 || mv >= 3) pos.push({ d: last.d, e: px + last.d * SPREAD, l: lotNext() }); }
     }
-    if (minit && pos.length) closeAll(b.c, 'minit');   // tutup di hujung setiap candle M1
+    if (minit && pos.length && (i + 1 >= M1.length || Math.floor(M1[i + 1].t / barSec) !== Math.floor(b.t / barSec))) closeAll(b.c, 'minit');   // tutup di hujung setiap candle M1
     if (target > 0 && !dayDone && bal - dayStart >= target && !pos.length) { dayDone = true; targetDays++; }
   }
   if (pos.length) closeAll(M1[Math.min(to, M1.length) - 1].c, 'end');
@@ -64,27 +65,26 @@ function run({ from = 1, to = 1e12, cap, scale, target = 0, slPct = 20, slAbs = 
     bakul: stat.baskets, BUY: stat.bB, SELL: stat.bS, winPct: +(100 * stat.win / Math.max(1, stat.baskets)).toFixed(1), kenaSL: stat.slHits, purataSebakul: +((bal - dep) / Math.max(1, stat.baskets)).toFixed(2), tutupLubang: stat.gaps, dead };
 }
 
-require('../signalzone/sz-engine.js'); const SZ = globalThis.WaddeySZ;
-// posisi Signal Zone v50 M5 yang diketahui pada penutup setiap candle M1 (tiada intai masa depan)
-const TFS = { M5: 300, H1: 3600, D1: 86400 }, data = {};
-for (const k in TFS) { const o = []; let c = null; for (const b of M1) { const t = b.t - b.t % TFS[k]; if (!c || c.t !== t) { c = { t, o: b.o, h: b.h, l: b.l, c: b.c }; o.push(c); } else { c.h = Math.max(c.h, b.h); c.l = Math.min(c.l, b.l); c.c = b.c; } } data[k] = o; }
-let e = null; const bias = data.D1.map(b => { e = e == null ? b.c : b.c * 2 / 51 + e * 49 / 51; return { t: b.t + 86400, d: b.c > e ? 1 : b.c < e ? -1 : 0 }; });
-let x5 = null, x13 = null; const htf = data.H1.map(b => { x5 = x5 == null ? b.c : b.c * a5 + x5 * (1 - a5); x13 = x13 == null ? b.c : b.c * a13 + x13 * (1 - a13); return { t: b.t + 3600, d: x5 > x13 ? 1 : -1 }; });
-const cfg = Object.assign({}, SZ.DEF, { requireZone: false, requireBBMA: false, requireHTF: false, asiaFilter: false, sessLN: false, roomFilter: true, bbwFilter: false, slStruct: false, beR: 0, pullback: true, pbDeep: true, pbBars: 6, pbBad: 'mid', extFilter: false, lateConfirm: 2, reEntry: true, reGap: 2, reMinBars: 2, entrySrc: 'ema_re', minGrade: 1, requireBias: false, newsFilter: true, newsT, rr: 1, slMult: 0.3, tfSec: 300, htf, bias });
-const R = SZ.compute(data.M5, cfg, data.M5.length), ev = [];
-R.marks.forEach(m => { if (m.type === 'buy' || m.type === 'sell') ev.push([m.t + 300, m.type === 'buy' ? 1 : -1]); else if (['tp', 'sl', 'be', 'inv'].includes(m.type)) ev.push([m.t + 300, 0]); });
-let q = 0, cur = 0; const SZP = M1.map(b => { while (q < ev.length && ev[q][0] <= b.t + 60) cur = ev[q++][1]; return cur; });
 const show = o => console.log('S', JSON.stringify(o));
-show({ m1: M1.length, dari: new Date(M1[0].t * 1000), hingga: new Date(M1[M1.length - 1].t * 1000), hari: new Set(M1.map(b => dayOf(b.t))).size, minitAdaSignalM5: SZP.filter(v => v).length });
-
-const emaS = (C, n) => { const k = 2 / (n + 1); let e = C[0]; return C.map(v => e = v * k + e * (1 - k)); };
-const C1 = M1.map(b => b.c), e11 = emaS(C1, 11), e50 = emaS(C1, 50);
-const s11 = e11.map((v, i) => i ? Math.sign(v - e11[i - 1]) : 0), s50 = e50.map((v, i) => i ? Math.sign(v - e50[i - 1]) : 0);
-const C5 = data.M5.map(b => b.c), f5 = emaS(C5, 5), f13 = emaS(C5, 13), f11 = emaS(C5, 11);
-let z = -1; const m5tr = [], m5s11 = []; for (const b of M1) { while (z + 1 < data.M5.length && data.M5[z + 1].t + 300 <= b.t + 60) z++; m5tr.push(z < 0 ? 0 : Math.sign(f5[z] - f13[z])); m5s11.push(z < 1 ? 0 : Math.sign(f11[z] - f11[z - 1])); }
-const V = { 'EMA11 M1 + sah 5/13': { mode: 'dot', main: s11 }, 'EMA11 M5 + sah 5/13 M1': { mode: 'dot', main: m5s11 }, 'EMA50 M1 + sah 5/13': { mode: 'dot', main: s50 }, 'trend M5 + sah 5/13 M1': { mode: 'dot', main: m5tr }, 'dot TERBALIK (kawalan)': { mode: 'dot', rev: true } };
-for (const k of Object.keys(V)) if (!V[k].rev) V[k + ', tutup setiap minit'] = { ...V[k], minit: true };
-for (const k in V) for (const sp of [0, 0.25]) { SPREAD = sp; show(run({ ...V[k], cap: 1e8, scale: 1, slAbs: 800, label: 'TETAP spread ' + sp * 10 + ' | ' + k })); }
-SPREAD = 0.25;
-for (const k in V) { const o = run({ ...V[k], cap: 4000, scale: 1, restart: true, label: 'MODAL 4000 | ' + k }), w = []; for (let a = 1; a + 13000 < M1.length; a += 13800) w.push(run({ ...V[k], from: a, to: a + 13800, cap: 4000, scale: 1, label: 'w' }));
-  show({ label: o.label, bersih: o.bersih, hangus: o.hangus, purataHariHidup: o.purataHariHidup, winPct: o.winPct, bakul: o.bakul, duaMingguUntung: w.filter(x => x.bersih > 0).length + '/' + w.length }); }
+// peraturan: EMA(n) menaik/menurun + candle tutup di atas/bawah garisan + EMA5/13 setuju. Candle TERTUTUP sahaja.
+function rule(sec, len) {
+  const bars = []; let c = null; M1.forEach((b, i) => { const t = b.t - b.t % sec; if (!c || c.t !== t) { c = { t, o: b.o, c: b.c, i0: i, i1: i }; bars.push(c); } else { c.c = b.c; c.i1 = i; } });
+  let e = null, f = null, s = null, pe = null; const dirB = [], side = [];
+  bars.forEach(b => { pe = e; const u = (p, n) => p == null ? b.c : p + (b.c - p) * 2 / (n + 1); e = u(e, len); f = u(f, 5); s = u(s, 13);
+    side.push(b.c > e ? 1 : -1); dirB.push(pe != null && e > pe && b.c > e && f > s ? 1 : pe != null && e < pe && b.c < e && f < s ? -1 : 0); });
+  const D = new Int8Array(M1.length), hold = new Int8Array(M1.length); let k = 0;
+  M1.forEach((b, i) => { while (k < bars.length && bars[k].i1 <= i) k++; D[i] = k ? dirB[k - 1] : 0; hold[i] = k ? side[k - 1] : 0; });
+  // ketepatan arah: candle berikutnya, tanpa basket dan tanpa spread
+  let n = 0, ok = 0, sum = 0; for (let j = 1; j < bars.length; j++) { if (!dirB[j - 1] || bars[j].t - bars[j - 1].t !== sec) continue; const v = (bars[j].c - bars[j].o) * dirB[j - 1]; n++; if (v > 0) ok++; sum += v; }
+  return { D, hold, acc: { n, betulPct: +(100 * ok / n).toFixed(1), purataPip: +(sum / n / PIP).toFixed(3) } };
+}
+const big = { cap: 1e8, scale: 1, slAbs: 800, mode: 'dot' }, t90 = M1[M1.length - 1].t - 90 * 86400, i90 = M1.findIndex(b => b.t >= t90);
+const slim = o => ({ bersih: o.bersih, bakul: o.bakul, win: o.winPct, SL: o.kenaSL, sebakul: o.purataSebakul });
+for (const len of [11, 50]) for (const [tf, sec] of [['M1', 60], ['M5', 300]]) {
+  const { D, hold, acc } = rule(sec, len), nm = 'EMA' + len + ' ' + tf; show({ ARAH: nm, ...acc });
+  const X = { 'TP/SL bakul': { D }, 'tutup bila candle lintas EMA': { D, hold }, 'tutup setiap candle': { D, minit: true, barSec: sec } };
+  for (const x in X) { const o = { ...big, ...X[x] }; SPREAD = 0; const z = slim(run(o)); SPREAD = 0.25; const a = slim(run(o)), rv = slim(run({ ...o, rev: true })), old = slim(run({ ...o, to: i90 })), nw = slim(run({ ...o, from: i90 }));
+    show({ BASKET: nm + ' | ' + x, tanpaSpread: z, spread25: a, laluanTerbalik: rv, sebelum90hari: old, akhir90hari: nw });
+    for (const [cap, scale, target] of [[4000, 1, 0], [1000, 0.25, 0], [1000, 5, 1000]]) { const q = run({ mode: 'dot', ...X[x], cap, scale, target, restart: true }); show({ MODAL: cap, lot: scale, target, cara: nm + ' | ' + x, bersih: q.bersih, hangus: q.hangus, hidup: q.purataHariHidup, capai: q.hariCapaiSasaran, bakul: q.bakul, win: q.winPct }); }
+    const w = []; for (let p = 1; p + 13000 < M1.length; p += 13800) w.push(run({ mode: 'dot', ...X[x], from: p, to: p + 13800, cap: 4000, scale: 1 }).bersih); show({ duaMinggu: nm + ' | ' + x, n: w.length, untung: w.filter(v => v > 0).length, terbaik: Math.max(...w) }); }
+}
