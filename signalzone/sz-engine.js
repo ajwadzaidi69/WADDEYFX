@@ -23,8 +23,17 @@ const DEF = {
   adxMin: 0, volLo: 0, volHi: 0,   // ADX(14) minimum; ATR / purata ATR 100 candle mesti antara volLo..volHi (0 = tutup)
   pbDeep: false,   // pullback lebih dalam: tunggu harga sampai EMA13
   bias: null, requireBias: false,   // v29: bias D1 [{t: masa tutup candle D1, d: 1/-1}] (harga vs EMA50 D1). Label 'Searah D1' / 'Lawan D1'; requireBias = sekat signal lawan D1
+  zoneTP: false, pad: 0, dojiBody: 0.25, dojiLook: 10, collect: false,   // v53: TP di zon lawan (sentuh), SL sah bila candle TUTUP; pad = 3 pip (0 = ikut harga)
   asiaFilter: false, tfSec: 300   // asiaFilter: sembunyi signal BUY/SELL 00:00-07:00 UTC (08:00-15:00 MYT) untuk TF H1 ke bawah
 };
+
+// v53: skor AI (regresi logistik) kebarangkalian kena TP1 sebelum SL. Dilatih pada XAUUSD 2010-2026, tanpa volum.
+const SCORE = {"60":{"w":[0.72385,0.93633,-0.20047,0.06884,0.0215,-0.01238,-0.01508,0.00231,0.00327,0.01362,-0.0056,0.00294,-0.01303,-0.00316,0.01927],"mu":[0.64176,-0.00064,-0.03555,0.52009,0.48594,0.12268,-0.02112,0.54413,1.162,0.99538,0.02001,-0.08871,-0.11456,-0.00577],"sd":[1.29439,1.37907,0.56735,0.4996,0.23624,0.38061,0.15617,0.49805,0.57779,0.16917,0.71336,0.69487,0.99342,0.99987]},"300":{"w":[0.61242,1.13806,-0.10838,0.05285,0.00383,-0.01033,-0.00407,-0.00296,0.00706,-0.00271,-0.00478,0.03927,-0.01199,-0.00782,0.0211],"mu":[0.42117,0.90498,0.8209,0.56036,0.47677,0.1181,-0.01397,0.57998,1.15581,0.9683,0.03646,-0.05484,-0.12766,-0.01097],"sd":[1.32423,1.3489,0.51094,0.49634,0.23906,0.37076,0.12761,0.49356,0.58178,0.20595,0.70809,0.70304,0.99182,0.99983]},"900":{"w":[0.5576,1.05466,-0.23087,0.08621,-0.00589,-0.02892,0.01947,-0.00874,0.02948,0.04054,-0.01546,0.07701,-0.03951,-0.04337,0.02037],"mu":[0.32568,1.53966,1.42556,0.57308,0.48459,0.1113,-0.00976,0.58867,1.20584,0.96895,0.04837,-0.06574,-0.26512,-0.02262],"sd":[1.36559,1.33571,0.44444,0.49463,0.25296,0.39259,0.11332,0.49208,0.66517,0.18411,0.69129,0.71795,0.96421,0.99964]},"1800":{"w":[0.57785,1.17002,-0.19093,0.02821,0.03257,-0.08346,0.07549,-0.00635,-0.0006,0.01589,0.0132,0.08466,-0.05554,-0.0905,0.00562],"mu":[0.28472,1.95272,1.8129,0.58177,0.49633,0.10683,-0.00804,0.59031,1.24784,0.97306,0.08625,-0.08351,-0.19174,-0.05639],"sd":[1.37188,1.32354,0.40357,0.49327,0.26551,0.40628,0.10706,0.49178,0.71869,0.14733,0.68589,0.71774,0.98145,0.99841]},"3600":{"w":[0.6664,1.03966,-0.21429,0.03587,0.03946,-0.01772,0.00389,0.00342,0.02072,-0.00944,-0.01879,0.08614,-0.03438,-0.01393,0.04406],"mu":[0.35714,2.27675,2.19576,0.5683,0.50279,0.10692,-0.01197,0.57976,1.28116,0.98347,0.05429,-0.19473,-0.28022,-0.0901],"sd":[1.30163,1.28595,0.37899,0.49531,0.2706,0.39971,0.11486,0.4936,0.76725,0.12738,0.70582,0.67894,0.95994,0.99593]},"14400":{"w":[0.84428,0.792,-0.51731,0.13792,-0.0857,0.03088,-0.05448,0.07446,0.10613,0.01641,-0.0398,0.10743,-0.01516,0.0077,0.1422],"mu":[0.46865,2.90874,2.89823,0.62169,0.52475,0.12716,-0.00968,0.60232,1.33772,0.99493,-0.11909,-0.10684,-0.22402,-0.1685],"sd":[1.29232,1.28023,0.35409,0.48497,0.27712,0.38155,0.09793,0.48942,0.78225,0.11956,0.72303,0.67203,0.97459,0.9857]}};
+function scoreOf(tfSec, f) {
+  const m = SCORE[tfSec]; if (!m || !f.every(isFinite)) return null;
+  let z = m.w[0]; for (let i = 0; i < f.length; i++) z += m.w[i + 1] * (f[i] - m.mu[i]) / m.sd[i];
+  return 1 / (1 + Math.exp(-z));
+}
 
 function compute(bars, cfgIn, startBars) {
   const P = Object.assign({}, DEF, cfgIn || {});
@@ -67,6 +76,10 @@ function compute(bars, cfgIn, startBars) {
     E50[i] = i ? C[i] * ae + E50[i - 1] * (1 - ae) : C[i];
     BTr[i] = (MLF[i] > MD[i] && MLS[i] > MD[i] && C[i] > E50[i]) ? 1 : ((MHF[i] < MD[i] && MHS[i] < MD[i] && C[i] < E50[i]) ? -1 : 0);
   }
+
+  // RSI(8) & purata julat 100 candle untuk skor AI v53
+  const RS = new Float64Array(N), AR = new Float64Array(N);
+  if (P.zoneTP) { let g = 0, l = 0, ar = N ? H[0] - L[0] : 0; for (let i = 0; i < N; i++) { const x = i ? C[i] - C[i - 1] : 0; g += (Math.max(x, 0) - g) / 8; l += (Math.max(-x, 0) - l) / 8; RS[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); ar += ((H[i] - L[i]) - ar) * 2 / 101; AR[i] = ar; } }
 
   // ---- zon
   const Sup = [], Dem = [];
@@ -121,6 +134,7 @@ function compute(bars, cfgIn, startBars) {
   const htfDir = tClose => { if (!HT) return 0; while (hi0 + 1 < HT.length && HT[hi0 + 1].t <= tClose) hi0++; return HT[hi0].t <= tClose ? HT[hi0].d : 0; };
   const BS = P.bias && P.bias.length ? P.bias : null; let bi0 = 0;
   const biasDir = tClose => { if (!BS) return 0; while (bi0 + 1 < BS.length && BS[bi0 + 1].t <= tClose) bi0++; return BS[bi0].t <= tClose ? BS[bi0].d : 0; };
+  let zp = null, zHit = false; const COL = [];
   let lastFlags = {}; let pend = null, seqB = null, seqS = null;
   let crossK = -1e9, crossD = 0, crossUsed = true, lastReEnB = -1e9, lastReEnS = -1e9;
   const NW = P.newsFilter && P.newsT && P.newsT.length ? P.newsT.slice().sort((a, b) => a - b) : null;
@@ -136,10 +150,22 @@ function compute(bars, cfgIn, startBars) {
       for (let i = Dem.length - 1; i >= 0; i--) if (C[k] < Dem[i].bot) Dem.splice(i, 1);
     }
     let tpFinal = false, slHit = false, inv = false, invType = 0; const beAtExit = beDone;
+    let zEnd = null;
+    if (P.zoneTP && inPos) {
+      // sentuhan TP berlaku semasa candle; SL hanya dinilai pada harga tutup, jadi susunan sentiasa pasti
+      const d = posType, m = zp, t1 = d > 0 ? H[k] >= m.tp1 : L[k] <= m.tp1;
+      if (!m.hit && t1) { m.hit = true; m.g = m.tp2 == null ? m.tp1 : 0.5 * m.tp1; m.w = m.tp2 == null ? 0 : 0.5; if (m.tp2 != null) tpHit[0] = true; zHit = true; }
+      if (m.hit && m.w > 0 && (d > 0 ? H[k] >= m.tp2 : L[k] <= m.tp2)) { m.g += m.w * m.tp2; m.w = 0; m.full = true; }
+      if (m.w > 0 && (C[k] - sl) * d < 0) { m.g += m.w * C[k]; m.w = 0; m.sl = true; }
+      if (m.w === 0) { zEnd = { exit: m.g, part: !!(m.hit && m.sl), full: !!m.full, r: (m.g - entry) * d / posRisk }; tpFinal = m.hit; slHit = !m.hit; inPos = false; posType = 0; }
+    }
+    if (!P.zoneTP) {
     if (inPos && posType > 0) { if (H[k] >= tp) { tpFinal = true; inPos = false; posType = 0; } else if (L[k] <= sl) { slHit = true; inPos = false; posType = 0; } }
     if (inPos && posType < 0) { if (L[k] <= tp) { tpFinal = true; inPos = false; posType = 0; } else if (H[k] >= sl) { slHit = true; inPos = false; posType = 0; } }
+    }
     const newHits = [];
-    if (inPos) tpLv.forEach((lv, i) => { if (!tpHit[i] && ((posType > 0 && H[k] >= lv) || (posType < 0 && L[k] <= lv))) { tpHit[i] = true; newHits.push(i); } });
+    if (zHit) { if (inPos) newHits.push(0); zHit = false; }
+    if (inPos && !P.zoneTP) tpLv.forEach((lv, i) => { if (!tpHit[i] && ((posType > 0 && H[k] >= lv) || (posType < 0 && L[k] <= lv))) { tpHit[i] = true; newHits.push(i); } });
     // breakeven: berkuat kuasa mulai candle seterusnya
     if (inPos && P.beR > 0 && !beDone && posRisk > 0 && ((posType > 0 && H[k] >= entry + P.beR * posRisk) || (posType < 0 && L[k] <= entry - P.beR * posRisk))) { sl = entry; beDone = true; }
 
@@ -269,6 +295,26 @@ function compute(bars, cfgIn, startBars) {
       return { e, sl: e - d * r0, tp: t0, risk: r0 };
     };
     let opened = null;
+    // ---- v53: pelan zon. TP1/TP2 = tepi zon lawan pertama/kedua kurang pad; SL = SL signal / luar zon / luar doji dalam zon, tambah pad
+    const zonePlan = d => {
+      const e = C[k], a = A[k], pad = P.pad > 0 ? P.pad : e * 0.3 / 3600, opp = d > 0 ? Sup : Dem, own = d > 0 ? Dem : Sup;
+      const ds = opp.map(z => ((d > 0 ? z.bot : z.top) - e) * d).filter(x => x > 0).sort((x, y) => x - y);
+      if (!ds.length || ds[0] - pad <= 0) return null;
+      let s0 = d > 0 ? L[k] - a * P.slMult : H[k] + a * P.slMult, bd = 1e18, far = null;
+      own.forEach(z => { const nr = (e - (d > 0 ? z.top : z.bot)) * d, fr = (e - (d > 0 ? z.bot : z.top)) * d; if (fr > 0 && nr < bd) { bd = nr; far = d > 0 ? z.bot : z.top; } });
+      if (far != null && Math.max(bd, 0) <= 0.5 * a) s0 = d > 0 ? Math.min(s0, far) : Math.max(s0, far);
+      let doji = null;
+      for (let j = k; j > Math.max(0, k - P.dojiLook); j--) {
+        const rg = H[j] - L[j]; if (rg <= 0 || Math.abs(C[j] - O[j]) > P.dojiBody * rg) continue;
+        const x = d > 0 ? L[j] : H[j];
+        if ((e - x) * d > 0 && own.some(z => L[j] <= z.top && H[j] >= z.bot)) { doji = x; break; }
+      }
+      const slv = (doji != null ? doji : s0) - d * pad, risk = (e - slv) * d; if (risk <= 0) return null;
+      const t1 = e + d * (ds[0] - pad), t2 = ds.length > 1 && ds[1] > ds[0] ? e + d * (ds[1] - pad) : null, g1 = ds[0] - pad;
+      const hr = (T[k] + P.tfSec) / 3600 % 24 * Math.PI / 12, zT = d > 0 ? zBuy : zSell, cl = (x, m) => Math.max(-m, Math.min(m, x));
+      const f = [Math.log(risk / g1), Math.log(g1 / e * 3600), Math.log(a / e * 3600), doji != null ? 1 : 0, (RS[k] - 50) / 20 * d, cl((e - E50[k]) * d / a, 10) / 3, BTr[k] * d, zT ? 1 : 0, (H[k] - L[k]) / a, a / (AR[k] || a), Math.sin(hr), Math.cos(hr), hdK * d, bdK * d];
+      return { e, sl: slv, tp1: t1, tp2: t2, risk, doji: doji != null, htf: hdK === d, f, score: P.noScore ? null : scoreOf(P.tfSec, f), rr1: g1 / risk };
+    };
     const openPos = (d, pl, tags) => {
       if (inPos && posType === -d) { inv = true; invType = -d; inPos = false; }
       entry = pl.e; sl = pl.sl; tp = pl.tp; posRisk = pl.risk; beDone = false;
@@ -277,6 +323,21 @@ function compute(bars, cfgIn, startBars) {
     };
     const sigTags = d => { const t = []; const kd = d > 0 ? kindB : kindS; if (kd) t.push(kd); if (BS && bdK) t.push(bdK === d ? 'Searah D1' : 'Lawan D1'); if (d > 0) { if (zBuy) t.push('Demand ' + lastDemStr); if (BTr[k] === 1) t.push('BBMA naik'); } else { if (zSell) t.push('Supply ' + lastSupStr); if (BTr[k] === -1) t.push('BBMA turun'); } return t; };
 
+    if (P.zoneTP) {
+      for (const d of [1, -1]) {
+        if (!(d > 0 ? buy : sell)) continue;
+        const pl = zonePlan(d);
+        if (P.collect && pl) COL.push(Object.assign({ k, d }, pl));
+        fnP(k, d, 'lulus');
+        if (inPos) { fnP(k, d, 'sedia'); if (k >= N - 600) Blk.push({ k, d, why: posType === d ? 'Trade sama arah berjalan' : 'Trade lain masih berjalan' }); continue; }
+        if (!pl) { if (k >= N - 600) Blk.push({ k, d, why: 'Tiada zon untuk TP' }); continue; }
+        const tg = sigTags(d); if (pl.doji) tg.push('Doji zon'); if (pl.doji && pl.htf) tg.push('⭐ Terpilih');
+        entry = pl.e; sl = pl.sl; tp = pl.tp2 != null ? pl.tp2 : pl.tp1; posRisk = pl.risk; beDone = false;
+        tpLv = pl.tp2 != null ? [pl.tp1] : []; tpHit = [false]; zp = { tp1: pl.tp1, tp2: pl.tp2, hit: false, w: 1, g: 0, score: pl.score, star: pl.doji && pl.htf, doji: pl.doji, rr1: pl.rr1 };
+        inPos = true; posType = d; posBar = k; opened = { d, tags: tg }; posTags = tg; fnP(k, d, 'terus', pl.e);
+      }
+      buy = false; sell = false;
+    }
     // ---- entry pullback: isi order yang menunggu
     if (pend && P.noInv && inPos) pend = null;
     if (pend && !(inPos && posType === pend.d)) {
@@ -314,10 +375,10 @@ function compute(bars, cfgIn, startBars) {
     }
     const showBuy = !!opened && opened.d > 0, showSell = !!opened && opened.d < 0;
     if (newsBlk) Mk.push({ k, t: T[k], type: 'nblk', txt: 'Disekat berita' });
-    if (tpFinal) Mk.push({ k, t: T[k], type: 'tp', txt: 'TP' });
-    if (slHit) Mk.push(beAtExit ? { k, t: T[k], type: 'be', txt: 'BE' } : { k, t: T[k], type: 'sl', txt: 'SL' });
+    if (tpFinal) Mk.push(Object.assign({ k, t: T[k], type: 'tp', txt: zEnd ? (zEnd.full ? 'TP2' : 'TP1') : 'TP' }, zEnd || {}));
+    if (slHit) Mk.push(beAtExit ? { k, t: T[k], type: 'be', txt: 'BE' } : Object.assign({ k, t: T[k], type: 'sl', txt: 'SL' }, zEnd || {}));
     if (inv) Mk.push({ k, t: T[k], type: 'inv', txt: invType > 0 ? 'INV BUY' : 'INV SELL' });
-    if (opened) Mk.push({ k, t: T[k], type: opened.d > 0 ? 'buy' : 'sell', txt: opened.d > 0 ? 'BUY' : 'SELL', tags: opened.tags.slice(), price: entry, sl, tp });
+    if (opened) Mk.push({ k, t: T[k], type: opened.d > 0 ? 'buy' : 'sell', txt: opened.d > 0 ? 'BUY' : 'SELL', tags: opened.tags.slice(), price: entry, sl, tp, ...(P.zoneTP ? { tp1: zp.tp1, tp2: zp.tp2, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) });
     if (!showBuy && !showSell && inPos) newHits.forEach(i => Mk.push({ k, t: T[k], type: 'tpn', txt: 'TP' + (i + 1) }));
     if (last) lastFlags = { news: newsBlk, buy: showBuy, sell: showSell, tp: tpFinal, sl: slHit && !beAtExit, be: slHit && beAtExit, inv, supT, demT, supB, demB, bb: (lo.length ? 'BBMA BUY ' + lo.join(' ') + ' ' + star(gB) : '') + (hi.length ? ' BBMA SELL ' + hi.join(' ') + ' ' + star(gS) : '') };
   }
@@ -342,9 +403,9 @@ function compute(bars, cfgIn, startBars) {
   });
   return {
     ZDT, ZST, T, O, H, L, C, A, EF, ES, UP, MD, LO, MHF, MHS, MLF, MLS, E50, BTr, S,
-    sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, last: lastFlags, funnel: Fn,
+    sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, col: COL, last: lastFlags, funnel: Fn,
     blocks: (() => { const seen = new Set(); return Blk.filter(b => { const key = b.k + '|' + b.d; if (seen.has(key)) return false; seen.add(key); return true; }).map(b => ({ t: T[b.k], d: b.d, why: b.why })); })(),
-    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice() } : null,
+    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice(), ...(P.zoneTP ? { zone: true, tp1: zp.tp1, tp2: zp.tp2, hit1: zp.hit, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) } : null,
     pend: (pend && P.pbBars - (N - 1 - pend.k0) > 0) ? { dir: pend.d, level: pend.level, sl: pend.sl0, t: T[pend.k0], left: P.pbBars - (N - 1 - pend.k0), tags: pend.tags } : null,
     trend: EF[k] > ES[k] ? 1 : -1, bbma: BTr[k]
   };
