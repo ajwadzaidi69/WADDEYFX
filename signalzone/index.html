@@ -415,6 +415,8 @@ html.lg nav.bnav button.on{background:rgba(212,175,55,.16)!important;box-shadow:
 html body.fsOn .card.chartcard.fs.fs.fs{position:fixed!important;inset:0;z-index:60;background:#0d1017!important;border:0!important;box-shadow:none!important;height:100vh!important;height:100dvh!important;
   padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px)!important}
 html body.fsOn .chartcard.fs #chartWrap{min-height:0}
+/* v53.10: iPhone, app dipasang + halaman pendek: iOS mengira skrin kurang setinggi kawasan jam, lalu bar bawah terangkat */
+html{min-height:calc(100% + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){html.lg body::before,html.lg header::after,html.lg nav.bnav::after{animation:none}}
 </style>
 </head>
@@ -768,7 +770,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.9 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.10 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
