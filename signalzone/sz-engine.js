@@ -23,7 +23,7 @@ const DEF = {
   adxMin: 0, volLo: 0, volHi: 0,   // ADX(14) minimum; ATR / purata ATR 100 candle mesti antara volLo..volHi (0 = tutup)
   pbDeep: false,   // pullback lebih dalam: tunggu harga sampai EMA13
   bias: null, requireBias: false,   // v29: bias D1 [{t: masa tutup candle D1, d: 1/-1}] (harga vs EMA50 D1). Label 'Searah D1' / 'Lawan D1'; requireBias = sekat signal lawan D1
-  zoneTP: false, pad: 0, dojiBody: 0.25, dojiLook: 10, fixSL: 0, hardSL: 0 /* v53.6: SL tetap (jarak harga, sah bila candle tutup) dan SL keras (sentuh = keluar); 0 = ikut zon / tiada */, collect: false,   // v53: TP di zon lawan (sentuh), SL sah bila candle TUTUP; pad = 3 pip (0 = ikut harga)
+  zoneTP: false, pad: 0, dojiBody: 0.25, dojiLook: 10, fixSL: 0, hardSL: 0, fixTP: 0, tp2Zone: true, swingSL: false, swT: null, swSL: false, swTP: false, slTouch: false, slMin: 0, slMax: 0, slSkip: false /* had jarak SL swing (jarak harga): dekat = dijauhkan ke slMin, jauh = dihadkan ke slMax (slSkip: tiada signal) */ /* swing TF besar: [{t: masa sah, v, h: 1 high / -1 low}] ikut masa */ /* v53.13: TP1 tetap (jarak harga); TP2 = zon seterusnya selepas TP1; SL di swing low/high terakhir */, minTP: 0 /* v53.12: TP1 pada atau kurang jarak harga ini = tiada signal */ /* v53.6: SL tetap (jarak harga, sah bila candle tutup) dan SL keras (sentuh = keluar); 0 = ikut zon / tiada */, collect: false,   // v53: TP di zon lawan (sentuh), SL sah bila candle TUTUP; pad = 3 pip (0 = ikut harga)
   asiaFilter: false, tfSec: 300   // asiaFilter: sembunyi signal BUY/SELL 00:00-07:00 UTC (08:00-15:00 MYT) untuk TF H1 ke bawah
 };
 
@@ -125,7 +125,10 @@ function compute(bars, cfgIn, startBars) {
   // ---- gelung utama
   const S = Math.max(3, N - (startBars || 1500));
   const Mk = [], Blk = [], Fn = [];   // Fn: jejak funnel ejen (paparan sahaja, tidak mengubah signal)
-  const fnP = (k, d, st, v, sl) => { if (k >= N - 600) Fn.push(sl == null ? { t: T[k], d, st, v } : { t: T[k], d, st, v, sl }); };
+  // swing TF besar terakhir yang sudah sah pada masa signal dan berada di sebelah yang dikehendaki (side 1 = high di atas harga, -1 = low di bawah harga)
+  const swOf = (tm, px, side) => { const W = P.swT || []; let a = 0, b = W.length; while (a < b) { const m = (a + b) >> 1; if (W[m].t <= tm) a = m + 1; else b = m; } for (let i = a - 1; i >= 0; i--) if (W[i].h === side && (W[i].v - px) * side > 0) return W[i].v; return null; };
+  const NB = Math.max(600, Math.ceil(86400 / (P.tfSec || 86400)));   // sekatan dan jejak disimpan sekurang-kurangnya 24 jam (M1 = 1440 candle)
+  const fnP = (k, d, st, v, sl) => { if (k >= N - NB) Fn.push(sl == null ? { t: T[k], d, st, v } : { t: T[k], d, st, v, sl }); };
   let inPos = false, posType = 0, entry = 0, sl = 0, tp = 0, posBar = -1, tpLv = [], tpHit = [], posRisk = 0, beDone = false, posTags = [];
   const ZDT = new Uint8Array(N), ZST = new Uint8Array(N);   // candle menyentuh zon Demand / Supply
   let lastDemTouch = -1e9, lastSupTouch = -1e9, lastDemStr = '', lastSupStr = '', lastReB = -1e9, lastReS = -1e9, lastDemBot = 0, lastSupTop = 0;
@@ -160,7 +163,7 @@ function compute(bars, cfgIn, startBars) {
       if (!m.hit && t1) { m.hit = true; m.g = m.tp2 == null ? m.tp1 : 0.5 * m.tp1; m.w = m.tp2 == null ? 0 : 0.5; if (m.tp2 != null) tpHit[0] = true; zHit = true; }
       if (m.hit && m.w > 0 && (d > 0 ? H[k] >= m.tp2 : L[k] <= m.tp2)) { m.g += m.w * m.tp2; m.w = 0; m.full = true; }
       if (m.w > 0 && (C[k] - sl) * d < 0) { m.g += m.w * C[k]; m.w = 0; m.sl = true; }
-      if (m.w === 0) { zEnd = { exit: m.g, hx: !!m.hx, part: !!(m.hit && m.sl), full: !!m.full, r: (m.g - entry) * d / posRisk }; tpFinal = m.hit; slHit = !m.hit; inPos = false; posType = 0; }
+      if (m.w === 0) { zEnd = { exit: m.g, hx: !!m.hx && !P.slTouch, part: !!(m.hit && m.sl), full: !!m.full, r: (m.g - entry) * d / posRisk }; tpFinal = m.hit; slHit = !m.hit; inPos = false; posType = 0; }
     }
     if (!P.zoneTP) {
     if (inPos && posType > 0) { if (H[k] >= tp) { tpFinal = true; inPos = false; posType = 0; } else if (L[k] <= sl) { slHit = true; inPos = false; posType = 0; } }
@@ -262,7 +265,7 @@ function compute(bars, cfgIn, startBars) {
     if (P.sessLN && P.tfSec <= 3600) { const hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); if (hh < 7 || hh >= 17) { buy = false; sell = false; } }
     if (P.extFilter && ((H[k] - L[k]) > P.extCandleATR * A[k] || Math.abs(C[k] - E50[k]) > P.extEmaATR * A[k])) { buy = false; sell = false; }
     if (P.bbwFilter) { let sw = 0, nw = 0; for (let j = Math.max(1, k - 50); j < k; j++) { sw += UP[j] - LO[j]; nw++; } if (nw > 10 && w < 0.7 * (sw / nw)) { buy = false; sell = false; } }
-    if (k >= N - 600 && ((rawB && !buy) || (rawS && !sell))) {   // v48: sebab signal disekat (tidak mengubah signal)
+    if (k >= N - NB && ((rawB && !buy) || (rawS && !sell))) {   // v48: sebab signal disekat (tidak mengubah signal)
       const d0 = rawB ? 1 : -1, hh = new Date((T[k] + P.tfSec) * 1000).getUTCHours(); let why = 'Penapis lain';
       if (P.requireZone && !(d0 > 0 ? zBuy : zSell)) why = 'Bukan di zon';
       else if (P.requireBBMA && BTr[k] !== d0) why = 'Lawan trend BBMA';
@@ -292,8 +295,8 @@ function compute(bars, cfgIn, startBars) {
       const t0 = e + d * r0 * P.rr;
       // ruang ke TP: tiada zon lawan di antara entry dan TP, termasuk zon yang sudah mengandungi harga entry (v46: dibaiki)
       if (P.roomFilter) {
-        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Zon supply halang TP' }); return null; }
-        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) { if (ks >= N - 600) Blk.push({ k: ks, d, why: 'Zon demand halang TP' }); return null; }
+        if (d > 0 && Sup.some(z => z.top > e && z.bot < t0)) { if (ks >= N - NB) Blk.push({ k: ks, d, why: 'Zon supply halang TP' }); return null; }
+        if (d < 0 && Dem.some(z => z.bot < e && z.top > t0)) { if (ks >= N - NB) Blk.push({ k: ks, d, why: 'Zon demand halang TP' }); return null; }
       }
       return { e, sl: e - d * r0, tp: t0, risk: r0 };
     };
@@ -302,7 +305,10 @@ function compute(bars, cfgIn, startBars) {
     const zonePlan = d => {
       const e = C[k], a = A[k], pad = P.pad > 0 ? P.pad : e * 0.3 / 3600, opp = d > 0 ? Sup : Dem, own = d > 0 ? Dem : Sup;
       const ds = opp.map(z => ((d > 0 ? z.bot : z.top) - e) * d).filter(x => x > 0).sort((x, y) => x - y);
-      if (!ds.length || ds[0] - pad <= 0) return null;
+      const wS = P.swSL ? swOf(T[k] + P.tfSec, e, -d) : null, wT = P.swTP ? swOf(T[k] + P.tfSec, e, d) : null;
+      if ((P.swSL && wS == null) || (P.swTP && (wT == null || (wT - e) * d - pad <= 0))) return null;
+      const FT = P.fixTP > 0 || P.swTP, U = P.pad > 0 ? 1 : e / 3600;
+      if (!FT && (!ds.length || ds[0] - pad <= 0)) return null;
       let s0 = d > 0 ? L[k] - a * P.slMult : H[k] + a * P.slMult, bd = 1e18, far = null;
       own.forEach(z => { const nr = (e - (d > 0 ? z.top : z.bot)) * d, fr = (e - (d > 0 ? z.bot : z.top)) * d; if (fr > 0 && nr < bd) { bd = nr; far = d > 0 ? z.bot : z.top; } });
       if (far != null && Math.max(bd, 0) <= 0.5 * a) s0 = d > 0 ? Math.min(s0, far) : Math.max(s0, far);
@@ -312,11 +318,17 @@ function compute(bars, cfgIn, startBars) {
         const x = d > 0 ? L[j] : H[j];
         if ((e - x) * d > 0 && own.some(z => L[j] <= z.top && H[j] >= z.bot)) { doji = x; break; }
       }
-      const slv = P.fixSL > 0 ? e - d * P.fixSL : (doji != null ? doji : s0) - d * pad, hard = P.hardSL > 0 ? e - d * P.hardSL : null, risk = (e - slv) * d; if (risk <= 0) return null;
-      const t1 = e + d * (ds[0] - pad), t2 = ds.length > 1 && ds[1] > ds[0] ? e + d * (ds[1] - pad) : null, g1 = ds[0] - pad;
+      let sw = wS;
+      if (P.swingSL && sw == null) {   // swing terakhir yang sah (2 candle kiri, 2 kanan) di sebelah SL; tiada: hujung 20 candle
+        for (let j = k - 2; j > Math.max(2, k - 120) && sw == null; j--) { const X = d > 0 ? L : H, v = X[j]; if ((e - v) * d > 0 && [j - 2, j - 1, j + 1, j + 2].every(i => (X[i] - v) * d >= 0)) sw = v; }
+        if (sw == null) for (let j = Math.max(0, k - 19); j <= k; j++) { const v = d > 0 ? L[j] : H[j]; if (sw == null || (sw - v) * d > 0) sw = v; }
+      }
+      if (sw != null && (P.slMin > 0 || P.slMax > 0)) { const q = (e - sw) * d + pad, lo = P.slMin * U, hi = P.slMax > 0 ? P.slMax * U : Infinity; if (P.slSkip && (q < lo || q > hi)) return null; sw = e - d * (Math.min(hi, Math.max(lo, q)) - pad); }
+      const slv = sw != null ? sw - d * pad : P.fixSL > 0 ? e - d * P.fixSL * U : (doji != null ? doji : s0) - d * pad, hard = P.slTouch ? slv : P.hardSL > 0 ? e - d * P.hardSL * U : null, risk = (e - slv) * d; if (risk <= 0) return null;
+      const g1 = P.swTP ? (wT - e) * d - pad : FT ? P.fixTP * U : ds[0] - pad, z2 = FT ? (P.tp2Zone ? ds.find(x => x - pad > g1 + U) : null) : ds.length > 1 && ds[1] > ds[0] ? ds[1] : null, t1 = e + d * g1, t2 = z2 != null ? e + d * (z2 - pad) : null;
       const hr = (T[k] + P.tfSec) / 3600 % 24 * Math.PI / 12, zT = d > 0 ? zBuy : zSell, cl = (x, m) => Math.max(-m, Math.min(m, x));
       const f = [Math.log(risk / g1), Math.log(g1 / e * 3600), Math.log(a / e * 3600), doji != null ? 1 : 0, (RS[k] - 50) / 20 * d, cl((e - E50[k]) * d / a, 10) / 3, BTr[k] * d, zT ? 1 : 0, (H[k] - L[k]) / a, a / (AR[k] || a), Math.sin(hr), Math.cos(hr), hdK * d, bdK * d];
-      return { e, sl: slv, hard, tp1: t1, tp2: t2, risk, doji: doji != null, htf: hdK === d, f, score: P.noScore ? null : scoreOf(P.tfSec, f), rr1: g1 / risk };
+      return { e, fixed: FT, sl: slv, hard, tp1: t1, tp2: t2, risk, doji: doji != null, htf: hdK === d, f, score: P.noScore ? null : scoreOf(P.tfSec, f), rr1: g1 / risk };
     };
     const openPos = (d, pl, tags) => {
       if (inPos && posType === -d) { inv = true; invType = -d; inPos = false; }
@@ -332,11 +344,13 @@ function compute(bars, cfgIn, startBars) {
         const pl = zonePlan(d);
         if (P.collect && pl) COL.push(Object.assign({ k, d }, pl));
         fnP(k, d, 'lulus');
-        if (inPos) { fnP(k, d, 'sedia'); if (k >= N - 600) Blk.push({ k, d, why: posType === d ? 'Trade sama arah berjalan' : 'Trade lain masih berjalan' }); continue; }
-        if (!pl) { if (k >= N - 600) Blk.push({ k, d, why: 'Tiada zon untuk TP' }); continue; }
-        const tg = sigTags(d); if (pl.doji) tg.push('Doji zon'); if (pl.doji && pl.htf) tg.push('⭐ Terpilih');
+        if (inPos) { fnP(k, d, 'sedia'); if (k >= N - NB) Blk.push({ k, d, why: posType === d ? 'Trade sama arah berjalan' : 'Trade lain masih berjalan' }); continue; }
+        if (!pl) { if (k >= N - NB) Blk.push({ k, d, why: 'Tiada zon untuk TP' }); continue; }
+        if (P.minTP > 0 && Math.abs(pl.tp1 - pl.e) <= (P.pad > 0 ? P.minTP : pl.e * P.minTP / 3600)) { if (k >= N - NB) Blk.push({ k, d, why: 'TP terlalu dekat' }); continue; }
+        const tg = sigTags(d); if (pl.doji) tg.push('Doji zon'); if (pl.doji && pl.htf && !pl.fixed) tg.push('⭐ Terpilih');   // v53.13: dengan TP tetap, bintang tidak lagi lebih kerap kena TP1
+
         entry = pl.e; sl = pl.sl; tp = pl.tp2 != null ? pl.tp2 : pl.tp1; posRisk = pl.risk; beDone = false;
-        tpLv = pl.tp2 != null ? [pl.tp1] : []; tpHit = [false]; zp = { hard: pl.hard, tp1: pl.tp1, tp2: pl.tp2, hit: false, w: 1, g: 0, score: pl.score, star: pl.doji && pl.htf, doji: pl.doji, rr1: pl.rr1 };
+        tpLv = pl.tp2 != null ? [pl.tp1] : []; tpHit = [false]; zp = { hard: pl.hard, tp1: pl.tp1, tp2: pl.tp2, hit: false, w: 1, g: 0, score: pl.score, star: pl.doji && pl.htf && !pl.fixed, doji: pl.doji, rr1: pl.rr1 };
         inPos = true; posType = d; posBar = k; opened = { d, tags: tg }; posTags = tg; fnP(k, d, 'terus', pl.e);
       }
       buy = false; sell = false;
@@ -426,5 +440,31 @@ function setupMatch(m, mode) {
   }
 }
 const SRC_NAME = { ema: 'EMA 5/13', re: 'RE BBMA', csa_ext: 'CSA selepas EXT', ema_re: 'EMA + RE', lengkap: 'BBMA lengkap' };
-g.WaddeySZ = { compute, DEF, setupMatch, SRC_NAME };
+  // v53.13: swing high/low (2 candle kiri, 2 kanan) daripada candle yang sudah tutup; t = masa swing itu sah
+  function swings(b, sec) {
+    const r = [];
+    for (let j = 2; j < b.length - 2; j++) { const n = [b[j - 2], b[j - 1], b[j + 1], b[j + 2]], t = b[j + 2].t + sec; if (n.every(x => x.h <= b[j].h)) r.push({ t, v: b[j].h, h: 1 }); if (n.every(x => x.l >= b[j].l)) r.push({ t, v: b[j].l, h: -1 }); }
+    return r;
+  }
+  // v53.13: Tembus Swing D1. BUY bila candle M5 tutup atas swing high D1 terakhir dan H1 di atas EMA200 (SELL sebaliknya). SL 2 x ATR14 H1, TP sama jauh, keluar bila disentuh.
+  // Setiap swing dipakai sekali, satu trade pada satu masa. m5, h1, d1 = candle yang sudah tutup. Candle H1 sebelum m5 bermula dipakai untuk tahu swing yang sudah ditembus.
+  function swingBreak(m5, h1, d1) {
+    const Q = swings(d1, 86400), HT = [], HD = [], HA = [], trades = []; let em = null, at = null, q = 0, h = -1, pos = null; const L = { 1: null, '-1': null };
+    h1.forEach((b, i) => { const p = i ? h1[i - 1].c : b.c, tr = Math.max(b.h, p) - Math.min(b.l, p); em = em == null ? b.c : em + (b.c - em) * 2 / 201; at = at == null ? tr : at + (tr - at) / 14; HT.push(b.t + 3600); HD.push(b.c > em ? 1 : -1); HA.push(at); });
+    const lv = (t, o) => { while (q < Q.length && Q[q].t <= t) { const z = Q[q++]; L[z.h] = (z.v - o) * z.h > 0 ? z.v : null; } };
+    if (!m5.length) return { trades, pos, up: null, dn: null, trend: 0, atr: 0 };
+    for (const b of h1) { if (b.t + 3600 > m5[0].t) break; lv(b.t, b.o); for (const d of [1, -1]) if (L[d] != null && (b.c - L[d]) * d > 0) L[d] = null; }
+    for (const b of m5) {
+      lv(b.t, b.o); while (h + 1 < HT.length && HT[h + 1] <= b.t + 300) h++;
+      let ada = !!pos;
+      if (pos) { const d = pos.d, sl = d > 0 ? b.l <= pos.sl : b.h >= pos.sl, tp = d > 0 ? b.h >= pos.tp : b.l <= pos.tp; if (sl || tp) { pos.res = sl ? 'sl' : 'tp'; pos.px = sl ? (d > 0 ? Math.min(b.o, pos.sl) : Math.max(b.o, pos.sl)) : pos.tp; pos.x = b.t + 300; pos = null; } }
+      for (const d of [1, -1]) {
+        if (L[d] == null || (b.c - L[d]) * d <= 0) continue;
+        const v = L[d]; L[d] = null; if (ada || h < 250 || HD[h] !== d) continue;
+        const R = 2 * HA[h]; pos = { t: b.t + 300, d, e: b.c, sl: b.c - d * R, tp: b.c + d * R, v, res: null }; trades.push(pos); ada = true;
+      }
+    }
+    return { trades, pos, up: L[1], dn: L[-1], trend: h >= 0 ? HD[h] : 0, atr: h >= 0 ? HA[h] : 0 };
+  }
+g.WaddeySZ = { swings, swingBreak, compute, DEF, setupMatch, SRC_NAME };
 })(typeof window !== 'undefined' ? window : globalThis);
