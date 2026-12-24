@@ -768,7 +768,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.8 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.9 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -1440,6 +1440,15 @@ async function longHistory(tfk,target){if(tfk==='W1')return tfCandles('W1',Math.
     const c=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));if(!c.length)break;
     const first=out.length?out[0].t:Infinity;const add=c.filter(b=>b.t<first);if(!add.length)break;out=add.concat(out);end=add[0].t-1;}
   const n=nowS();return out.filter(b=>b.t+g<=n+1);}
+// v53.9: signal XAUUSD dikira semula untuk tempoh laporan MT5 (tab Akaun). Bebas daripada simbol dan TF yang sedang dibuka.
+window.akSignals=async function(k,from,prog){const G='frxXAUUSD',g=TFS[k],need=from-700*g*1.5,wait=ms=>new Promise(z=>setTimeout(z,ms));let out=[],end='latest',empty=0,fail=0;
+  for(let i=0;i<60;i++){let c;try{await ensure();const q=await send({ticks_history:G,end:String(end),style:'candles',granularity:g,count:5000});c=(q.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){if(++fail>4)throw e;await wait(1500*fail);continue;}
+    const first=out.length?out[0].t:Infinity,add=c.filter(b=>b.t<first);if(!add.length){if(++empty>3||!out.length)break;end=(end==='latest'?nowS():end)-2*86400;continue;}
+    empty=0;out=add.concat(out);end=add[0].t-1;if(prog)prog(Math.min(1,(nowS()-end)/(nowS()-need)));if(end<=need)break;await wait(120);}
+  const bars=out.filter(b=>b.t+g<=nowS()+1);if(bars.length<800)throw new Error('harga lama tidak mencukupi');
+  const h=HARD[k],r=WaddeySZ.compute(bars,Object.assign({},cfg,{fixSL:h?h[0]:0,hardSL:h?h[1]:0,tfSec:g,newsT:newsTimes(),pad:.3,noScore:true}),bars.length),sp=sprOf(G),so=sprOf(sym);
+  const sig=outcomes(r).filter(x=>x.t>=bars[Math.min(700,bars.length-1)].t).map(x=>{const rk=Math.abs(x.entry-x.sl),v=x.res==='run'?null:x.r*rk+(x.res==='tp'||x.res==='sl'?so:0)-sp;return[x.t+g,x.res==='run'?null:x.exitT+g,x.d,v];});
+  return{k,from:bars[Math.min(700,bars.length-1)].t,to:bars[bars.length-1].t+g,sig,bars};};
 async function htfFor(tfk){const h=HTF[tfk];if(!h||h===tfk)return null;const c=await tfCandles(h,1600),sec=TFS[h],n=nowS();
   const a5=2/(cfg.emaFast+1),a13=2/(cfg.emaSlow+1);let e5=null,e13=null;const arr=[];
   c.filter(b=>b.t+sec<=n+1).forEach(b=>{e5=e5==null?b.c:b.c*a5+e5*(1-a5);e13=e13==null?b.c:b.c*a13+e13*(1-a13);arr.push({t:b.t+sec,d:e5>e13?1:e5<e13?-1:0});});return arr;}
