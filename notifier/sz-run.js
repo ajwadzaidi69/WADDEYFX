@@ -285,7 +285,7 @@ async function main() {
         rad.zon = inD && !inS ? 1 : inS && !inD ? -1 : 0;
         rad.ruang = (R.blocks || []).some(b => /halang TP/.test(b.why) && b.t >= lastT - sec * 6) ? 0 : 1;
         const C = bars.map(b => b.c), n = C.length - 1, w = C.slice(-20), mu = w.reduce((a, v) => a + v, 0) / 20, sd = Math.sqrt(w.reduce((a, v) => a + (v - mu) ** 2, 0) / 20);
-        let g = 0, l = 0; for (let i = n - 7; i <= n; i++) { const d = C[i] - C[i - 1]; if (d > 0) g += d; else l -= d; } const rsi = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+        let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = C[i] - C[i - 1], q = i <= 8 ? 1 / 8 : null; if (q) { g += Math.max(d, 0) * q; l += Math.max(-d, 0) * q; } else { g = (g * 7 + Math.max(d, 0)) / 8; l = (l * 7 + Math.max(-d, 0)) / 8; } } const rsi = l === 0 ? 100 : 100 - 100 / (1 + g / l);
         rad.bb = C[n] < mu - 2 * sd && rsi <= 20 ? 1 : C[n] > mu + 2 * sd && rsi >= 80 ? -1 : 0;
       }
       if (tf === 'H1' && bars.length > 30) { const n = bars.length - 1, ch = k => (bars[n].c / bars[n - k].c - 1) * 100, sc = ch(24) * 0.7 + ch(4) * 0.3;
