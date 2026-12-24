@@ -70,7 +70,8 @@ main{max-width:960px;margin:0 auto;padding:12px 12px 0}
 /* chart */
 #chartWrap{position:relative;padding:0;overflow:hidden}
 /* v53.5: baki masa candle di sebelah candle terakhir (gaya MT5) */
-#cdT{position:absolute;left:0;top:0;z-index:4;pointer-events:none;font:600 10px/12px var(--mono);color:rgba(226,232,240,.72);white-space:nowrap;text-shadow:0 0 3px #0f131b,0 0 3px #0f131b,0 1px 2px #0f131b}#cdT[hidden]{display:none}
+#cdT{position:absolute;left:0;top:0;z-index:4;pointer-events:none;font:600 10px/12px var(--mono);color:rgba(226,232,240,.72);white-space:nowrap;text-shadow:0 0 3px #0f131b,0 0 3px #0f131b,0 1px 2px #0f131b}#arT{position:absolute;left:5px;top:4px;z-index:4;pointer-events:none;font:600 9px/11px var(--mono);color:rgba(203,213,225,.7);white-space:nowrap;text-shadow:0 0 3px #0f131b,0 0 3px #0f131b,0 1px 2px #0f131b;opacity:.85;transition:opacity .2s}#arT.mv{opacity:0}#arT[hidden]{display:none}#arT .n{color:#34d399}#arT .t{color:#f87171}#arT .l{color:#fbbf24}#arT small{display:block;font:500 8.5px/11px var(--mono);color:rgba(203,213,225,.6)}
+#cdT[hidden]{display:none}
 #chartWrap{background:#0f131b}#ovz{position:absolute;inset:0;pointer-events:none;z-index:0}#chart{position:absolute;inset:0;z-index:1}#ov{position:absolute;inset:0;pointer-events:none;z-index:3}
 .tog{display:flex;gap:6px;flex-wrap:wrap}.tog button{font-size:11.5px;padding:4px 9px;color:var(--mut)}.tog button.on{color:var(--tx);border-color:var(--gold)}
 .lay{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;margin-bottom:8px}.lay[hidden],.legend [hidden],.zbar[hidden],#sigPop[hidden]{display:none}.lay button{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:7px 10px;color:var(--mut);text-align:left}.lay button.on{color:var(--tx)}.lay i{flex:none;width:26px;height:15px;border-radius:9px;background:#334155;position:relative}.lay i:after{content:'';position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#94a3b8}.lay button.on i{background:#16a34a}.lay button.on i:after{left:13px;background:#fff}#sigPop{position:absolute;z-index:4;width:206px;padding:10px 12px;border-radius:10px;background:rgba(15,19,27,.96);border:1px solid rgba(148,163,184,.35);font-size:12px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.5)}#sigPop .row{display:flex;justify-content:space-between;gap:10px}#sigPop .x{position:absolute;right:4px;top:2px;border:0;background:none;color:var(--mut);padding:6px 9px;font-size:13px}.zbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 10px;margin-bottom:8px;border-radius:10px;background:#0f131b;border:1px solid var(--line);font-size:12.5px;font-variant-numeric:tabular-nums}.zbar em{font-style:normal;font-weight:800;font-size:12px;padding:2px 8px;border-radius:5px;background:#4ade80;color:#06210f}.zbar.s em{background:#ff4d5a;color:#fff}.zbar i{font-style:normal;color:var(--mut);font-size:11px;margin-right:5px}.zbar .zw{color:#fde68a}@media (max-width:640px){.zbar{gap:4px 10px;font-size:11.5px;padding:6px 8px;justify-content:space-between}.zbar i{font-size:10px;margin-right:3px}.zbar em{font-size:11px;padding:1px 6px}.zbar .zw{flex-basis:100%}}
@@ -544,9 +545,9 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
         <button data-more="1" aria-expanded="false">👁 Paparan chart ▾</button>
       </div><select id="setupF" hidden style="display:none"><option value="all">Setup: semua</option><option value="trend">Searah trend</option><option value="g2">★★ ke atas</option><option value="g3">★★★ sahaja</option><option value="len">Lengkap sahaja</option></select><select id="patF" hidden style="display:none"><option value="proven">Corak: terbukti sahaja</option><option value="zone">Corak: di zon sahaja</option><option value="loc">Corak: lokasi baik</option><option value="all">Corak: semua</option><option value="chart">Corak chart sahaja</option><option value="off">Corak: tutup</option></select>
     </div>
-    <div id="togMore" class="lay" hidden><button data-k="sig" role="switch"><span>Signal BUY/SELL</span><i></i></button><button data-k="hit" role="switch"><span>Tanda TP/SL</span><i></i></button><button data-k="cd" role="switch"><span>Masa candle tutup</span><i></i></button><button data-k="lines" role="switch"><span>Garis Entry/TP/SL</span><i></i></button><button data-k="dem" role="switch"><span>Zon Demand</span><i></i></button><button data-k="sup" role="switch"><span>Zon Supply</span><i></i></button><button data-k="ma" role="switch"><span>MA5/10</span><i></i></button><button data-k="ema" role="switch"><span>EMA 5/13</span><i></i></button><button data-k="e50" role="switch"><span>EMA 50</span><i></i></button><button data-k="bb" role="switch"><span>Bollinger Band</span><i></i></button><button data-k="rsi" role="switch"><span>Panel RSI</span><i></i></button><button data-k="lvl" role="switch"><span>PDH/PDL, Asia</span><i></i></button><button data-k="ses" role="switch"><span>Sesi</span><i></i></button><button data-k="news" role="switch"><span>Berita USD</span><i></i></button><button data-k="opp" role="switch"><span>Signal lawan △</span><i></i></button><button data-k="bar" role="switch"><span>Baris maklumat</span><i></i></button></div>
+    <div id="togMore" class="lay" hidden><button data-k="sig" role="switch"><span>Signal BUY/SELL</span><i></i></button><button data-k="hit" role="switch"><span>Tanda TP/SL</span><i></i></button><button data-k="cd" role="switch"><span>Masa candle tutup</span><i></i></button><button data-k="ar" role="switch"><span>Arah semasa (naik/turun)</span><i></i></button><button data-k="lines" role="switch"><span>Garis Entry/TP/SL</span><i></i></button><button data-k="dem" role="switch"><span>Zon Demand</span><i></i></button><button data-k="sup" role="switch"><span>Zon Supply</span><i></i></button><button data-k="ma" role="switch"><span>MA5/10</span><i></i></button><button data-k="ema" role="switch"><span>EMA 5/13</span><i></i></button><button data-k="e50" role="switch"><span>EMA 50</span><i></i></button><button data-k="bb" role="switch"><span>Bollinger Band</span><i></i></button><button data-k="rsi" role="switch"><span>Panel RSI</span><i></i></button><button data-k="lvl" role="switch"><span>PDH/PDL, Asia</span><i></i></button><button data-k="ses" role="switch"><span>Sesi</span><i></i></button><button data-k="news" role="switch"><span>Berita USD</span><i></i></button><button data-k="opp" role="switch"><span>Signal lawan △</span><i></i></button><button data-k="bar" role="switch"><span>Baris maklumat</span><i></i></button></div>
     <div id="zbar" class="zbar"></div>
-    <div class="card" id="chartWrap"><canvas id="ovz"></canvas><div id="chart"></div><canvas id="ov"></canvas><div id="cdT" hidden aria-hidden="true"></div><div id="sigPop" hidden></div></div>
+    <div class="card" id="chartWrap"><canvas id="ovz"></canvas><div id="chart"></div><canvas id="ov"></canvas><div id="cdT" hidden aria-hidden="true"></div><div id="arT" hidden></div><div id="sigPop" hidden></div></div>
     <div id="rsiWrap"><div id="rsiChart"></div><div id="rsiLeg"></div></div>
     <div class="legend">
       <span data-l="dem"><i class="sw" style="background:#60a5fa;height:9px"></i>Demand</span><span data-l="sup"><i class="sw" style="background:#fb923c;height:9px"></i>Supply</span><span data-l="ma"><i class="sw" style="background:#f87171"></i>MA5/10 High</span><span data-l="ma"><i class="sw" style="background:#2dd4bf"></i>MA5/10 Low</span><span data-l="ema"><i class="sw" style="background:#22c55e"></i>EMA 5</span><span data-l="ema"><i class="sw" style="background:#f59e0b"></i>EMA 13</span><span data-l="bb"><i class="sw" style="background:#3b82f6"></i>Bollinger Band</span><span data-l="e50"><i class="sw" style="background:#a855f7"></i>EMA 50</span><span data-l="lvl">PDH/PDL semalam · Asia H/L</span><span data-l="hit"><span style="color:#4ade80">●</span> TP kena · <span style="color:#ff4d5a">●</span> SL kena</span><span data-l="news"><span style="color:#f59e0b">┊ USD</span> berita · N signal disekat berita</span><span data-l="opp">△ signal lawan semasa trade berjalan</span><span>★ terpilih · label pudar = TP1 terlalu dekat · tekan label untuk butiran</span>
@@ -765,7 +766,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.6 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.7 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -811,7 +812,7 @@ if(store.get('cfgVer',0)<7){const old=store.get('cfg',{});store.set('cfg',Object
 if(store.get('cfgVer',0)<8){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,{rr:1.0,slMult:0.3}));store.set('cfgVer',8);}   // v50: pilihan B (SL 0.3 ATR, TP 1.0R) lulus ujian setahun dengan spread
 if(store.get('cfgVer',0)<9){const old=store.get('cfg',{});store.set('cfg',Object.assign({},old,METHOD));store.set('cfgVer',9);}   // v53: enjin zon
 if(!store.get('tfMig',0)){store.set('tfMig',1);if(store.get('tf','M15')==='M5')store.set('tf','M15');}
-let sym=store.get('sym','frxXAUUSD'),tf=store.get('tf','M15'),cfg=Object.assign({},DASH_DEF,store.get('cfg',{})),show=Object.assign({rsi:true,ema:true,bb:true,ma:false,e50:true,zone:true,setup:true,setupF:'all',patF:'proven',lvl:true,ses:true},store.get('show',{}));if(show.lvl===undefined)show.lvl=true;if(show.ses===undefined)show.ses=true;if(show.cd===undefined)show.cd=true;
+let sym=store.get('sym','frxXAUUSD'),tf=store.get('tf','M15'),cfg=Object.assign({},DASH_DEF,store.get('cfg',{})),show=Object.assign({rsi:true,ema:true,bb:true,ma:false,e50:true,zone:true,setup:true,setupF:'all',patF:'proven',lvl:true,ses:true},store.get('show',{}));if(show.lvl===undefined)show.lvl=true;if(show.ses===undefined)show.ses=true;if(show.cd===undefined)show.cd=true;if(show.ar===undefined)show.ar=true;
 if(!store.get('patMig',0)){store.set('patMig',1);if(show.patF==='loc')show.patF='proven';}
 if(!store.get('v25show',0)){store.set('v25show',1);Object.assign(show,{ema:false,bb:true,ma:true,e50:true,zone:true});store.set('show',show);}   // v25: chart = zon + BBMA + signal
 if(!store.get('v53lay',0)){store.set('v53lay',1);Object.assign(show,{ema:false,bb:false,ma:false,e50:false,zone:true,rsi:true,lvl:false,ses:false,sig:true,hit:true,lines:true,dem:true,sup:true,news:false,opp:false,bar:true});store.set('show',show);}   // v53: chart bersih
@@ -885,7 +886,7 @@ function cdPos(){const el=$('cdT');let x=null,y=null,w=0;
     if(lx!=null&&py!=null&&lx>0&&lx<pr&&py>4&&py<H-4){x=Math.round(Math.min(lx+bs/2+7,pr-w-2));const ok=q=>q>=1&&q+12<=H-1&&!ovLab.some(b=>x<b[2]+2&&x+w>b[0]-2&&q<b[3]+1&&q+12>b[1]-1);
       y=[3,-15,5,-17,7,-19,9,-21,11,-23,13,-25,16,-28,20,-32,26,-38,34,-46].map(q=>py+q).map(Math.round).find(ok);if(y==null)y=Math.round(Math.min(py+3,H-13));}}
   const g=x==null?'':x+','+y+','+cdTxt;if(g===cdSig)return;cdSig=g;el.hidden=x==null;if(x!=null){el.textContent=cdTxt;el.style.transform=`translate(${x}px,${y}px)`;}}
-let ovSig='';(function ovSync(){try{if(!document.hidden)cdPos();}catch(e){}try{if(!document.hidden&&R&&R.C.length){const p=R.C[R.C.length-1],g=cs.priceToCoordinate(p)+'|'+cs.priceToCoordinate(p*1.001);if(g!==ovSig){ovSig=g;drawOv();}}}catch(e){}requestAnimationFrame(ovSync);})();
+let ovSig='';(function ovSync(){try{if(!document.hidden)cdPos();}catch(e){}try{const e=$('arT');if(!e.hidden&&!arCur())e.hidden=true;}catch(e){}try{if(!document.hidden&&R&&R.C.length){const p=R.C[R.C.length-1],g=cs.priceToCoordinate(p)+'|'+cs.priceToCoordinate(p*1.001);if(g!==ovSig){ovSig=g;drawOv();}}}catch(e){}requestAnimationFrame(ovSync);})();
 // ---------- panel RSI (v30): RSI(8) Close, aras 10/20/80/90; MA(11) & MA(1) Simple atas Close dengan skala sendiri (sama seperti tetingkap MT5)
 const rsiC=LightweightCharts.createChart($('rsiChart'),{localization:{locale:'en-GB'},layout:{background:{color:'#0f131b'},textColor:'#aab1c2',fontSize:10},grid:{vertLines:{visible:false},horzLines:{visible:false}},
   timeScale:{visible:false,rightOffset:14},rightPriceScale:{borderColor:'#252b38',minimumWidth:70,scaleMargins:{top:.18,bottom:.05}},leftPriceScale:{visible:false},
@@ -921,8 +922,26 @@ chart.subscribeCrosshairMove(p=>{if(!rsiD)return;if(!p||p.time==null){rsiLegend(
 try{new ResizeObserver(()=>sizeRsi()).observe($('rsiWrap'));}catch(e){}
 function xOf(t){const ts=chart.timeScale();const x=ts.timeToCoordinate(t);if(x!=null)return x;if(!all.length)return null;
   const lt=all[all.length-1].t,lc=ts.timeToCoordinate(lt);if(lc==null)return null;return lc+(t-lt)/TFS[tf]*ts.options().barSpacing;}
-function drawOv(){const W=ov.clientWidth,H=ov.clientHeight;ctx.clearRect(0,0,W,H);cz.clearRect(0,0,W,H);ovLab=[];if(!R)return;let psw=62;try{psw=chart.priceScale('right').width()||62;}catch(e){}const pr=W-psw-2;
-  if(show.ses||show.news)drawSess(pr,H);if(show.lvl)drawLvls(pr);drawSig(pr,H);if(show.lines)drawTrade(pr);if((show.patF||'loc')!=='off')drawPats(pr);
+// v53.7: arah semasa. Bertukar bila harga TUTUP berpatah 1.5 ATR dari puncak/dasar tutup; "mula lemah" bila sudah berpatah 0.8 ATR.
+// Keadaan sekarang, bukan ramalan: ujian M5 2021-2026 menunjukkan arah selepas pertukaran ~48%.
+const arMemo=new WeakMap(),arNew={};
+function arPut(k,r){const key=sym+'|'+k,o=arNew[key],t=r.T[r.T.length-1];if(!o||t>=o.T[o.T.length-1])arNew[key]=r;}   // kiraan terbaru setiap TF, dari chart atau semakan TF lain
+const arCur=()=>show.ar&&R&&R.key===sym+'|'+tf?arahOf(R):null;
+function arahOf(r){if(!r||!r.C||r.C.length<30)return null;let m=arMemo.get(r);if(m)return m;const C=r.C,A=r.A,n=C.length,st=new Int8Array(n);let d=1,x=C[0],at=0;
+  for(let i=1;i<n;i++){const a=A[i]||0;if((C[i]-x)*d>=0)x=C[i];else if(a&&(x-C[i])*d>1.5*a){d=-d;x=C[i];at=i;}st[i]=a&&(x-C[i])*d>.8*a?2*d:d;}
+  m={st,d,weak:Math.abs(st[n-1])===2,n:n-1-at,flip:x-d*1.5*A[n-1]};arMemo.set(r,m);return m;}
+function drawArah(){const el=$('arT'),m=arCur();el.hidden=!m;if(!m)return;const cl=o=>o.weak?'l':o.d>0?'n':'t',ar=o=>o.d>0?'▲':'▼';
+  const o=['M5','M15','H1','H4'].map(k=>{const u=arNew[sym+'|'+k],q=k===tf?m:arahOf(u);if(!q)return'';const old=k!==tf&&nowS()>u.T[u.T.length-1]+2*TFS[k]+20&&mktOpenAt()<=nowS();return old?`${k} …`:`${k} <span class="${cl(q)}">${ar(q)}</span>`;}).filter(Boolean).join('  ');
+  const h=`<span class="${cl(m)}">${ar(m)} ${m.d>0?'NAIK':'TURUN'}${m.weak?' (lemah)':''}</span> ${m.n} candle · tukar ${m.d>0?'bawah':'atas'} ${fx(m.flip)}<small>${o}</small>`;
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}}
+// label hilang sekejap semasa chart disentuh, dizum atau ditatal
+{const w=$('chartWrap'),e=$('arT');let t=0,dn=false;const off=()=>{e.classList.add('mv');clearTimeout(t);if(!dn)t=setTimeout(()=>e.classList.remove('mv'),700);},up=()=>{if(dn){dn=false;off();}};
+  w.addEventListener('wheel',off,{passive:true,capture:true});w.addEventListener('pointerdown',()=>{dn=true;clearTimeout(t);},{capture:true});w.addEventListener('pointermove',()=>{if(dn)off();},{passive:true,capture:true});w.addEventListener('touchmove',()=>{dn=true;off();},{passive:true,capture:true});
+  ['pointerup','pointercancel','touchend','touchcancel'].forEach(k=>addEventListener(k,ev=>{if(!ev.touches||!ev.touches.length)up();},{passive:true,capture:true}));}
+function drawArBar(pr,H){const m=arCur();if(!m)return;let th=26;try{th=chart.timeScale().height()||26;}catch(e){}const y=H-th-5,w=chart.timeScale().options().barSpacing;
+  for(let i=R.T.length-1;i>=0;i--){const x=xOf(R.T[i]);if(x==null)continue;if(x<-w)break;if(x-w/2>pr)continue;const v=m.st[i];ctx.fillStyle=Math.abs(v)===2?'rgba(251,191,36,.85)':v>0?'rgba(52,211,153,.85)':'rgba(248,113,113,.85)';const x0=x-w/2,x1=Math.min(pr,x0+w+.4);if(x1>x0)ctx.fillRect(x0,y+1,x1-x0,3);}}
+function drawOv(){try{drawArah();}catch(e){}const W=ov.clientWidth,H=ov.clientHeight;ctx.clearRect(0,0,W,H);cz.clearRect(0,0,W,H);ovLab=[];if(!R)return;let psw=62;try{psw=chart.priceScale('right').width()||62;}catch(e){}const pr=W-psw-2;
+  if(show.ses||show.news)drawSess(pr,H);drawArBar(pr,H);if(show.lvl)drawLvls(pr);drawSig(pr,H);if(show.lines)drawTrade(pr);if((show.patF||'loc')!=='off')drawPats(pr);
   const px=live??R.C[R.C.length-1],near=(a,f)=>a.slice().sort((p,q)=>f(p)-f(q)).slice(0,2),ds=o=>px>o.top?px-o.top:px<o.bot?o.bot-px:0;
   // zon di belakang candle: dua terdekat setiap arah, isian lembut, garis nipis di tepi yang menghadap harga
   const z=(o,i,col,nm,buy)=>{let x1=xOf(o.t);const y1=cs.priceToCoordinate(o.top),y2=cs.priceToCoordinate(o.bot);if(y1==null||y2==null)return;if(x1==null||x1<0)x1=0;if(x1>pr)return;const a=i?.6:1,h=Math.max(2,y2-y1);
@@ -1995,7 +2014,7 @@ const htfM={};async function htfC(k){const key=sym+HTF[k],o=htfM[key];if(o&&(Dat
 async function loadMTF(force){if(!force&&Date.now()-mtfAt<120000)return;mtfAt=Date.now();
   const sy0=sym,bias=await d1Bias().catch(()=>null);for(const k of Object.keys(TFS)){if(k===tf)continue;const cs0=sym+JSON.stringify(cfg),od=mtfData[k];if(od&&od.cs===cs0&&nowS()<od.nx)continue;   // tiada candle baru tutup: guna kiraan sedia ada (jimat had permintaan Deriv)
     try{const c=await tfCandles(k,1600);if(sym!==sy0)return;const n=nowS();const cb=c.filter(b=>b.t+TFS[k]<=n+1);
-    const r=thin(WaddeySZ.compute(cb,cfgOf(k,{htf:await htfC(k),bias:biasFor(k,bias)}),1500),cb.length);logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now(),cs:cs0,nx:cb[cb.length-1].t+2*TFS[k],r};}catch(e){}}
+    const r=thin(WaddeySZ.compute(cb,cfgOf(k,{htf:await htfC(k),bias:biasFor(k,bias)}),1500),cb.length);logUpsert(r,k);mtfData[k]={trend:r.trend,bbma:r.bbma,e50:r.C[r.C.length-1]>r.E50[r.E50.length-1]?1:-1,sig:lastSigOf(r),pos:r.pos,pend:r.pend,last:lastTrade(r),at:Date.now(),cs:cs0,nx:cb[cb.length-1].t+2*TFS[k],r};arPut(k,r);}catch(e){}}
   if(R){render();renderBars();}if(!$('viewLog').hidden)renderLog();}
 
 // ---------- notifikasi (bila app dibuka)
@@ -2024,7 +2043,7 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     if(bars.length<30)throw new Error('data tak cukup');
     const htf=await htfDirs().catch(()=>null);   // sentiasa ambil: perlu untuk gred setup BBMA
     const bias=await d1Bias().catch(()=>null);
-    R=thin(WaddeySZ.compute(bars,cfgOf(tf,{htf,bias:biasFor(tf,bias)}),1500),bars.length);
+    R=thin(WaddeySZ.compute(bars,cfgOf(tf,{htf,bias:biasFor(tf,bias)}),1500),bars.length);R.key=sym+'|'+tf;arPut(tf,R);
     cs.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));
     const z=all[all.length-1];cur={time:z.t,open:z.o,high:z.h,low:z.l,close:z.c};
     lastDataAt=Date.now();if(liveHit&&!(R.pos&&liveHit.key===(R.pos.t+'|'+R.pos.entry)))liveHit=null;
@@ -2066,11 +2085,15 @@ function renderSigRow(){const el=$('sigRow');if(!el)return;const n=nowS(),closed
 setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTickAt>120000))showStale();const sec=TFS[tf],n=nowS();let left=Math.max(0,Math.ceil(bucket(n,sec)+sec-n));
   const op=(live==null||Date.now()-lastTickAt>120000)?mktOpenAt():0,closed=op>n;if(closed)left=Math.ceil(op-n);$('timerLbl').textContent=closed?'🔒 Pasaran buka dalam':'Candle tutup dalam';
   const dd=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),s=left%60;$('timer').textContent=(dd?dd+'h ':'')+(h||dd?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  cdTxt=closed||!all.length?'':$('timer').textContent;try{cdPos();}catch(e){}
+  cdTxt=closed||!all.length?'':$('timer').textContent;try{cdPos();}catch(e){}try{drawArah();}catch(e){}
   if(!$('viewSimple').hidden)$('sTimer').textContent=$('timer').textContent;
   const ss=session();$('sess').innerHTML=`Sesi <b class="${ss[2]==='b'?'bull':'mut'}">${ss[0]}</b>`;},1000);
 setInterval(()=>{if(!busy&&(!ws||ws.readyState!==1))refresh();},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+// v53.7: segarkan arah M5/M15/H1/H4 bila candle barunya tutup, satu TF setiap 20 saat sahaja (jimat had permintaan Deriv)
+let arBusy=false;setInterval(async()=>{if(arBusy||busy||document.hidden||!show.ar||!ws||ws.readyState!==1||mktOpenAt()>nowS())return;const sy=sym,n=nowS();
+  const k=['M5','M15','H1','H4'].find(k=>{const u=arNew[sy+'|'+k];return k!==tf&&u&&n>u.T[u.T.length-1]+2*TFS[k]+3;});if(!k)return;arBusy=true;
+  try{const c=(await tfCandles(k,500)).filter(b=>b.t+TFS[k]<=nowS()+1);if(sym===sy&&c.length>60){const A=[c[0].h-c[0].l];for(let i=1;i<c.length;i++){const tr=Math.max(c[i].h,c[i-1].c)-Math.min(c[i].l,c[i-1].c);A.push(A[i-1]+(tr-A[i-1])/14);}arPut(k,{T:c.map(b=>b.t),C:c.map(b=>b.c),A});drawArah();}}catch(e){}arBusy=false;},20000);
 $('sym').onchange=async()=>{sym=$('sym').value;setTimeout(renderMakro,0);store.set('sym',sym);if(tickSub){try{await send({forget:tickSub})}catch(e){}tickSub=null;}cur=null;live=null;lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;refresh(true);};
 
 // ---------- setting
