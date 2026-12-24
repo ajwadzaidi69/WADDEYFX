@@ -23,7 +23,7 @@ const DEF = {
   adxMin: 0, volLo: 0, volHi: 0,   // ADX(14) minimum; ATR / purata ATR 100 candle mesti antara volLo..volHi (0 = tutup)
   pbDeep: false,   // pullback lebih dalam: tunggu harga sampai EMA13
   bias: null, requireBias: false,   // v29: bias D1 [{t: masa tutup candle D1, d: 1/-1}] (harga vs EMA50 D1). Label 'Searah D1' / 'Lawan D1'; requireBias = sekat signal lawan D1
-  zoneTP: false, pad: 0, dojiBody: 0.25, dojiLook: 10, collect: false,   // v53: TP di zon lawan (sentuh), SL sah bila candle TUTUP; pad = 3 pip (0 = ikut harga)
+  zoneTP: false, pad: 0, dojiBody: 0.25, dojiLook: 10, fixSL: 0, hardSL: 0 /* v53.6: SL tetap (jarak harga, sah bila candle tutup) dan SL keras (sentuh = keluar); 0 = ikut zon / tiada */, collect: false,   // v53: TP di zon lawan (sentuh), SL sah bila candle TUTUP; pad = 3 pip (0 = ikut harga)
   asiaFilter: false, tfSec: 300   // asiaFilter: sembunyi signal BUY/SELL 00:00-07:00 UTC (08:00-15:00 MYT) untuk TF H1 ke bawah
 };
 
@@ -153,11 +153,14 @@ function compute(bars, cfgIn, startBars) {
     let zEnd = null;
     if (P.zoneTP && inPos) {
       // sentuhan TP berlaku semasa candle; SL hanya dinilai pada harga tutup, jadi susunan sentiasa pasti
-      const d = posType, m = zp, t1 = d > 0 ? H[k] >= m.tp1 : L[k] <= m.tp1;
+      const d = posType, m = zp;
+      // SL keras: sentuh = keluar terus. Kalau candle yang sama turut sentuh TP, dikira SL keras dahulu (kiraan berhati-hati)
+      if (m.hard != null && (d > 0 ? L[k] <= m.hard : H[k] >= m.hard)) { m.g += m.w * (d > 0 ? Math.min(O[k], m.hard) : Math.max(O[k], m.hard)); m.w = 0; m.sl = true; m.hx = true; }
+      const t1 = m.w > 0 && (d > 0 ? H[k] >= m.tp1 : L[k] <= m.tp1);
       if (!m.hit && t1) { m.hit = true; m.g = m.tp2 == null ? m.tp1 : 0.5 * m.tp1; m.w = m.tp2 == null ? 0 : 0.5; if (m.tp2 != null) tpHit[0] = true; zHit = true; }
       if (m.hit && m.w > 0 && (d > 0 ? H[k] >= m.tp2 : L[k] <= m.tp2)) { m.g += m.w * m.tp2; m.w = 0; m.full = true; }
       if (m.w > 0 && (C[k] - sl) * d < 0) { m.g += m.w * C[k]; m.w = 0; m.sl = true; }
-      if (m.w === 0) { zEnd = { exit: m.g, part: !!(m.hit && m.sl), full: !!m.full, r: (m.g - entry) * d / posRisk }; tpFinal = m.hit; slHit = !m.hit; inPos = false; posType = 0; }
+      if (m.w === 0) { zEnd = { exit: m.g, hx: !!m.hx, part: !!(m.hit && m.sl), full: !!m.full, r: (m.g - entry) * d / posRisk }; tpFinal = m.hit; slHit = !m.hit; inPos = false; posType = 0; }
     }
     if (!P.zoneTP) {
     if (inPos && posType > 0) { if (H[k] >= tp) { tpFinal = true; inPos = false; posType = 0; } else if (L[k] <= sl) { slHit = true; inPos = false; posType = 0; } }
@@ -309,11 +312,11 @@ function compute(bars, cfgIn, startBars) {
         const x = d > 0 ? L[j] : H[j];
         if ((e - x) * d > 0 && own.some(z => L[j] <= z.top && H[j] >= z.bot)) { doji = x; break; }
       }
-      const slv = (doji != null ? doji : s0) - d * pad, risk = (e - slv) * d; if (risk <= 0) return null;
+      const slv = P.fixSL > 0 ? e - d * P.fixSL : (doji != null ? doji : s0) - d * pad, hard = P.hardSL > 0 ? e - d * P.hardSL : null, risk = (e - slv) * d; if (risk <= 0) return null;
       const t1 = e + d * (ds[0] - pad), t2 = ds.length > 1 && ds[1] > ds[0] ? e + d * (ds[1] - pad) : null, g1 = ds[0] - pad;
       const hr = (T[k] + P.tfSec) / 3600 % 24 * Math.PI / 12, zT = d > 0 ? zBuy : zSell, cl = (x, m) => Math.max(-m, Math.min(m, x));
       const f = [Math.log(risk / g1), Math.log(g1 / e * 3600), Math.log(a / e * 3600), doji != null ? 1 : 0, (RS[k] - 50) / 20 * d, cl((e - E50[k]) * d / a, 10) / 3, BTr[k] * d, zT ? 1 : 0, (H[k] - L[k]) / a, a / (AR[k] || a), Math.sin(hr), Math.cos(hr), hdK * d, bdK * d];
-      return { e, sl: slv, tp1: t1, tp2: t2, risk, doji: doji != null, htf: hdK === d, f, score: P.noScore ? null : scoreOf(P.tfSec, f), rr1: g1 / risk };
+      return { e, sl: slv, hard, tp1: t1, tp2: t2, risk, doji: doji != null, htf: hdK === d, f, score: P.noScore ? null : scoreOf(P.tfSec, f), rr1: g1 / risk };
     };
     const openPos = (d, pl, tags) => {
       if (inPos && posType === -d) { inv = true; invType = -d; inPos = false; }
@@ -333,7 +336,7 @@ function compute(bars, cfgIn, startBars) {
         if (!pl) { if (k >= N - 600) Blk.push({ k, d, why: 'Tiada zon untuk TP' }); continue; }
         const tg = sigTags(d); if (pl.doji) tg.push('Doji zon'); if (pl.doji && pl.htf) tg.push('⭐ Terpilih');
         entry = pl.e; sl = pl.sl; tp = pl.tp2 != null ? pl.tp2 : pl.tp1; posRisk = pl.risk; beDone = false;
-        tpLv = pl.tp2 != null ? [pl.tp1] : []; tpHit = [false]; zp = { tp1: pl.tp1, tp2: pl.tp2, hit: false, w: 1, g: 0, score: pl.score, star: pl.doji && pl.htf, doji: pl.doji, rr1: pl.rr1 };
+        tpLv = pl.tp2 != null ? [pl.tp1] : []; tpHit = [false]; zp = { hard: pl.hard, tp1: pl.tp1, tp2: pl.tp2, hit: false, w: 1, g: 0, score: pl.score, star: pl.doji && pl.htf, doji: pl.doji, rr1: pl.rr1 };
         inPos = true; posType = d; posBar = k; opened = { d, tags: tg }; posTags = tg; fnP(k, d, 'terus', pl.e);
       }
       buy = false; sell = false;
@@ -378,7 +381,7 @@ function compute(bars, cfgIn, startBars) {
     if (tpFinal) Mk.push(Object.assign({ k, t: T[k], type: 'tp', txt: zEnd ? (zEnd.full ? 'TP2' : 'TP1') : 'TP' }, zEnd || {}));
     if (slHit) Mk.push(beAtExit ? { k, t: T[k], type: 'be', txt: 'BE' } : Object.assign({ k, t: T[k], type: 'sl', txt: 'SL' }, zEnd || {}));
     if (inv) Mk.push({ k, t: T[k], type: 'inv', txt: invType > 0 ? 'INV BUY' : 'INV SELL' });
-    if (opened) Mk.push({ k, t: T[k], type: opened.d > 0 ? 'buy' : 'sell', txt: opened.d > 0 ? 'BUY' : 'SELL', tags: opened.tags.slice(), price: entry, sl, tp, ...(P.zoneTP ? { tp1: zp.tp1, tp2: zp.tp2, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) });
+    if (opened) Mk.push({ k, t: T[k], type: opened.d > 0 ? 'buy' : 'sell', txt: opened.d > 0 ? 'BUY' : 'SELL', tags: opened.tags.slice(), price: entry, sl, tp, ...(P.zoneTP ? { hard: zp.hard, tp1: zp.tp1, tp2: zp.tp2, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) });
     if (!showBuy && !showSell && inPos) newHits.forEach(i => Mk.push({ k, t: T[k], type: 'tpn', txt: 'TP' + (i + 1) }));
     if (last) lastFlags = { news: newsBlk, buy: showBuy, sell: showSell, tp: tpFinal, sl: slHit && !beAtExit, be: slHit && beAtExit, inv, supT, demT, supB, demB, bb: (lo.length ? 'BBMA BUY ' + lo.join(' ') + ' ' + star(gB) : '') + (hi.length ? ' BBMA SELL ' + hi.join(' ') + ' ' + star(gS) : '') };
   }
@@ -405,7 +408,7 @@ function compute(bars, cfgIn, startBars) {
     ZDT, ZST, T, O, H, L, C, A, EF, ES, UP, MD, LO, MHF, MHS, MLF, MLS, E50, BTr, S,
     sup: rankZ(Sup), dem: rankZ(Dem), marks: Mk, col: COL, last: lastFlags, funnel: Fn,
     blocks: (() => { const seen = new Set(); return Blk.filter(b => { const key = b.k + '|' + b.d; if (seen.has(key)) return false; seen.add(key); return true; }).map(b => ({ t: T[b.k], d: b.d, why: b.why })); })(),
-    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice(), ...(P.zoneTP ? { zone: true, tp1: zp.tp1, tp2: zp.tp2, hit1: zp.hit, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) } : null,
+    pos: inPos ? { dir: posType, entry, sl, tp, tpLv: tpLv.slice(), bar: posBar, t: T[posBar], risk: posRisk, be: beDone, tags: posTags.slice(), ...(P.zoneTP ? { zone: true, hard: zp.hard, tp1: zp.tp1, tp2: zp.tp2, hit1: zp.hit, score: zp.score, star: zp.star, doji: zp.doji, rr1: zp.rr1 } : {}) } : null,
     pend: (pend && P.pbBars - (N - 1 - pend.k0) > 0) ? { dir: pend.d, level: pend.level, sl: pend.sl0, t: T[pend.k0], left: P.pbBars - (N - 1 - pend.k0), tags: pend.tags } : null,
     trend: EF[k] > ES[k] ? 1 : -1, bbma: BTr[k]
   };
