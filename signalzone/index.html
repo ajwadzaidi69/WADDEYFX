@@ -423,6 +423,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
 <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#8f6d18"/></linearGradient>
 <linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2331"/><stop offset="1" stop-color="#090b10"/></linearGradient>
 <symbol id="logo" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#wb)"/><rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.3" fill="none" stroke="url(#wg)" stroke-width="1.5" opacity=".9"/><path d="M13 21 22.5 44 32 28.5 41.5 44 51 21" fill="none" stroke="url(#wg)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="21" r="3.6" fill="#fbeec4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
 <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
@@ -691,6 +692,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
   </section>
 
   <!-- ================= LOG SIGNAL ================= -->
+  <section id="viewAkaun" class="view" hidden></section>
   <section id="viewLog" class="view" hidden>
     <div class="card">
       <div class="ttl"><h2>Log signal</h2><span class="sp"></span><span id="logCount" class="k"></span></div>
@@ -766,7 +768,7 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.7 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.8 · 24 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="jDlg"><form method="dialog">
@@ -777,11 +779,12 @@ html body.fsOn .chartcard.fs #chartWrap{min-height:0}
   <div style="display:flex;gap:8px;margin-top:14px"><button value="save" id="jSave" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan</button><button value="del" id="jDel">Buang</button><button value="cancel">Batal</button></div>
 </form></dialog>
 
-<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
+<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button><button id="navAkaun"><span class="ic"><svg class="ico"><use href="#i-user"/></svg></span>Akaun</button></nav>
 
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="sz-engine.js"></script>
 <script src="sz-pattern.js"></script>
+<script src="sz-akaun.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1399,10 +1402,10 @@ function chipGroup(id,key){$(id).onclick=e=>{const b=e.target.closest('button');
 chipGroup('fRes','res');chipGroup('fTf','tf');chipGroup('fSym','sym');chipGroup('fD1','d1');
 let unseen=store.get('unseen',0);
 function setBadge(){$('logBadge').innerHTML=unseen>0?`<span class="badge">${unseen}</span>`:'';}
-function showView(v){if(v==='simple')v='desk';['Dash','Desk','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';
+function showView(v){if(v==='simple')v='desk';['Dash','Desk','Log','Akaun'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';if(v==='akaun')renderAkaun();
   store.set('view',v);
   if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='desk'){openDesk();renderSimple();loadTools();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
-$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navDesk').onclick=()=>showView('desk');
+$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navAkaun').onclick=()=>showView('akaun');$('navDesk').onclick=()=>showView('desk');
 $('logCsv').onclick=()=>{const rows=logRows();const h='Simbol,TF,Arah,Masa masuk,Entry,SL,TP,Hasil,R,Masa tamat,Harga tamat,Sokongan,Ambil,Lot,Untung/Rugi,Nota';
   const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=rows.map(x=>[x.symN,x.tf,x.d>0?'BUY':'SELL',fT(x.t),fx(x.entry),fx(x.sl),fx(x.tp),x.res.toUpperCase(),x.r!=null&&x.res!=='run'?x.r.toFixed(2):'',x.exitT?fT(x.exitT):'',x.exit!=null?fx(x.exit):'',(x.tags||[]).join(' / '),x.j?'YA':'',x.j&&x.j.lot!=null?x.j.lot:'',x.j&&x.j.pl!=null?x.j.pl:'',x.j?x.j.note:''].map(esc).join(','));
