@@ -845,7 +845,7 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.18 · 25 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.19 · 25 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="shDlg" aria-label="Kad keputusan"><img id="shImg" alt="Kad keputusan trade"><div class="shB"><button id="shGo" class="shP">Kongsi</button><button id="shSave">Simpan gambar</button><button id="shX">Tutup</button></div><div id="shMsg" class="k"></div></dialog>
@@ -2256,7 +2256,7 @@ setInterval(()=>{renderSigRow();if(bars.length&&(live==null||Date.now()-lastTick
   const ss=session();$('sess').innerHTML=`<b class="${ss[2]==='b'?'bull':'mut'}">${ss[0]}</b>`;},1000);
 setInterval(()=>{if(!busy&&(!ws||ws.readyState!==1))refresh();},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-let tkI=0;const tukar=()=>{const e=document.documentElement,t0=Date.now(),s0=sym;e.dataset.tk='Memuatkan '+symName()+'…';e.classList.add('tkr');clearInterval(tkI);tkI=setInterval(()=>{const siap=R&&String(R.key).startsWith(s0+'|')&&live!=null&&($('viewDesk').hidden||tools);if(siap&&Date.now()-t0>400||Date.now()-t0>15000){clearInterval(tkI);if(tools)renderTools();setTimeout(()=>e.classList.remove('tkr'),150);}},150);};
+let tkI=0;const tukar=()=>{const e=document.documentElement,t0=Date.now(),s0=sym;e.dataset.tk='Memuatkan '+symName()+'…';e.classList.add('tkr');clearInterval(tkI);tkI=setInterval(()=>{const siap=R&&String(R.key).startsWith(s0+'|')&&(live!=null||tickErr)&&($('viewDesk').hidden||tools);if(siap&&Date.now()-t0>400||Date.now()-t0>15000){clearInterval(tkI);if(tools)renderTools();setTimeout(()=>e.classList.remove('tkr'),150);}},150);};
 $('sym').onchange=()=>{sym=$('sym').value;setTimeout(renderMakro,0);setTimeout(btTick,0);store.set('sym',sym);tukar();$('lSL').value='';lyFill();renderLot();cur=null;live=null;R=null;liveHit=null;$('e200L').textContent='…';lastTickAt=0;tickErr='';dayOpen=null;mtfData={};mtfAt=0;tools=null;dkM1=[];dkDisp=dkLo=dkHi=null;dkSeen=new Set();const ts=tickSub;tickSub=null;if(ts)send({forget:ts}).catch(()=>{});refresh(true);loadUSD(true);if(!$('viewDesk').hidden)openDesk();if(!$('viewLog').hidden)renderLog();};
 
 // ---------- setting
