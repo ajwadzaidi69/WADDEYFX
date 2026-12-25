@@ -178,8 +178,8 @@ function chartPats(R, opt) {
       type: up ? 'BRB' : 'BRS', name: up ? 'Break & Retest BUY' : 'Break & Retest SELL', d: up ? 1 : -1,
       status: kr >= 0 ? 'retest berlaku' : 'pecah, menunggu retest',
       msg: (up ? 'Resistance ' : 'Support ') + lv.toFixed(2) + (up ? ' dah pecah ke atas' : ' dah pecah ke bawah') + '. ' +
-        (kr >= 0 ? (up ? 'Harga dah uji semula paras itu dari atas dan bertahan: tanda BUY.' : 'Harga dah uji semula paras itu dari bawah dan bertahan: tanda SELL.')
-                 : 'Tunggu harga uji semula paras itu (retest) sebelum masuk.'),
+        (kr >= 0 ? (up ? 'Harga dah sentuh semula paras itu dari atas dan bertahan: tanda BUY.' : 'Harga dah sentuh semula paras itu dari bawah dan bertahan: tanda SELL.')
+                 : 'Tunggu harga sentuh semula paras itu (retest) sebelum masuk.'),
       level: lv, confirmed: kr >= 0,
       lines: [line(pv0.k, lv, k, lv, up ? '#22c55e' : '#ef4444', true)],
       label: { t: T[kr >= 0 ? kr : kb], p: lv, txt: up ? 'B&R ▲' : 'B&R ▼' }
