@@ -470,5 +470,20 @@ const SRC_NAME = { ema: 'EMA 5/13', re: 'RE BBMA', csa_ext: 'CSA selepas EXT', e
     }
     return { trades, pos, up: L[1], dn: L[-1], trend: h >= 0 ? HD[h] : 0, atr: h >= 0 ? HA[h] : 0 };
   }
-g.WaddeySZ = { swings, swingBreak, compute, DEF, setupMatch, SRC_NAME };
+  // v53.24: TREND H4 (emas): dot H4 baru (Stoch 9: 56/49) searah MA 120/360 H4 dan EMA200 H1. SL 3 x ATR14 H4 (bila disentuh); tiada TP, keluar bila dot H4 bertukar. Candle tutup sahaja
+  function trendH4(h4, h1) {
+    const HT = [], HD = [], trades = [], n = h4.length; let e = null, h = -1, at = null, f = 0, s = 0, st = 0, pos = null, last = null;
+    h1.forEach(b => { e = e == null ? b.c : e + (b.c - e) * 2 / 201; HT.push(b.t + 3600); HD.push(b.c > e ? 1 : -1); });
+    for (let i = 0; i < n; i++) {
+      const b = h4[i], T = b.t + 14400, p = i ? h4[i - 1].c : b.c, tr = Math.max(b.h, p) - Math.min(b.l, p); let dot = 0, tutup = false;
+      at = at == null ? tr : at + (tr - at) / 14; f += b.c - (i >= 120 ? h4[i - 120].c : 0); s += b.c - (i >= 360 ? h4[i - 360].c : 0);
+      if (i >= 8) { let hh = -Infinity, ll = Infinity; for (let j = i - 8; j <= i; j++) { hh = Math.max(hh, h4[j].h); ll = Math.min(ll, h4[j].l); } const q = hh > ll ? 100 * (b.c - ll) / (hh - ll) : 50, z = q > 56 ? 1 : q < 49 ? -1 : st; if (z !== st) { if (st) dot = z; st = z; } }
+      const ma = i >= 359 ? (f / 120 > s / 360 ? 1 : -1) : 0; while (h + 1 < HT.length && HT[h + 1] <= T) h++; const tn = h >= 400 ? HD[h] : 0;
+      if (pos) { const d = pos.d; if (d > 0 ? b.l <= pos.sl : b.h >= pos.sl) { pos.res = 'sl'; pos.px = d > 0 ? Math.min(b.o, pos.sl) : Math.max(b.o, pos.sl); pos.x = T; pos = null; } else if (st === -d) { pos.res = 'dot'; pos.px = b.c; pos.x = T; pos = null; tutup = true; } }
+      if (dot && !pos && !tutup && dot === ma && dot === tn) { pos = { t: T, d: dot, e: b.c, sl: b.c - dot * 3 * at, res: null }; trades.push(pos); }
+      last = { t: T, dot: st, ma, trend: tn, atr: at };
+    }
+    return { trades, pos, last };
+  }
+g.WaddeySZ = { swings, swingBreak, trendH4, compute, DEF, setupMatch, SRC_NAME };
 })(typeof window !== 'undefined' ? window : globalThis);

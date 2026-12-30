@@ -184,7 +184,7 @@ textarea.code{width:100%;height:90px;font:11px ui-monospace,monospace;background
 }
 @media (max-width:1099px){#chartWrap{height:420px;flex:none}
   /* v31: susunan phone: harga, keputusan, CHART, signal aktif, trade TF lain */
-  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}.dside>#goldCard{order:1}#sumCard{order:2}.dchart{order:0}#nextCard{order:5}#swCard,#btCard{order:6}.dtabs{order:7}}
+  .dgrid{display:flex;flex-direction:column}.dside{display:contents}.dside>.pricebar{order:1}.dside>#usdCard{order:1}.dside>#goldCard{order:1}#sumCard{order:2}.dchart{order:0}#nextCard{order:5}#swCard,#btCard,#thCard{order:6}.dtabs{order:7}}
 .method{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}.method span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
 .method span.lab{background:none;border:0;color:var(--mut);padding:3px 2px}.method{cursor:pointer}.method .mtog{color:var(--mut);background:none;border:0;padding:3px 2px}
 .pendbox{border:1px dashed rgba(212,175,55,.6);background:rgba(212,175,55,.06);border-radius:12px;padding:12px;margin-bottom:8px}
@@ -597,6 +597,10 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
     <div class="ttl"><h2><svg class="ico"><use href="#i-target"/></svg> Trend BTC</h2><span class="sp"></span><span id="btSt" class="pill n">—</span></div>
     <div id="btBody" class="k">Memuatkan…</div>
   </div>
+  <div class="card" id="thCard" hidden>
+    <div class="ttl"><h2><svg class="ico"><use href="#i-target"/></svg> Trend H4 (dot + MA)</h2><span class="sp"></span><span id="thSt" class="pill n">—</span></div>
+    <div id="thBody" class="k">Memuatkan…</div>
+  </div>
   <div class="card" id="swCard" hidden>
     <div class="ttl"><h2><svg class="ico"><use href="#i-target"/></svg> Tembus Swing D1</h2><span class="sp"></span><span id="swSt" class="pill n">—</span></div>
     <div id="swBody" class="k">Memuatkan…</div>
@@ -845,7 +849,7 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.23 · 30 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v53.24 · 30 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="shDlg" aria-label="Kad keputusan"><img id="shImg" alt="Kad keputusan trade"><div class="shB"><button id="shGo" class="shP">Kongsi</button><button id="shSave">Simpan gambar</button><button id="shX">Tutup</button></div><div id="shMsg" class="k"></div></dialog>
@@ -1538,6 +1542,7 @@ const biasFor=(k,b)=>TFS[k]<86400?b:null;
 const ma5Arr=b=>{let f=0,s=0;return b.map((x,i)=>{f+=x.c-(i>=60?b[i-60].c:0);s+=x.c-(i>=250?b[i-250].c:0);return{t:x.t+300,d:i>=249?(f/60>s/250?1:-1):0};});};
 const ma5Of=T=>(T||[]).includes('Searah MA M5')?'<span>⭐ MA M5</span>':(T||[]).includes('Lawan MA M5')?'<span>⚠️ Lawan MA M5</span>':'';
 const ma5TF=k=>sym==='frxXAUUSD'&&(k==='M15'||k==='H1');let m5C=null,m5P=null;
+let m5Late=false;   // v53.24: kali pertama, papar chart dulu; label MA M5, log dan loceng menyusul bila data M5 siap
 async function m5Dir(k){if(!ma5TF(k))return null;if(m5C&&nowS()<m5C.nx)return m5C.a;
   if(!m5P)m5P=(async()=>{const n=nowS();let b=m5C&&m5C.b;const g=b?Math.ceil((n-b[b.length-1].t)/300)+5:1e9;   // kali pertama ~5 permintaan, kemudian candle baru sahaja
     if(g<4000){const c=(await candles(300,Math.max(g,50))).filter(x=>x.t+300<=nowS()+1);if(!c.length)throw new Error('data M5 kosong');b=b.filter(x=>x.t<c[0].t).concat(c);}else b=await longHistory('M5',19600);
@@ -2077,9 +2082,9 @@ async function enablePush(){const msg=(t,e)=>{$('pushMsg').textContent=t;$('push
     msg('Langkah 2/4: minta kebenaran…');const perm=await Notification.requestPermission();if(perm!=='granted')return msg('Kebenaran ditolak. Benarkan notifikasi untuk app ini dalam Tetapan phone, kemudian cuba lagi.',true);
     msg('Langkah 3/4: sediakan app…');let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register('sw.js');
     reg=await wt(navigator.serviceWorker.ready,15000,'Fail sw.js tak dijumpai. Pastikan folder signalzone di-upload penuh.');
-    msg('Langkah 4/4: jana kod…');let sub=await reg.pushManager.getSubscription();
+    msg('Langkah 4/4: jana kod…');let sub=await reg.pushManager.getSubscription();if(sub&&kodMati){try{await sub.unsubscribe();}catch(e){}sub=null;}   // kod tamat: jana kod baru, bukan salin kod lama
     if(!sub)sub=await wt(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}),20000,'Server notifikasi tak menjawab. Semak internet dan cuba lagi.');
-    $('pushSub').value=JSON.stringify(sub);$('pushOut').hidden=false;msg('Berjaya. Salin kod dan simpan di GitHub sebagai secret PUSH_SUB_SZ.');
+    $('pushSub').value=JSON.stringify(sub);$('pushOut').hidden=false;msg('Berjaya. Salin kod dan simpan di GitHub sebagai secret '+(/apple/.test(sub.endpoint)?'PUSH_SUB_IPHONE':'PUSH_SUB_ANDROID')+'.');
   }catch(e){msg('Gagal: '+e.message,true);}}
 
 // signal terakhir + keputusannya (untuk paparan semua TF)
@@ -2115,9 +2120,20 @@ function planFor(k){const r=k===tf?R:(mtfData[k]&&mtfData[k].r);const head=t=>`<
 function renderPlan(){const el=$('plan');if(!el)return;try{el.innerHTML=planLevels()+['M1','M5','M15','M30','H1','H4'].map(planFor).join('');}catch(e){console.log('plan',e);}}
 function lotLine(e,sl,v,dir,hard){const dist=Math.abs(e-sl);if(!dist||(dir&&(e-sl)*dir<=0)||typeof lot==='undefined'||!lot.bal||!lot.risk)return'';const cs=CONTRACT(sym),rk=lot.risk*(v<0?0.5:1),money=lot.bal*rk/100,l=Math.floor(money/(dist*cs)*100)/100,cur=lot.acc==='cent'?'USC':'USD';
   return`<div class="lotline">${ICO('calc')}<span class="k">Lot dicadangkan</span><b class="gold">${l>=0.01?l.toFixed(2):'0.01'}</b><span class="k">· risiko ${rk}%${v<0?' (separuh, Lawan D1)':''} ≈ ${cur} ${money.toFixed(2)}${l<0.01?' · baki kecil, 0.01 lot melebihi risiko':''}${hard!=null?` · kalau SL keras kena ≈ ${cur} ${(Math.max(l,0.01)*cs*Math.abs(e-hard)).toFixed(2)}`:''} · <a href="#" onclick="showTab('lot');document.getElementById('lotCard').scrollIntoView({block:'center'});return false">ubah</a></span></div>`;}
-async function notifStatus(){const el=$('nStat');if(!el)return;try{const r=await fetch('https://api.github.com/repos/ajwadzaidi69/WADDEYFX/actions/workflows/signalzone.yml/runs?per_page=1&status=success',{cache:'no-store'});if(!r.ok)return;const w=((await r.json()).workflow_runs||[])[0];if(!w)return;
+const idKod=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u)))].slice(0,5).map(x=>x.toString(16).padStart(2,'0')).join('');   // cap jari kod telefon, sama dengan notifier
+let kodMati=false;
+async function pushInfo(){let P=null;try{const r=await fetch('https://raw.githubusercontent.com/ajwadzaidi69/WADDEYFX/status/status.json?x='+Math.floor(Date.now()/300000),{cache:'no-store'});if(r.ok)P=(await r.json()).push||null;}catch(e){}if(!P)return'';
+  const a=t=>shortAgo(t),bad=(m)=>`<br><span class="bear">${ICO('alert')} ${m}</span>`,ok=m=>`<br>${m}`,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;let out='';kodMati=false;
+  try{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),s=g&&g.pushManager&&await g.pushManager.getSubscription();
+    if(s){const z=P.find(x=>x.id===ME.id&&ME.u===s.endpoint);let me=z;if(!me){ME={u:s.endpoint,id:await idKod(s.endpoint)};me=P.find(x=>x.id===ME.id);}
+      if(!me)return bad('Kod telefon ini belum disimpan di GitHub, jadi notifikasi tidak sampai. Buka Setting & notifikasi.');if(me.mati){kodMati=true;return bad('Kod telefon ini sudah tamat. Buka Setting & notifikasi, tekan Aktifkan, kemudian simpan kod baru di GitHub.');}
+      if(me.gagal)return bad(`Hantaran terakhir ke telefon ini gagal (${me.gagal}).`);return ok(me.ok?`Telefon ini: hantaran terakhir <b>${a(me.ok)}</b> ✓`:'Telefon ini: berdaftar, belum ada hantaran');}
+    if(app)return bad('Telefon ini belum aktif untuk notifikasi. Buka Setting & notifikasi, tekan Aktifkan.');}catch(e){}
+  P.filter(x=>x.mati||x.gagal).forEach(x=>{out+=bad(`${x.n}: ${x.mati?'kod sudah tamat, perlu kod baru':'hantaran gagal ('+x.gagal+')'}`);});return out;}
+let ME={u:'',id:''};
+async function notifStatus(){const el=$('nStat');if(!el)return;let pi='';try{pi=await pushInfo();}catch(e){}try{const r=await fetch('https://api.github.com/repos/ajwadzaidi69/WADDEYFX/actions/workflows/signalzone.yml/runs?per_page=1&status=success',{cache:'no-store'});if(!r.ok)return;const w=((await r.json()).workflow_runs||[])[0];if(!w)return;
   const age=(Date.now()-Date.parse(w.updated_at))/60000,d=new Date(),wd=d.getUTCDay(),h=d.getUTCHours(),closed=wd===6||(wd===5&&h>=21)||(wd===0&&h<22),bad=!closed&&age>30;
-  el.className=bad?'bear':'';el.innerHTML=`${ICO(bad?'alert':'clock')} Notifikasi phone: semakan terakhir <b>${age<1?'baru tadi':Math.round(age)+' min lalu'}</b> ${bad?'· mungkin terhenti, semak GitHub Actions':closed?'· pasaran tutup':'· berjalan ✓'}`;}catch(e){}}
+  el.className=bad?'bear':'';el.innerHTML=`${ICO(bad?'alert':'clock')} Notifikasi phone: semakan terakhir <b>${age<1?'baru tadi':Math.round(age)+' min lalu'}</b> ${bad?'· mungkin terhenti, semak GitHub Actions':closed?'· pasaran tutup':'· berjalan ✓'}${pi}`;}catch(e){}}
 setTimeout(notifStatus,5000);setInterval(notifStatus,300000);
 function tfState(k){if(k===tf&&R)return{pos:R.pos,pend:R.pend,last:lastTrade(R),cur:true};return mtfData[k]?Object.assign({cur:false},mtfData[k]):null;}
 const shortAgo=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<60?m+' min lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu';};
@@ -2180,6 +2196,23 @@ function renderSw(){const c=$('swCard');if(!c)return;c.hidden=sym!=='frxXAUUSD';
   const L=Object.values(store.get('swLog',{})).sort((a,b)=>b.t-a.t),F=L.filter(x=>x.res),w=F.filter(x=>swNet(x)>0).length,sum=F.reduce((s,x)=>s+swNet(x),0);
   h+=`<div style="margin-top:10px"><b>Log sendiri</b> · ${F.length?`${F.length} tamat · ${w} untung · <b class="${sum>0?'bull':sum<0?'bear':'k0'}">${sum>=0?'+':'−'}${Math.abs(sum).toLocaleString('en-US')} pip</b> selepas spread`:'belum ada trade tamat sejak 24 Dis'}</div>`+L.slice(0,5).map(x=>`<div class="swr"><span>${fT(x.t)} · <b class="${x.d>0?'bull':'bear'}">${x.d>0?'BUY':'SELL'}</b> ${fx(x.e)}</span><b class="${!x.res?'gold':swNet(x)>0?'bull':'bear'}">${!x.res?'berjalan':(x.res==='tp'?'TP ':'SL ')+(swNet(x)>=0?'+':'−')+Math.abs(swNet(x))+' pip'}</b></div>`).join('')+`<div class="help" style="margin-top:8px">${SWREK}</div>`;
   if($('swBody').dataset.h!==h){$('swBody').dataset.h=h;$('swBody').innerHTML=h;}}
+// ---------- v53.24: TREND H4 (emas sahaja, log sendiri 'thLog'): dot H4 + MA 120/360 H4 + EMA200 H1, keluar bila dot bertukar
+const THREK='Rekod lepas 2010–2026: 1,064 signal (±5 sebulan), menang 34%, PF 1.34 selepas spread dan anggaran swap. Kerap rugi kecil, untung datang dari beberapa trend besar. Pernah kalah <b>21 kali berturut</b>.',TH0=1798588800;let thR=null,thBusy=false,thNx=0;
+async function thRun(){if(thBusy||sym!=='frxXAUUSD'||!ws||ws.readyState!==1)return;thBusy=true;
+  try{const cl=async k=>{const c=await tfC(k),n=nowS();return c.filter(b=>b.t+TFS[k]<=n+1);},q=await cl('H4'),h=await cl('H1');if(sym!=='frxXAUUSD')return;if(q.length<400||h.length<420)throw new Error('data tak cukup');
+    const r=WaddeySZ.trendH4(q,h),L=store.get('thLog',{});let baru=null,tamat=null;
+    for(const x of r.trades){if(x.t<=TH0)continue;const o=L[x.t];if(o&&o.res)continue;if(!o&&!x.res&&nowS()-x.t<1800)baru=x;if(o&&x.res)tamat=x;L[x.t]={t:x.t,d:x.d,e:x.e,sl:x.sl,res:x.res,px:x.px||null,x:x.x||null};}
+    store.set('thLog',L);thR=r;thNx=mtfNx('H4',q[q.length-1].t);
+    const ms=baru?`Trend H4: ${baru.d>0?'BUY':'SELL'} @ ${fx(baru.e)} | SL ${fx(baru.sl)} | keluar bila dot H4 bertukar`:tamat?`Trend H4: keluar ${tamat.res==='sl'?'❌ SL':'dot bertukar'} (${swNet(tamat)>=0?'+':''}${swNet(tamat)} pip)`:'';if(ms){banner('🔔 '+ms);beep(baru?'sig':swNet(tamat)>0?'tp':'sl');}
+  }catch(e){thNx=nowS()+30;}finally{thBusy=false;renderTh();}}
+function renderTh(){const c=$('thCard');if(!c)return;c.hidden=sym!=='frxXAUUSD';if(c.hidden||!thR)return;const p=thR.pos,z=thR.last,px=live??pxE(),st=$('thSt'),pd=(a,b)=>Math.round(Math.abs(a-b)/.1)+' pip',bx=(k,v,cl,n)=>`<div class="tbox"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="k">${n}</div></div>`,ar=d=>d>0?'NAIK ▲':d<0?'TURUN ▼':'—',cl=d=>d>0?'bull':d<0?'bear':'k';let h='';
+  if(p){const g=px!=null?Math.round((px-p.e)*p.d/.1):null,hit=px!=null&&(px-p.sl)*p.d<=0;st.className='pill '+(hit?'s':p.d>0?'b':'s');st.textContent=hit?'❌ SL kena':`${p.d>0?'BUY ▲':'SELL ▼'}${g!=null?' '+(g>=0?'+':'−')+Math.abs(g)+' pip':''}`;
+    h=`<div>${p.d>0?'BUY':'SELL'} selepas dot H4 bertukar searah MA dan trend · ${fT(p.t)} · ${ago(p.t)}</div>${lotLine(p.e,p.sl,0,p.d)}<div class="tgrid">${bx('Entry',fx(p.e),'gold','harga tutup H4')}${bx('SL (bila disentuh)',fx(p.sl),'bear',pd(p.sl,p.e)+' · 3 ATR H4')}${bx('Keluar','Dot tukar','k','bila candle H4 tutup')}</div>`;}
+  else{const d=z.ma&&z.ma===z.trend?z.ma:0;st.className='pill n';st.textContent='Menunggu';
+    h=`<div>${d?`MA dan trend sama-sama <b class="${cl(d)}">${ar(d)}</b> · tunggu dot H4 <b>${d>0?'BUY':'SELL'}</b> yang baru`:'MA H4 dan trend H1 tidak searah · tiada signal buat masa ini'}</div><div class="tgrid">${bx('Dot H4',ar(z.dot),cl(z.dot),'candle tutup')}${bx('MA H4',ar(z.ma),cl(z.ma),'120 lawan 360')}${bx('Trend H1',ar(z.trend),cl(z.trend),'EMA200')}</div>`;}
+  const L=Object.values(store.get('thLog',{})).sort((a,b)=>b.t-a.t),F=L.filter(x=>x.res),w=F.filter(x=>swNet(x)>0).length,sum=F.reduce((s,x)=>s+swNet(x),0);
+  h+=`<div style="margin-top:10px"><b>Log sendiri</b> · ${F.length?`${F.length} tamat · ${w} untung · <b class="${sum>0?'bull':sum<0?'bear':'k0'}">${sum>=0?'+':'−'}${Math.abs(sum).toLocaleString('en-US')} pip</b> selepas spread`:'belum ada trade tamat sejak 30 Dis'}</div>`+L.slice(0,5).map(x=>`<div class="swr"><span>${fT(x.t)} · <b class="${x.d>0?'bull':'bear'}">${x.d>0?'BUY':'SELL'}</b> ${fx(x.e)}</span><b class="${!x.res?'gold':swNet(x)>0?'bull':'bear'}">${!x.res?'berjalan':(x.res==='sl'?'SL ':'Dot ')+(swNet(x)>=0?'+':'−')+Math.abs(swNet(x))+' pip'}</b></div>`).join('')+`<div class="help" style="margin-top:8px">${THREK}</div>`;
+  if($('thBody').dataset.h!==h){$('thBody').dataset.h=h;$('thBody').innerHTML=h;}}
 // ---------- v53.18: TREND BTC: harga tutup H4 lawan EMA200 H4. Arah sahaja, bukan signal
 let btR=null,btBusy=false,btNx=0;
 async function btRun(){if(btBusy||!isBtc()||!ws||ws.readyState!==1)return;btBusy=true;
@@ -2195,7 +2228,7 @@ function renderBt(){const c=$('btCard');if(!c)return;c.hidden=!isBtc();if(c.hidd
   if($('btBody').dataset.h!==h){$('btBody').dataset.h=h;$('btBody').innerHTML=h;}}
 function btTick(){document.documentElement.classList.toggle('btc',isBtc());const l=document.querySelector('#dkn_EMAS text');if(l){const x=isBtc()?'BTC':'EMAS';if(l.textContent!==x)l.textContent=x;}if(isBtc()&&nowS()>=btNx+2)btRun();renderBt();}
 btTick();setInterval(()=>{if(!document.hidden)btTick();},3000);
-setInterval(()=>{if(document.hidden)return;if(sym==='frxXAUUSD'&&nowS()>=swNx+2)swRun();else renderSw();},3000);
+setInterval(()=>{if(document.hidden)return;if(sym==='frxXAUUSD'&&nowS()>=swNx+2)swRun();else renderSw();if(sym==='frxXAUUSD'&&nowS()>=thNx+2)thRun();else renderTh();},3000);
 
 // ---------- notifikasi (bila app dibuka)
 function notify(){const f=R.last||{};let msg='';const k=R.T[R.T.length-1];
@@ -2224,14 +2257,15 @@ async function refresh(force){if(busy){pendingRefresh=true;return;}busy=true;con
     const htf=await htfDirs().catch(()=>null);   // sentiasa ambil: perlu untuk gred setup BBMA
     const swT=await swC(myTf);   // gagal: cuba semula, jangan kira tanpa swing
     const bias=await d1Bias().catch(()=>null);
-    const ma5=await m5Dir(myTf);
+    const tunda=!cfg.requireMA5&&!m5C&&!m5Late&&ma5TF(myTf);if(tunda)m5Dir(myTf).catch(()=>{}).then(()=>{m5Late=true;if(ma5TF(tf))refresh();});
+    const ma5=tunda?null:await m5Dir(myTf);
     if(tf!==myTf||sym!==mySym){pendingRefresh=true;return;}   // v53.11: semak sekali lagi; dulu signal TF lama tersimpan di bawah nama TF baru
     R=thin(WaddeySZ.compute(bars,cfgOf(tf,{htf,swT,ma5,bias:biasFor(tf,bias)}),1500),bars.length);R.key=sym+'|'+tf;arPut(tf,R);
     cs.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));
     const z=all[all.length-1];cur={time:z.t,open:z.o,high:z.h,low:z.l,close:z.c};
     lastDataAt=Date.now();if(liveHit&&!(R.pos&&liveHit.key===(R.pos.t+'|'+R.pos.entry)))liveHit=null;
-    computePat();setLines();setMarkers();render();drawOv();setRsi();notify();hideSplash();
-    mtfData[tf]=mtfRec(R,tf,bars[bars.length-1].t);const firstLoad=!store.get('logInit',0);store.set('logInit',1);const added=logUpsert(R,tf);
+    computePat();setLines();setMarkers();render();drawOv();setRsi();if(!tunda)notify();hideSplash();
+    mtfData[tf]=mtfRec(R,tf,bars[bars.length-1].t);const firstLoad=!store.get('logInit',0);if(!tunda)store.set('logInit',1);const added=tunda?0:logUpsert(R,tf);   // log simpan label sekali sahaja: tunggu label siap
     if(!firstLoad&&added>0&&$('viewLog').hidden){unseen+=added;store.set('unseen',unseen);setBadge();}
     if(!$('viewLog').hidden)renderLog();
     if(!tickSub){try{const r=await send({ticks:mySym,subscribe:1}),id=r.subscription&&r.subscription.id;if(sym!==mySym){if(id)send({forget:id}).catch(()=>{});pendingRefresh=true;return;}tickSub=id;tickErr='';if(r.tick){sprNote(r.tick);onTick(+r.tick.epoch,+r.tick.quote);}}catch(e){tickErr=e.message||'tick gagal';}}
@@ -2278,7 +2312,7 @@ $('sym').onchange=()=>{sym=$('sym').value;banner('');setTimeout(renderMakro,0);s
 
 // ---------- setting
 const F=[['Signal','h'],['entrySrc','Pencetus entry','s',[['ema','EMA 5/13 (kaedah v53)'],['re','RE BBMA'],['csa_ext','CSA selepas EXT'],['ema_re','EMA + RE BBMA (kaedah v50 lama)'],['lengkap','BBMA lengkap (EXT→MHV→CSA→RE)']]],['minGrade','Gred setup minimum untuk pencetus BBMA (1–3 ★)','n'],['zoneTP','TP dan SL kaedah v53 (TP di zon lawan, SL bila candle tutup; emas M15 dan H1: TP1 tetap, SL di swing TF besar bila disentuh)','b'],['rr','Risk:Reward (hanya bila TP di zon lawan ditutup)','n'],['slStruct','SL ikut struktur (swing / zon)','b'],['beR','Breakeven: alih SL ke Entry selepas untung X R (0 = tiada)','n'],['slMult','SL multiplier (x ATR, bila SL struktur off)','n'],['structBars','SL struktur: cari swing dalam X candle','n'],['emaFast','Fast EMA','n'],['emaSlow','Slow EMA','n'],['confirm','Wajib candle pengesahan','b'],
- ['Penapis','h'],['requireZone','Wajib: signal di zon Supply/Demand','b'],['requireBBMA','Wajib: signal searah trend BBMA','b'],['requireHTF','Wajib: TF besar searah (EMA 5/13)','b'],['roomFilter','Ruang ke TP: tiada zon lawan sebelum TP','b'],['pullback','Entry pullback (tunggu harga tarik balik)','b'],['pbDeep','Pullback dalam: tunggu harga sampai EMA13 (v29)','b'],['pbBars','Pullback: tempoh tunggu (candle)','n'],['requireBias','Wajib searah bias D1 (harga vs EMA50 D1). Kadar menang naik, tapi signal kurang separuh','b'],['requireMA5','Wajib searah arah MA M5 (60/250), emas M15 dan H1 sahaja. Signal jauh berkurang. Tidak dikira dalam Uji Strategi dan Kajian Auto','b'],['sessLN','Sesi London + New York sahaja (15:00–01:00 MYT)','b'],['extFilter','Buang signal bila harga terlalu jauh','b'],['lateConfirm','Pengesahan lewat: silang EMA pada candle lawan, tunggu X candle searah (0 = tutup, cadangan 2)','n'],['reEntry','Masuk semula ikut trend: harga tarik balik sentuh EMA5 & tutup searah (lebih banyak signal, kurang hari kosong)','b'],['reGap','Masuk semula: jarak minimum antara signal (candle)','n'],['reMinBars','Masuk semula: candle minimum selepas silang EMA','n'],['bbwFilter','Buang signal bila Bollinger Band terlalu sempit','b'],['zoneBars','Zon disentuh dalam X bar','n'],
+ ['Penapis','h'],['requireZone','Wajib: signal di zon Supply/Demand','b'],['requireBBMA','Wajib: signal searah trend BBMA','b'],['requireHTF','Wajib: TF besar searah (EMA 5/13)','b'],['roomFilter','Ruang ke TP: tiada zon lawan sebelum TP','b'],['pullback','Entry pullback (tunggu harga tarik balik)','b'],['pbDeep','Pullback dalam: tunggu harga sampai EMA13 (v29)','b'],['pbBars','Pullback: tempoh tunggu (candle)','n'],['requireBias','Wajib searah bias D1 (harga vs EMA50 D1). Kadar menang naik, tapi signal kurang separuh','b'],['requireMA5','Wajib searah arah MA M5 (60/250), emas M15 dan H1 sahaja. Signal jauh berkurang. Tidak dikira dalam Cari setting dan Kajian Auto','b'],['sessLN','Sesi London + New York sahaja (15:00–01:00 MYT)','b'],['extFilter','Buang signal bila harga terlalu jauh','b'],['lateConfirm','Pengesahan lewat: silang EMA pada candle lawan, tunggu X candle searah (0 = tutup, cadangan 2)','n'],['reEntry','Masuk semula ikut trend: harga tarik balik sentuh EMA5 & tutup searah (lebih banyak signal, kurang hari kosong)','b'],['reGap','Masuk semula: jarak minimum antara signal (candle)','n'],['reMinBars','Masuk semula: candle minimum selepas silang EMA','n'],['bbwFilter','Buang signal bila Bollinger Band terlalu sempit','b'],['zoneBars','Zon disentuh dalam X bar','n'],
  ['Zon','h'],['maxSupply','Max zon Supply','n'],['maxDemand','Max zon Demand','n'],['minZH','Tinggi zon minimum (x ATR)','n'],['maxZH','Tinggi zon maksimum (x ATR)','n'],
  ['BBMA','h'],['bbLen','Bollinger period','n'],['bbDev','Bollinger deviation','n'],['bbEma','EMA trend','n'],['reCooldown','Jarak minimum RE (bar)','n'],
  ['Sesi','h'],['newsFilter','Tapis berita: tiada signal baru 30 minit sebelum & selepas berita USD impak tinggi','b'],['asiaFilter','Sembunyi signal sesi Asia (08:00–15:00 MYT, TF H1 ke bawah)','b'],
@@ -2287,7 +2321,7 @@ function buildSet(){$('settings').innerHTML=F.map(([k,l,t,opts])=>t==='h'||!l?`<
   `<div class="srow"><span>${l}</span>${t==='b'?`<input type="checkbox" id="s_${k}"${cfg[k]?' checked':''}>`:t==='s'?`<select id="s_${k}">${opts.map(([v,n])=>`<option value="${v}"${String(cfg[k])===v?' selected':''}>${n}</option>`).join('')}</select>`:`<input type="number" step="any" id="s_${k}" value="${cfg[k]}">`}</div>`).join('')+
   `<div class="srow"><span>Notifikasi telefon (bila app dibuka)</span><button id="notif">${'Notification'in window&&Notification.permission==='granted'?'Aktif ✓':'Benarkan'}</button></div>`;
   $('settings').insertAdjacentHTML('beforeend',`<div class="k" style="margin:14px 0 2px;font-weight:800;letter-spacing:1px;color:var(--gold)">NOTIFIKASI WALAUPUN APP TERTUTUP</div>
-   <div class="help" style="margin-top:2px">1) Tekan butang di bawah. 2) Salin kod. 3) GitHub repo → Settings → Secrets and variables → Actions → New repository secret, nama <b>PUSH_SUB_SZ</b>, paste kod. 4) Actions → "Waddey Signal Zone" → Run workflow (tanda kotak di situ) untuk cuba.</div>
+   <div class="help" style="margin-top:2px">1) Tekan butang di bawah. 2) Salin kod. 3) GitHub repo → Settings → Secrets and variables → Actions → New repository secret, nama <b>PUSH_SUB_IPHONE</b> (iPhone) atau <b>PUSH_SUB_ANDROID</b> (Android), paste kod. 4) Actions → "Waddey Signal Zone" → Run workflow (tanda kotak di situ) untuk cuba.</div>
    <button id="btnPush" style="width:100%;margin-top:8px">🔔 Aktifkan notifikasi latar belakang</button><div id="pushMsg" class="k" style="margin-top:6px"></div>
    <div id="pushOut" hidden><textarea id="pushSub" class="code" readonly></textarea><button id="btnCopy" style="width:100%;margin-top:6px">Salin kod</button></div>`);
   $('btnPush').onclick=enablePush;
