@@ -50,6 +50,7 @@ jobs:
           SZ_RR: ${{ vars.SZ_RR }}
           SZ_SL_STRUCT: ${{ vars.SZ_SL_STRUCT }}
           SZ_REQUIRE_HTF: ${{ vars.SZ_REQUIRE_HTF }}
+          SZ_REQUIRE_MA5: ${{ vars.SZ_REQUIRE_MA5 }}
           SZ_BE_R: ${{ vars.SZ_BE_R }}
           SZ_ROOM: ${{ vars.SZ_ROOM }}
           SZ_PULLBACK: ${{ vars.SZ_PULLBACK }}

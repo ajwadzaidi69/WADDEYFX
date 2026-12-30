@@ -35,4 +35,5 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SZ_SYMBOL: ${{ vars.SZ_SYMBOL }}
           SZ_TFS: ${{ vars.SZ_TFS }}
+          SZ_REQUIRE_MA5: ${{ vars.SZ_REQUIRE_MA5 }}
         run: node sz-run.js

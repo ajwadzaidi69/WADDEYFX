@@ -22,6 +22,7 @@ const CFG = {
   asiaFilter: env('SZ_ASIA_FILTER', 'false') === 'true',
   slStruct: env('SZ_SL_STRUCT', 'false') === 'true',
   requireHTF: env('SZ_REQUIRE_HTF', 'false') === 'true',
+  requireMA5: env('SZ_REQUIRE_MA5', 'false') === 'true',
   beR: parseFloat(env('SZ_BE_R', '0')) || 0,
   roomFilter: env('SZ_ROOM', 'false') === 'true',
   pullback: env('SZ_PULLBACK', 'false') === 'true',
@@ -100,6 +101,11 @@ async function getBars0(send, tf, count, now) {
   }
   if (w) { const k = []; out.forEach(b => { const t = Math.floor((b.t - 345600) / 604800) * 604800 + 345600, x = k[k.length - 1]; if (x && x.t === t) { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; } else k.push({ t, o: b.o, h: b.h, l: b.l, c: b.c }); }); out = k; }
   return out.filter(b => b.t + TFS[tf] <= now + 1);
+}
+async function getMa5(send, tf, now) {   // arah MA M5 (SMA 60 lawan 250): emas M15 dan H1, bila penapis dihidupkan. Sama dengan dashboard
+  if (!CFG.requireMA5 || !/XAU/.test(SYMBOL) || (tf !== 'M15' && tf !== 'H1')) return null;
+  const b = await getBars(send, 'M5', 19600, now); if (b.length < 300) throw new Error('data M5 tak cukup'); let f = 0, s = 0;
+  return b.map((x, i) => { f += x.c - (i >= 60 ? b[i - 60].c : 0); s += x.c - (i >= 250 ? b[i - 250].c : 0); return { t: x.t + 300, d: i >= 249 ? (f / 60 > s / 250 ? 1 : -1) : 0 }; });
 }
 async function getSw(send, tf, now) {   // swing TF besar untuk SL; gagal = TF itu dilangkau, bukan dikira tanpa SL
   const b = SWTF[tf]; if (!slOf(tf).swSL) return null;
@@ -228,8 +234,8 @@ async function main() {
     for (const tf of TFLIST) {
       const sec = TFS[tf]; if (!sec) continue;
       try {
-        const bars = await getBars(send, tf, tf === 'M1' ? 9000 : tf === 'M5' ? 5000 : 1600, now), htf = await getHtf(send, tf, now), swT = await getSw(send, tf, now);
-        const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, bias: sec < 86400 ? bias : null, newsT: CFG.newsT }), bars.length);
+        const bars = await getBars(send, tf, tf === 'M1' ? 9000 : tf === 'M5' ? 5000 : 1600, now), htf = await getHtf(send, tf, now), swT = await getSw(send, tf, now), ma5 = await getMa5(send, tf, now);
+        const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, bias: sec < 86400 ? bias : null, newsT: CFG.newsT }), bars.length);
         const out = []; let open = null;
         R.marks.forEach(x => { if (x.type === 'buy' || x.type === 'sell') { if (open && !open.res) { open.res = 'inv'; open.r = 0; } open = { t: x.t, d: x.type === 'buy' ? 1 : -1, e: x.price, sl: x.sl, tags: x.tags || [], res: null }; out.push(open); }
           else if (open && !open.res) { const rk = Math.abs(open.e - open.sl); if (x.r != null) { const v = x.r * rk - SPR; open.res = v > 0 ? 'tp' : 'sl'; open.r = v / rk; open.h1 = x.type === 'tp'; } else if (x.type === 'tp') { open.res = 'tp'; open.r = CFG.rr; } else if (x.type === 'sl') { open.res = 'sl'; open.r = -1; } else if (x.type === 'be') { open.res = 'be'; open.r = 0; } else if (x.type === 'inv') { open.res = 'inv'; open.r = (R.C[x.k] - open.e) * open.d / rk; } } });
@@ -266,7 +272,8 @@ async function main() {
     if (now - (lastT + sec) > Math.max(3600, sec * 2)) { console.log(tf, 'pasaran tutup'); continue; }
     let htf = null; try { htf = await getHtf(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil TF besar:', e.message); }
     let swT = null; try { swT = await getSw(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil swing TF besar:', e.message); continue; }
-    const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, bias: sec < 86400 ? bias : null }), 1500);
+    let ma5 = null; try { ma5 = await getMa5(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil arah MA M5:', e.message); continue; }
+    const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, bias: sec < 86400 ? bias : null }), 1500);
     if (wdg) {
       const r2 = v => Math.round(v * 100) / 100, P = R.pos, Q = R.pend;
       const lastSig = R.marks.filter(m => m.type === 'buy' || m.type === 'sell').pop();
@@ -318,7 +325,7 @@ async function main() {
         await sendAll(subs, { title: `${t} · ${sg2(net)}${age(m)}`, body: `Entry ${fmt(sg.price, ref)}. Trade selesai. Pip bersih selepas spread.`, tag: 'wsz-res-' + tf + '-' + m.t });
       } else if (m.type === 'buy' || m.type === 'sell') {
         const d = m.type === 'buy' ? 'BUY' : 'SELL';
-        const KIND = ['Sah lewat', 'Masuk semula'], kind = m.tags.find(t => KIND.includes(t)), lawan = m.tags.includes('Lawan D1'), tg = m.tags.filter(t => !KIND.includes(t) && t !== 'Lawan D1');
+        const KIND = ['Sah lewat', 'Masuk semula'], kind = m.tags.find(t => KIND.includes(t)), lawan = m.tags.includes('Lawan D1'), tg = m.tags.filter(t => !KIND.includes(t) && t !== 'Lawan D1' && !/ MA M5$/.test(t));
         const sup = (kind ? kind + ' · ' : '') + (tg.length ? tg.map(t => t === 'Searah D1' ? '⭐ Searah D1' : t).join(' · ') : 'EMA sahaja') + (lawan ? '\n⚠️ Lawan arah D1: kadar menang lebih rendah' : '');
         const stars = tg.length >= 2 ? '⭐⭐⭐' : tg.length === 1 ? '⭐⭐' : '⭐';
         const st = fresh.find(x => x.k === m.k && x.type === (m.type === 'buy' ? 'bbB' : 'bbS'));
