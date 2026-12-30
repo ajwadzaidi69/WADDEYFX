@@ -119,11 +119,16 @@ async function getHtf(send, tf, now) {   // arah EMA 5/13 TF besar, sekali sahaj
   return HC[h] = out;
 }
 let DEAD = null;   // kod notifikasi yang dah tamat (disimpan dalam rekod, terus diabaikan)
+let PUSH = null;   // v53.24: keputusan hantaran setiap telefon, diterbit dalam status.json (tanpa kod langganan) supaya dashboard tunjuk bila notifikasi tidak sampai
+const idKod = u => require('crypto').createHash('sha256').update(u).digest('hex').slice(0, 10);
+const catat = (s, x) => { if (PUSH) { const k = idKod(s.endpoint); PUSH[k] = Object.assign(PUSH[k] || {}, x); } };
 async function sendAll(subs, payload) {
   let ok = 0;
   for (const s of subs) {
-    try { await webpush.sendNotification(s, JSON.stringify(payload), { TTL: 1800, urgency: 'high' }); ok++; }
+    try { await webpush.sendNotification(s, JSON.stringify(payload), { TTL: 1800, urgency: 'high' }); ok++; catat(s, { ok: Math.floor(Date.now() / 1000), gagal: null }); }
     catch (e) {
+      catat(s, { gagal: e.statusCode || 'sambungan' });
+      if (e.statusCode === 404 || e.statusCode === 410) process.exitCode = 1;   // sekali sahaja bagi setiap kod: larian ditanda gagal, GitHub hantar emel
       if ((e.statusCode === 404 || e.statusCode === 410) && DEAD && !DEAD.includes(s.endpoint)) DEAD.push(s.endpoint);
       if (e.statusCode === 404 || e.statusCode === 410) console.log('Kod notifikasi sudah tamat (' + (s.endpoint || '').slice(8, 40) + '…). Aktifkan semula dalam app dan simpan kod baru dalam secret PUSH_SUB_ANDROID / PUSH_SUB_IPHONE.');
       else console.log('Gagal hantar:', e.statusCode || '', e.body || e.message);
@@ -148,7 +153,9 @@ async function main() {
   catch (e) { if (e.code !== 'ENOENT') console.log('push-subs.json tidak sah:', e.message); }
   const seen = new Set(); subs = subs.filter(x => !seen.has(x.endpoint) && seen.add(x.endpoint));
   if (!subs.length) { console.log('Tiada kod notifikasi yang sah.'); process.exitCode = 1; return; }
-  const state = readState(); state.dead = Array.isArray(state.dead) ? state.dead.slice(-20) : []; DEAD = state.dead;
+  const state = readState(); state.dead = Array.isArray(state.dead) ? state.dead.slice(-20) : []; DEAD = state.dead; PUSH = state.push = state.push || {};
+  const SEMUA = subs.map(x => ({ e: x.endpoint, id: idKod(x.endpoint), n: /apple/.test(x.endpoint) ? 'iPhone' : /fcm|google/.test(x.endpoint) ? 'Android' : 'Pelayar' }));
+  for (const k of Object.keys(PUSH)) if (!SEMUA.some(x => x.id === k)) delete PUSH[k];
   { const n0 = subs.length; subs = subs.filter(x => !state.dead.includes(x.endpoint)); if (n0 !== subs.length) console.log('Abaikan ' + (n0 - subs.length) + ' kod notifikasi yang dah tamat.'); }
   writeState(state);
 
@@ -175,7 +182,7 @@ async function main() {
   }
 
   if (String(process.env.TEST) === 'true') {
-    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Ujian berjaya ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
+    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Notifikasi berjaya sampai ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
     return;
   }
 
@@ -376,6 +383,22 @@ async function main() {
       }
     } catch (e) { console.log('Tembus Swing D1 gagal:', e.message); }
   }
+  // v53.24: Trend H4 (dot + MA), SAMA dengan kad dalam dashboard (emas sahaja)
+  if (SYMBOL === 'frxXAUUSD' && env('SZ_METHOD', 'v53') !== 'custom') {
+    try {
+      const q = await getBars(send, 'H4', 1600, now);
+      if (q.length > 400 && now - q[q.length - 1].t < 14400 * 2 + 3600) {
+        const r = SZ.trendH4(q, await getBars(send, 'H1', 1600, now)), end = r.last.t, ref = q[q.length - 1].c, dari = Math.max(state.th && state.th.t || end - 1, end - 14400), ago = t => { const mn = Math.round((now - t) / 60); return mn >= 10 ? ` · ${mn >= 60 ? Math.floor(mn / 60) + 'j ' + (mn % 60) + 'm' : mn + 'm'} lalu` : ''; };
+        state.th = { t: end }; writeState(state);
+        for (const x of r.trades) {
+          const nm = x.d > 0 ? 'BUY' : 'SELL';
+          if (x.t > dari && !x.res) await sendAll(subs, { title: `${x.d > 0 ? '🟢' : '🔴'} ${nm} Trend H4 @ ${fmt(x.e, ref)}${ago(x.t)}`, body: `SL ${fmt(x.sl, ref)} (${Math.round(Math.abs(x.sl - x.e) / PIP)} pip, letak di MT5)\nTiada TP: keluar bila notifikasi dot bertukar${OFFSET ? ' · harga broker' : ''}`, tag: 'wsz-th-' + x.t });
+          if (x.res && x.x > dari) { const g = Math.round(((x.px - x.e) * x.d - SPR) / PIP); await sendAll(subs, { title: `${x.res === 'sl' ? '❌ SL' : '🔁 KELUAR'} ${nm} Trend H4 · ${g >= 0 ? '+' : ''}${g} pip${ago(x.x)}`, body: x.res === 'sl' ? `Entry ${fmt(x.e, ref)}. Trade selesai.` : `Dot H4 bertukar @ ${fmt(x.px, ref)}. Tutup trade ini. Entry ${fmt(x.e, ref)}.`, tag: 'wsz-th-res-' + x.t }); }
+        }
+        console.log('Trend H4 semak OK ·', r.pos ? 'aktif ' + (r.pos.d > 0 ? 'BUY ' : 'SELL ') + r.pos.e : 'menunggu', JSON.stringify(r.last));
+      }
+    } catch (e) { console.log('Trend H4 gagal:', e.message); }
+  }
   // kekuatan USD (sama dengan dashboard): 6 pasangan utama, H1, pemberat ala DXY
   try {
     const PAIRS = [['frxEURUSD', -1, .576], ['frxUSDJPY', 1, .136], ['frxGBPUSD', -1, .119], ['frxUSDCAD', 1, .091], ['frxUSDCHF', 1, .036], ['frxAUDUSD', -1, .042]];
@@ -397,6 +420,7 @@ async function main() {
     const ev = (JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')).events || []).filter(n => n.impact === 'High' && String(n.country).toUpperCase() === 'USD' && n.t >= now - 900 && n.t <= now + 86400).sort((a, b) => a.t - b.t);
     rad.news = [...new Map(ev.map(n => [n.t, { t: n.t, n: String(n.title || '').slice(0, 24) }])).values()].slice(0, 4);
   } catch (e) { console.log('radar gagal:', e.message); }
+  status.push = SEMUA.map(x => { const z = PUSH[x.id] || {}; return { id: x.id, n: x.n, ok: z.ok || null, gagal: z.gagal || null, mati: state.dead.includes(x.e) }; }); writeState(state);
   try { fs.writeFileSync(path.join(__dirname, 'status.json'), JSON.stringify(status)); console.log('status.json:', JSON.stringify(status)); } catch (e) {}
   writeState(state);
   try { ws.close(); } catch (e) {}
