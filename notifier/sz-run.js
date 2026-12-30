@@ -15,6 +15,10 @@ const TFLIST = env('SZ_TFS', 'M5,M15,M30,H1').split(',').map(s => s.trim().toUpp
 if (env('SZ_METHOD', 'v53') !== 'custom' && !TFLIST.includes('M30')) TFLIST.splice(Math.max(0, TFLIST.indexOf('H1')), 0, 'M30');   // v50: M30 sentiasa ada
 const STATUS_TFS = TFLIST.slice();   // widget phone kekal dengan TF asal
 if (env('SZ_METHOD', 'v53') !== 'custom') TFLIST.splice(0, TFLIST.length, 'M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1');   // v53: notifikasi semua timeframe. W1 tiada: Deriv beri 53 candle sahaja, ujian menunjukkan signal palsu
+// 30 Dis 2026: telefon hanya terima Trend H4, Tembus Swing D1 dan berita. Signal TF lain kekal dalam dashboard sebagai rujukan.
+// Untuk hidupkan semula: tukar '' kepada 'semua' atau senarai TF, contoh 'M15,H1'. Symbol selain emas tiada dua kaedah itu, jadi semua TF kekal dihantar.
+const NOTI = env('SZ_NOTIFY_TFS', SYMBOL === 'frxXAUUSD' && env('SZ_METHOD', 'v53') !== 'custom' ? '' : 'semua');
+const NOTI_TF = NOTI === 'semua' ? TFLIST.slice() : NOTI.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 const OFFSET = parseFloat(env('BROKER_OFFSET', '0')) || 0;
 const CFG = {
   requireZone: env('SZ_REQUIRE_ZONE', 'false') === 'true',
@@ -182,7 +186,7 @@ async function main() {
   }
 
   if (String(process.env.TEST) === 'true') {
-    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Notifikasi berjaya sampai ✅ Signal ${sym} (${TFLIST.join(', ')}) akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
+    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Notifikasi berjaya sampai ✅ ${sym}: ${NOTI_TF.length ? NOTI_TF.join(', ') + ', ' : ''}Trend H4, Tembus Swing D1 dan berita akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
     return;
   }
 
@@ -267,7 +271,7 @@ async function main() {
   const d1Tag = tags => (tags || []).includes('Searah D1') ? 'searah' : (tags || []).includes('Lawan D1') ? 'lawan' : null;
   for (const tf of TFLIST) {
     const sec = TFS[tf]; if (!sec) continue;
-    const wdg = STATUS_TFS.includes(tf); if (wdg) status.tf[tf] = { s: 'tutup' };
+    const wdg = STATUS_TFS.includes(tf), noti = NOTI_TF.includes(tf); if (!wdg && !noti) continue; if (wdg) status.tf[tf] = { s: 'tutup' };
     // TF tanpa candle baru sejak semakan lepas tiada apa untuk disemak (semua peristiwa dikira bila candle tutup)
     if (!wdg && state.tf[tf] && state.tf[tf].lastBar && now < state.tf[tf].lastBar + 2 * sec) { console.log(tf, 'tiada candle baru'); continue; }
     let bars;
@@ -311,6 +315,7 @@ async function main() {
     const since = Math.max(st.lastBar || (lastT - sec * 2), lastT - 3 * 3600);
     const fresh = R.marks.filter(m => m.t > since && (['buy', 'sell', 'tp', 'tpn', 'sl', 'be', 'inv'].includes(m.type) || SZ.setupMatch(m, SETUP_ALERT)));
     st.lastBar = lastT;
+    if (!noti) { console.log(tf, 'semak OK · notifikasi TF ini dimatikan'); continue; }
     const ref = bars[bars.length - 1].c;
     const age = m => { const mn = Math.round((now - (m.t + sec)) / 60); return mn >= 10 ? ` · ${mn >= 60 ? Math.floor(mn / 60) + 'j' + (mn % 60 ? ' ' + (mn % 60) + 'm' : '') : mn + 'm'} lalu` : ''; };
     // gabung: setup BBMA yang searah dengan signal BUY/SELL pada candle yang sama masuk ke dalam notifikasi signal
