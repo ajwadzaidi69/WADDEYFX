@@ -764,7 +764,6 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
   </section>
 
   <!-- ================= LOG SIGNAL ================= -->
-  <section id="viewAkaun" class="view" hidden></section>
   <section id="viewLog" class="view" hidden>
     <div class="card">
       <div class="ttl"><h2>Log signal</h2><span class="sp"></span><span id="logCount" class="k"></span></div>
@@ -842,7 +841,7 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v54.0 · 31 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v54.1 · 31 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="shDlg" aria-label="Kad keputusan"><img id="shImg" alt="Kad keputusan trade"><div class="shB"><button id="shGo" class="shP">Kongsi</button><button id="shSave">Simpan gambar</button><button id="shX">Tutup</button></div><div id="shMsg" class="k"></div></dialog>
@@ -854,12 +853,11 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
   <div style="display:flex;gap:8px;margin-top:14px"><button value="save" id="jSave" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan</button><button value="del" id="jDel">Buang</button><button value="cancel">Batal</button></div>
 </form></dialog>
 
-<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button><button id="navAkaun"><span class="ic"><svg class="ico"><use href="#i-user"/></svg></span>Akaun</button></nav>
+<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
 
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="sz-engine.js"></script>
 <script src="sz-pattern.js"></script>
-<script src="sz-akaun.js"></script>
 <script src="sz-dotma.js"></script>
 <script>
 (function(){
@@ -1492,10 +1490,10 @@ function chipGroup(id,key){$(id).onclick=e=>{const b=e.target.closest('button');
 chipGroup('fRes','res');chipGroup('fTf','tf');chipGroup('fSym','sym');chipGroup('fD1','d1');
 let unseen=store.get('unseen',0);
 function setBadge(){$('logBadge').innerHTML=unseen>0?`<span class="badge">${unseen}</span>`:'';}
-function showView(v){if(v==='simple')v='desk';['Dash','Desk','Log','Akaun'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';if(v==='akaun')renderAkaun();
+function showView(v){if(v==='simple')v='desk';if(!/^(dash|desk|log)$/.test(v))v='dash';['Dash','Desk','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';
   store.set('view',v);
   if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='desk'){openDesk();renderSimple();loadTools();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
-$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navAkaun').onclick=()=>showView('akaun');$('navDesk').onclick=()=>showView('desk');
+$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navDesk').onclick=()=>showView('desk');
 $('logCsv').onclick=()=>{const rows=logRows();const h='Simbol,TF,Arah,Masa masuk,Entry,SL,TP,Hasil,R,Masa tamat,Harga tamat,Sokongan,Ambil,Lot,Untung/Rugi,Nota';
   const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=rows.map(x=>[x.symN,x.tf,x.d>0?'BUY':'SELL',fT(x.t+(TFS[x.tf]||0)),fx(x.entry),fx(x.sl),fx(x.tp),x.res.toUpperCase(),x.r!=null&&x.res!=='run'?x.r.toFixed(2):'',x.exitT?fT(x.exitT+(TFS[x.tf]||0)):'',x.exit!=null?fx(x.exit):'',(x.tags||[]).join(' / '),x.j?'YA':'',x.j&&x.j.lot!=null?x.j.lot:'',x.j&&x.j.pl!=null?x.j.pl:'',x.j?x.j.note:''].map(esc).join(','));
@@ -1519,7 +1517,7 @@ async function d1Bias(){const key=sym+bucket(nowS(),86400);if(biasCache.key===ke
   c.filter(b=>b.t+sec<=n+1).forEach(b=>{e=e==null?b.c:b.c*a+e*(1-a);arr.push({t:b.t+sec,d:b.c>e?1:b.c<e?-1:0});});
   biasCache={key,at:Date.now(),arr,c};return arr;}
 const biasFor=(k,b)=>TFS[k]<86400?b:null;
-// ---------- data untuk tab Akaun dan arah TF besar
+// ---------- arah TF besar
 let optRes=[],optMode='one',optRunning=false;
 const RRS=METHOD.zoneTP?[1]:[1,1.5,2],OOS=0.30;   // 30% data terakhir = data baru (luar sampel)
 // ambil sejarah panjang: beberapa permintaan ke belakang (Deriv hadkan setiap permintaan)
@@ -1529,17 +1527,6 @@ async function longHistory(tfk,target){if(tfk==='W1')return tfCandles('W1',Math.
     const c=(r.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));if(!c.length)break;
     const first=out.length?out[0].t:Infinity;const add=c.filter(b=>b.t<first);if(!add.length)break;out=add.concat(out);end=add[0].t-1;}
   const n=nowS();return out.filter(b=>b.t+g<=n+1);}
-// v53.9: signal XAUUSD dikira semula untuk tempoh laporan MT5 (tab Akaun). Bebas daripada simbol dan TF yang sedang dibuka.
-window.akSignals=async function(k,from,prog){const G='frxXAUUSD',wait=ms=>new Promise(z=>setTimeout(z,ms)),hist=async(g,need,prog)=>{let out=[],end='latest',empty=0,fail=0;
-  for(let i=0;i<60;i++){let c;try{await ensure();const q=await send({ticks_history:G,end:String(end),style:'candles',granularity:g,count:5000});c=(q.candles||[]).map(b=>({t:+b.epoch,o:+b.open,h:+b.high,l:+b.low,c:+b.close}));}catch(e){if(++fail>4)throw e;await wait(1500*fail);continue;}
-    const first=out.length?out[0].t:Infinity,add=c.filter(b=>b.t<first);if(!add.length){if(++empty>3||!out.length)break;end=(end==='latest'?nowS():end)-2*86400;continue;}
-    empty=0;out=add.concat(out);end=add[0].t-1;if(prog)prog(Math.min(1,(nowS()-end)/(nowS()-need)));if(end<=need)break;await wait(120);}
-  return out.filter(b=>b.t+g<=nowS()+1);};
-  const g=TFS[k],need=from-700*g*1.5,bars=await hist(g,need,prog);if(bars.length<800)throw new Error('harga lama tidak mencukupi');
-  const zmd=zmTF(k)?WaddeySZ.scalpCtx(await hist(900,need-450*900*1.7),await hist(3600,need-500*3600*1.5)):[];
-  const r=WaddeySZ.compute(bars,Object.assign({},cfg,{zmd,tfSec:g,newsT:newsTimes(),pad:.3,noScore:true}),bars.length),sp=sprOf(G),so=sprOf(sym);
-  const sig=outcomes(r).filter(x=>x.t>=bars[Math.min(700,bars.length-1)].t).map(x=>{const rk=Math.abs(x.entry-x.sl),v=x.res==='run'?null:x.r*rk+(x.res==='tp'||x.res==='sl'?so:0)-sp;return[x.t+g,x.res==='run'?null:x.exitT+g,x.d,v];});
-  return{k,from:bars[Math.min(700,bars.length-1)].t,to:bars[bars.length-1].t+g,sig,bars};};
 async function htfFor(tfk){const h=HTF[tfk];if(!h||h===tfk)return null;const c=await tfC(h),sec=TFS[h],n=nowS();
   const a5=2/(cfg.emaFast+1),a13=2/(cfg.emaSlow+1);let e5=null,e13=null;const arr=[];
   c.filter(b=>b.t+sec<=n+1).forEach(b=>{e5=e5==null?b.c:b.c*a5+e5*(1-a5);e13=e13==null?b.c:b.c*a13+e13*(1-a13);arr.push({t:b.t+sec,d:e5>e13?1:e5<e13?-1:0});});return arr;}
@@ -2045,7 +2032,7 @@ $('logList').addEventListener('click',e=>{const b=e.target.closest('[data-j]');i
 // ---------- NOTIFIKASI LATAR BELAKANG (Web Push)
 const VAPID_PUBLIC='BHCXo1QEsFGjJK7op_zETF-Cka01bDyWWbR5DpLn9a6V7JVqfBf3pgU_1xOicefPT2PuFi8KqDHCyibleRO4CtY';
 function b64u(s){const pad='='.repeat((4-s.length%4)%4),b=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}
-async function enablePush(){const msg=(t,e)=>{$('pushMsg').textContent=t;$('pushMsg').style.color=e?'var(--bear)':'var(--bull)';};
+async function enablePush(baru){baru=baru===true;const msg=(t,e)=>{$('pushMsg').textContent=t;$('pushMsg').style.color=e?'var(--bear)':'var(--bull)';};
   const wt=(pr,ms,m)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error(m)),ms))]);
   try{msg('Langkah 1/4: menyemak phone…');
     if(location.protocol!=='https:')return msg('Buka melalui link https://…github.io/…/signalzone/ (bukan fail dari folder).',true);
@@ -2053,10 +2040,18 @@ async function enablePush(){const msg=(t,e)=>{$('pushMsg').textContent=t;$('push
     msg('Langkah 2/4: minta kebenaran…');const perm=await Notification.requestPermission();if(perm!=='granted')return msg('Kebenaran ditolak. Benarkan notifikasi untuk app ini dalam Tetapan phone, kemudian cuba lagi.',true);
     msg('Langkah 3/4: sediakan app…');let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register('sw.js');
     reg=await wt(navigator.serviceWorker.ready,15000,'Fail sw.js tak dijumpai. Pastikan folder signalzone di-upload penuh.');
-    msg('Langkah 4/4: jana kod…');let sub=await reg.pushManager.getSubscription();if(sub&&kodMati){try{await sub.unsubscribe();}catch(e){}sub=null;}   // kod tamat: jana kod baru, bukan salin kod lama
+    msg('Langkah 4/4: jana kod…');let sub=await reg.pushManager.getSubscription();if(sub&&(kodMati||baru)){try{await sub.unsubscribe();}catch(e){}sub=null;}   // kod tamat: jana kod baru, bukan salin kod lama
     if(!sub)sub=await wt(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}),20000,'Server notifikasi tak menjawab. Semak internet dan cuba lagi.');
-    $('pushSub').value=JSON.stringify(sub);$('pushOut').hidden=false;msg('Berjaya. Salin kod dan simpan di GitHub sebagai secret '+(/apple/.test(sub.endpoint)?'PUSH_SUB_IPHONE':'PUSH_SUB_ANDROID')+'.');
+    $('pushSub').value=JSON.stringify(sub);$('pushOut').hidden=false;msg('Berjaya. Tekan Salin kod, kemudian hantar kod itu kepada Waddey. Telefon ini menerima notifikasi selepas kod disimpan.');
   }catch(e){msg('Gagal: '+e.message,true);}}
+
+// cuba paparan notifikasi terus dari telefon ini, tanpa server: kalau tidak muncul, puncanya tetapan telefon
+async function cubaNoti(){const m=(t,e)=>{$('pushMsg').textContent=t;$('pushMsg').style.color=e?'var(--bear)':'var(--bull)';};
+  try{if(!('Notification'in window)||!('serviceWorker'in navigator))return m('Telefon atau pelayar ini tak sokong. iPhone: buka dari ikon di Skrin Utama, bukan dari Safari.',true);
+    if(await Notification.requestPermission()!=='granted')return m('Notifikasi disekat di telefon ini. Benarkan dalam Tetapan telefon → Notifikasi, kemudian cuba lagi.',true);
+    const r=await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register('sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise((_,x)=>setTimeout(()=>x(new Error('app belum sedia, tutup dan buka semula')),12000))]);
+    await r.showNotification('Waddey Signal Zone',{body:'Telefon ini boleh memaparkan notifikasi ✅',icon:'icon-192.png',badge:'icon-192.png',tag:'wsz-cuba',renotify:true});
+    m('Dihantar. Kalau tidak muncul, semak Tetapan telefon → Notifikasi dan matikan mod Fokus / Jangan Ganggu.');}catch(e){m('Gagal: '+e.message,true);}}
 
 // signal terakhir + keputusannya (untuk paparan semua TF)
 function lastTrade(r){const i=r.marks.map(m=>m.type).lastIndexOf('buy')>r.marks.map(m=>m.type).lastIndexOf('sell')?r.marks.map(m=>m.type).lastIndexOf('buy'):r.marks.map(m=>m.type).lastIndexOf('sell');
@@ -2091,7 +2086,7 @@ async function pushInfo(){let P=null;try{const r=await fetch('https://raw.github
   const a=t=>shortAgo(t),bad=(m)=>`<br><span class="bear">${ICO('alert')} ${m}</span>`,ok=m=>`<br>${m}`,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;let out='';kodMati=false;
   try{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),s=g&&g.pushManager&&await g.pushManager.getSubscription();
     if(s){const z=P.find(x=>x.id===ME.id&&ME.u===s.endpoint);let me=z;if(!me){ME={u:s.endpoint,id:await idKod(s.endpoint)};me=P.find(x=>x.id===ME.id);}
-      if(!me)return bad('Kod telefon ini belum disimpan di GitHub, jadi notifikasi tidak sampai. Buka Setting & notifikasi.');if(me.mati){kodMati=true;return bad('Kod telefon ini sudah tamat. Buka Setting & notifikasi, tekan Aktifkan, kemudian simpan kod baru di GitHub.');}
+      if(!me)return bad('Kod telefon ini belum disimpan, jadi notifikasi tidak sampai. Buka Setting & notifikasi, tekan Aktifkan, kemudian hantar kod itu kepada Waddey.');if(me.mati){kodMati=true;return bad('Kod telefon ini sudah tamat. Buka Setting & notifikasi, tekan Jana kod baru, kemudian hantar kod itu kepada Waddey.');}
       if(me.gagal)return bad(`Hantaran terakhir ke telefon ini gagal (${me.gagal}).`);return ok(me.ok?`Telefon ini: hantaran terakhir <b>${a(me.ok)}</b> ✓`:'Telefon ini: berdaftar, belum ada hantaran');}
     if(app)return bad('Telefon ini belum aktif untuk notifikasi. Buka Setting & notifikasi, tekan Aktifkan.');}catch(e){}
   P.filter(x=>x.mati||x.gagal).forEach(x=>{out+=bad(`${x.n}: ${x.mati?'kod sudah tamat, perlu kod baru':'hantaran gagal ('+x.gagal+')'}`);});return out;}
@@ -2277,10 +2272,10 @@ function buildSet(){$('settings').innerHTML=F.map(([k,l,t,opts])=>t==='h'||!l?`<
   `<div class="srow"><span>${l}</span>${t==='b'?`<input type="checkbox" id="s_${k}"${cfg[k]?' checked':''}>`:t==='s'?`<select id="s_${k}">${opts.map(([v,n])=>`<option value="${v}"${String(cfg[k])===v?' selected':''}>${n}</option>`).join('')}</select>`:`<input type="number" step="any" id="s_${k}" value="${cfg[k]}">`}</div>`).join('')+
   `<div class="srow"><span>Notifikasi telefon (bila app dibuka)</span><button id="notif">${'Notification'in window&&Notification.permission==='granted'?'Aktif ✓':'Benarkan'}</button></div>`;
   $('settings').insertAdjacentHTML('beforeend',`<div class="k" style="margin:14px 0 2px;font-weight:800;letter-spacing:1px;color:var(--gold)">NOTIFIKASI WALAUPUN APP TERTUTUP</div>
-   <div class="help" style="margin-top:2px">1) Tekan butang di bawah. 2) Salin kod. 3) GitHub repo → Settings → Secrets and variables → Actions → New repository secret, nama <b>PUSH_SUB_IPHONE</b> (iPhone) atau <b>PUSH_SUB_ANDROID</b> (Android), paste kod. 4) Actions → "Waddey Signal Zone" → Run workflow (tanda kotak di situ) untuk cuba.</div>
-   <button id="btnPush" style="width:100%;margin-top:8px">🔔 Aktifkan notifikasi latar belakang</button><div id="pushMsg" class="k" style="margin-top:6px"></div>
+   <div class="help" style="margin-top:2px">1) iPhone: buka app dari ikon di Skrin Utama. 2) Tekan <b>Cuba di telefon ini</b>; notifikasi mesti muncul. 3) Tekan <b>Jana kod baru</b>, kemudian <b>Salin kod</b>. 4) Hantar kod itu kepada Waddey untuk disimpan.</div>
+   <button id="btnPush" style="width:100%;margin-top:8px">🔔 Aktifkan notifikasi latar belakang</button><div style="display:flex;gap:8px;margin-top:8px"><button id="btnCuba" style="flex:1">Cuba di telefon ini</button><button id="btnBaru" style="flex:1">Jana kod baru</button></div><div id="pushMsg" class="k" style="margin-top:6px"></div>
    <div id="pushOut" hidden><textarea id="pushSub" class="code" readonly></textarea><button id="btnCopy" style="width:100%;margin-top:6px">Salin kod</button></div>`);
-  $('btnPush').onclick=enablePush;
+  $('btnPush').onclick=()=>enablePush();$('btnBaru').onclick=()=>enablePush(true);$('btnCuba').onclick=cubaNoti;
   $('settings').insertAdjacentHTML('afterbegin',`<div class="srow" style="border-top:0"><span>🔊 Bunyi amaran dalam app (signal, TP, SL)</span><input type="checkbox" id="s_sound"${soundOn()?' checked':''}></div>`);
   $('s_sound').onchange=e=>{store.set('sound',e.target.checked);if(e.target.checked){beep('sig');}};
   $('btnCopy').onclick=async()=>{const t=$('pushSub');try{await navigator.clipboard.writeText(t.value);$('btnCopy').textContent='Disalin ✓';}catch(e){t.focus();t.select();$('btnCopy').textContent='Tekan lama & salin';}setTimeout(()=>$('btnCopy').textContent='Salin kod',2500);};
