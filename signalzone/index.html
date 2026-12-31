@@ -474,6 +474,16 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
 .sg2{display:flex;gap:6px;margin:12px 0 7px}.sg2>div{flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:11px;background:rgba(255,255,255,.05)}.sg2 span,.sg2 em{display:block;font-size:10px;font-style:normal;color:var(--mut)}.sg2 b{font:800 13.5px var(--mono);letter-spacing:-.5px}.sgk{font-size:10.5px;color:var(--mut);margin-bottom:6px}.sgs{margin-top:9px}.sgs>b{display:block;font-size:11px;margin-bottom:5px}
 .sgb{height:3px;margin-top:11px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.sgb i{display:block;height:100%;background:#d4af37;transform-origin:left}.sgc.run .sgb i{animation:sgb 15s linear forwards}@keyframes sgb{to{transform:scaleX(0)}}.sgc:not(.run) .sgb{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.sgc,.heb .chv{transition:none}.sgc.in .sgw{animation:none}}@media(max-width:350px){#sym{font-size:12.5px;padding-left:7px;padding-right:3px}#tfSeg{gap:3px;padding:0 8px 8px}#tfSeg b{font-size:10.5px}#tfSeg .tp{font-size:8.5px}#tfSeg small{font-size:8px}.sg2 b{font-size:11.5px}}@media(min-width:760px){#tfSeg button{flex:1 1 0;max-width:104px}.sgc{bottom:24px;right:24px;left:auto;width:400px}}
+
+/* v54.2 Ringkas */
+body.rkOn #tStrip{display:none}.rkc.rkc{padding:14px}.rkp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rkp>b{font-size:19px;font-variant-numeric:tabular-nums}
+.rkb{font-size:31px;font-weight:900;letter-spacing:-.4px;line-height:1.15;margin:12px 0 3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rkb .hpp{margin-left:auto;font-size:25px;font-variant-numeric:tabular-nums}.rks{font-size:15px;line-height:1.45}.rks b{font-weight:800}
+.rkv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.rkv>div{background:rgba(148,163,184,.07);border-radius:10px;padding:9px 11px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}.rkv i{font-style:normal;font-size:14px}.rkv .sp{flex:1}
+.rkw{margin-top:10px;font-size:13.5px;line-height:1.45;color:#cbd2df}.rkw b{color:var(--gold2,#f3d27a)}.rkl{margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:var(--mut)}.rkl:empty{display:none}
+.rkn{margin-top:10px;border-radius:10px;padding:8px 11px;font-size:13px;background:rgba(250,204,21,.1);color:#fde68a}.rkn[hidden]{display:none}.rkf{text-align:center;padding:0 6px 14px;line-height:1.45}
+.rkh.rkh{padding:10px;min-width:0}.rkt{display:flex;align-items:center;gap:8px;margin:0 3px 7px;font-size:13px}#rkChart{height:max(250px,calc(100vh - 530px));border-radius:10px;overflow:hidden;background:#0f131b;transition:opacity .2s}#rkChart.ld{opacity:.35}
+@media (min-width:760px){.rkg{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;align-items:start}#rkChart{height:clamp(300px,calc(100vh - 250px),620px)}}
+@media (min-width:1100px){.rkg{grid-template-columns:390px minmax(0,1fr)}#rkChart{height:max(380px,calc(100vh - 205px))}}
 </style>
 </head>
 <body>
@@ -535,6 +545,19 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
 <div id="sgc" class="sgc" role="status" aria-live="polite" hidden></div>
 <main>
   <div id="banner" class="banner" hidden></div>
+  <!-- v54.2: RINGKAS: satu kad jawapan + chart bersih -->
+  <section id="viewRingkas" class="view" hidden>
+   <div class="rkg">
+    <div class="card rkc" id="rkCard">
+     <div class="rkp"><b id="rkPx">—</b><span id="rkChg" class="k"></span></div>
+     <div id="rkMain"><div class="rkb">Memuatkan…</div></div>
+     <div id="rkNews" class="rkn" hidden></div>
+     <div id="rkLast" class="rkl"></div>
+    </div>
+    <div class="card rkh"><div class="rkt"><b id="rkCt">Chart</b><span class="sp"></span><span class="k" id="rkLg"></span></div><div id="rkChart"></div></div>
+   </div>
+   <div class="k rkf">Anak panah di butang TF = arah harga sekarang. Arah M15 + H1 di kad = arah yang dipakai signal.</div>
+  </section>
   <section id="viewDash" class="view">
   <div class="dgrid">
    <div class="dside">
@@ -841,7 +864,7 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
       </details></div>
   </section>
 
-  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v54.1 · 31 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
+  <div class="foot"><div id="nStat" style="margin-bottom:6px"></div>Versi dashboard: <b>v54.2 · 31 Dis</b><br>Data harga: Deriv (mungkin berbeza sedikit dengan broker MT5). Semua signal dikira selepas candle tutup.<br>Alat bantuan analisis, bukan nasihat kewangan.</div>
 </main>
 
 <dialog id="shDlg" aria-label="Kad keputusan"><img id="shImg" alt="Kad keputusan trade"><div class="shB"><button id="shGo" class="shP">Kongsi</button><button id="shSave">Simpan gambar</button><button id="shX">Tutup</button></div><div id="shMsg" class="k"></div></dialog>
@@ -853,7 +876,7 @@ html.lg #tfSeg button.on{border-color:#f3d27a!important;color:#f8e7ae!important;
   <div style="display:flex;gap:8px;margin-top:14px"><button value="save" id="jSave" style="flex:1;background:var(--gold);color:#0b0d12;font-weight:800;border:0">Simpan</button><button value="del" id="jDel">Buang</button><button value="cancel">Batal</button></div>
 </form></dialog>
 
-<nav class="bnav"><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
+<nav class="bnav"><button id="navRingkas"><span class="ic"><svg class="ico"><use href="#i-bolt"/></svg></span>Ringkas</button><button id="navDash" class="on"><span class="ic"><svg class="ico"><use href="#i-dash"/></svg></span>Dashboard</button><button id="navDesk"><span class="ic"><svg class="ico"><use href="#i-scope"/></svg></span>Desk</button><button id="navLog"><span class="ic"><svg class="ico"><use href="#i-book"/></svg></span><span>Log Signal<span id="logBadge"></span></span></button></nav>
 
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="sz-engine.js"></script>
@@ -1490,10 +1513,10 @@ function chipGroup(id,key){$(id).onclick=e=>{const b=e.target.closest('button');
 chipGroup('fRes','res');chipGroup('fTf','tf');chipGroup('fSym','sym');chipGroup('fD1','d1');
 let unseen=store.get('unseen',0);
 function setBadge(){$('logBadge').innerHTML=unseen>0?`<span class="badge">${unseen}</span>`:'';}
-function showView(v){if(v==='simple')v='desk';if(!/^(dash|desk|log)$/.test(v))v='dash';['Dash','Desk','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';
+function showView(v){if(v==='simple')v='desk';if(!/^(ringkas|dash|desk|log)$/.test(v))v='ringkas';document.body.classList.toggle('rkOn',v==='ringkas');['Ringkas','Dash','Desk','Log'].forEach(n=>{$('view'+n).hidden=v!==n.toLowerCase();$('nav'+n).classList.toggle('on',v===n.toLowerCase());});$('viewSimple').hidden=v!=='desk';
   store.set('view',v);
-  if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='desk'){openDesk();renderSimple();loadTools();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
-$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navDesk').onclick=()=>showView('desk');
+  if(v==='log'){unseen=0;store.set('unseen',0);setBadge();renderLog();}else if(v==='desk'){openDesk();renderSimple();loadTools();}else if(v==='ringkas'){rkTick();}else{setTimeout(sizeAll,30);}window.scrollTo(0,0);}
+$('navRingkas').onclick=()=>showView('ringkas');$('navDash').onclick=()=>showView('dash');$('navLog').onclick=()=>showView('log');$('navDesk').onclick=()=>showView('desk');
 $('logCsv').onclick=()=>{const rows=logRows();const h='Simbol,TF,Arah,Masa masuk,Entry,SL,TP,Hasil,R,Masa tamat,Harga tamat,Sokongan,Ambil,Lot,Untung/Rugi,Nota';
   const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=rows.map(x=>[x.symN,x.tf,x.d>0?'BUY':'SELL',fT(x.t+(TFS[x.tf]||0)),fx(x.entry),fx(x.sl),fx(x.tp),x.res.toUpperCase(),x.r!=null&&x.res!=='run'?x.r.toFixed(2):'',x.exitT?fT(x.exitT+(TFS[x.tf]||0)):'',x.exit!=null?fx(x.exit):'',(x.tags||[]).join(' / '),x.j?'YA':'',x.j&&x.j.lot!=null?x.j.lot:'',x.j&&x.j.pl!=null?x.j.pl:'',x.j?x.j.note:''].map(esc).join(','));
@@ -2612,7 +2635,49 @@ try{$('viewSimple').before($('viewDesk'));}catch(e){}
 // v48.4: kad boleh lipat (tertutup secara asal, ingat pilihan)
 document.querySelectorAll('.card.fold').forEach(c=>{const k='fold_'+c.dataset.fold,o=store.get(k,false);c.classList.toggle('folded',!o);
   c.querySelector('.ttl').addEventListener('click',e=>{if(e.target.closest('button,select,input,a'))return;const f=c.classList.toggle('folded');store.set(k,!f);});});
-{const v=store.get('view','dash');if(v!=='dash')setTimeout(()=>showView(v),50);}
+// ---------- v54.2: TAB RINGKAS. Kad sentiasa tentang signal XAUUSD M5; chart ikut butang TF. Paparan sahaja.
+let rkC=null,rkS=null,rkKey='',rkPl=[],rkPk='';
+function rkSet(id,h){const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
+function rkDraw(p){const el=$('rkChart');if(!rkC){if(!el.clientWidth)return;rkC=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'rgba(0,0,0,0)'},textColor:'#aab1c2',fontSize:11},grid:{vertLines:{visible:false},horzLines:{color:'rgba(148,163,184,.06)'}},
+    timeScale:{timeVisible:true,secondsVisible:false,rightOffset:6,borderColor:'#252b38',tickMarkFormatter:chart.options().timeScale.tickMarkFormatter},rightPriceScale:{borderColor:'#252b38'},crosshair:{mode:0},localization:{timeFormatter:t=>fT(t)}});
+    rkS=rkC.addCandlestickSeries({upColor:'#2aa58f',downColor:'#e0525c',borderVisible:false,wickUpColor:'#2aa58f',wickDownColor:'#e0525c',
+      autoscaleInfoProvider:o=>{const r=o();if(r&&r.priceRange&&rkPl.v){const q=r.priceRange,h=q.maxValue-q.minValue;rkPl.v.forEach(v=>{if(v>q.maxValue&&v-q.maxValue<h*1.2)q.maxValue=v;if(v<q.minValue&&q.minValue-v<h*1.2)q.minValue=v;});}return r;}});
+    try{new ResizeObserver(()=>{if(el.clientWidth)rkC.applyOptions({width:el.clientWidth,height:el.clientHeight});}).observe(el);}catch(e){}}
+  const ok=R&&all.length&&barsTf===tf&&barsSym===sym;el.classList.toggle('ld',!ok);if(!ok)return;
+  const z=all[all.length-1],k=[sym,tf,all.length,all[0].t,z.t].join(),baru=!rkKey.startsWith(sym+','+tf+',');
+  if(k!==rkKey){rkKey=k;rkS.applyOptions({priceFormat:cs.options().priceFormat});rkS.setData(all.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c})));if(baru){const n=all.length,w=el.clientWidth<520?48:100;rkC.priceScale('right').applyOptions({autoScale:true});rkC.timeScale().setVisibleLogicalRange({from:n-w,to:n+6});}}
+  if(cur&&cur.time>=z.t)rkS.update(cur);
+  const q=scLv(),L=p?[['Entry',p.entry,'#d4af37'],['SL',p.sl,'#ef4444'],['TP',p.tp,'#22c55e']]:q?[['PDH',q.ph,'#8b95a9'],['PDL',q.pl,'#8b95a9']]:[],pk=k+JSON.stringify(L);
+  if(pk!==rkPk){rkPk=pk;rkPl.forEach(x=>rkS.removePriceLine(x));rkPl=L.map(([t,v,c])=>rkS.createPriceLine({price:v,color:c,lineWidth:1,lineStyle:t==='Entry'?0:2,axisLabelVisible:true,title:t}));rkPl.v=p?L.map(x=>x[1]):null;
+    const m=tf==='M5'&&isGold()?R.marks.filter(x=>x.type==='buy'||x.type==='sell').slice(-1):[];rkS.setMarkers(m.filter(x=>x.t>=all[0].t).map(x=>({time:x.t,position:x.type==='buy'?'belowBar':'aboveBar',color:x.type==='buy'?'#22c55e':'#ef4444',shape:x.type==='buy'?'arrowUp':'arrowDown'})));}
+  rkSet('rkCt','Chart '+tf);rkSet('rkLg',p?'Entry · SL · TP':q?'PDH / PDL = tertinggi / terendah semalam':'');}
+function rkTick(){if($('viewRingkas').hidden||document.hidden)return;
+  const r=tf==='M5'?R:mtfData.M5&&mtfData.M5.r,gold=isGold(),p=gold&&r&&!r.arah?r.pos:null,px=live??pxE()??(R?R.C[R.C.length-1]:null),pip=pipOf(sym);
+  if(px!=null)$('rkPx').textContent=fx(px);{const c=$('chg');if($('rkChg').textContent!==c.textContent)$('rkChg').textContent=c.textContent;$('rkChg').className=c.className;}
+  const op=(live==null||Date.now()-lastTickAt>120000)?mktOpenAt():0;let h='';
+  if(!gold)h=`<div class="rkb mut">ARAH SAHAJA</div><div class="rks">Signal hanya untuk <b>XAUUSD</b>. Pada ${symName()}, guna butang TF untuk lihat arah.</div>`;
+  else if(!r)h='<div class="rkb mut">Memuatkan…</div>';
+  else if(p&&px!=null){const N=jNodes(p),e=N[1].x,x=jPos(N,p.dir,px),pp=(px-p.entry)*p.dir/pip,key=p.t+'|'+p.entry,hit=liveHit&&liveHit.key===key?liveHit.type:(px-p.tp)*p.dir>=0?'tp':(px-p.sl)*p.dir<=0?'sl':'',sr=dotNow(p,r);
+    h=`<div class="rkb"><span class="${p.dir>0?'bull':'bear'}">${p.dir>0?'BUY':'SELL'}</span><span class="pill n">${KU(p.tags)?'★ KUAT':'BIASA'}</span><span class="hpp ${pp>=0?'bull':'bear'}">${sgP(pp)} pip</span></div>
+     <div class="hj"><div class="hjt" style="--e:${e}%"><i class="hjf ${x>=e?'up':'dn'}" style="left:${Math.min(x,e).toFixed(1)}%;width:${Math.abs(x-e).toFixed(1)}%"></i>${N.map((n,i)=>`<i class="hjk ${i===0?'r':i>1?'g':''}" style="left:${n.x}%"></i>`).join('')}<i class="hjd" style="left:${x.toFixed(1)}%"></i></div>
+     ${N.map((n,i)=>`<div class="hjn${i===0?' a':i===2?' z':''}" style="left:${n.x}%">${n.n}<b class="${i===0?'bear':i>1?'bull':''}">${fx(n.v)}</b>${i===1?ago(p.t+TFS.M5):Math.round(Math.abs(n.v-p.entry)/pip)+' pip'}</div>`).join('')}</div>
+     <div class="rkw">${hit==='tp'?'✅ <b>TP kena.</b> Trade selesai bila candle tutup.':hit==='sl'?'❌ <b>SL kena.</b> Trade selesai bila candle tutup.':sr==='sudah bertukar'?'⚠️ Arah M15 <b>sudah bertukar</b>. Tunggu tanda keluar.':'Arah M15 masih searah. Keluar awal kalau arah M15 bertukar.'}</div>`;}
+  else if(op>nowS())h=`<div class="rkb mut">PASARAN TUTUP</div><div class="rks">Buka semula <b>${fMYT(op)}</b>.</div>`;
+  else{const Z=zmState(r,'M5'),z=Z.z;
+    if(!z)h='<div class="rkb gold">TUNGGU</div><div class="rks">Data arah M15 dan H1 belum cukup.</div>';
+    else{const up=z.v.filter(x=>x>0).length,ar=v=>v.map(x=>`<i class="${x>0?'bull':'bear'}">${x>0?'▲':'▼'}</i>`).join(''),dn=Z.go>0?'BUY':'SELL',lv=Z.L.map(x=>`${x[0]} <b>${fx(x[1])}</b>`).join(' atau ');
+      h=`<div class="rkb gold">TUNGGU</div><div class="rks">${Z.go?`Hanya cari <b class="${Z.go>0?'bull':'bear'}">${dn}</b>. ${Z.n} daripada 6 tanda searah.`:!Z.d?'M15 dan H1 <b>belum sepakat</b>. 3 tanda naik, 3 turun.':Z.n>=5?`${Z.n} daripada 6 tanda searah, tetapi harga masih di sebelah lain MA50 M15.`:`Arah <b>belum jelas</b>. ${up} tanda naik, ${6-up} turun.`}</div>
+       <div class="rkv"><div>H1<span class="sp"></span>${ar(z.v.slice(0,3))}</div><div>M15<span class="sp"></span>${ar(z.v.slice(3))}</div></div>
+       <div class="rkw">${r.last&&r.last.news?'Signal baru disekat kerana berita besar.':!Z.go&&Z.d&&Z.n>=5?'Tunggu candle M15 tutup melepasi <b>MA50 M15</b>.':!Z.go?'Tunggu sekurang-kurangnya <b>5 daripada 6</b> tanda searah.':Z.n===6&&lv?`Tunggu candle M5 tutup ${Z.go>0?'atas':'bawah'} ${lv}.`:Z.ada?'Signal hari ini sudah keluar. Tunggu peluang seterusnya.':'Tunggu candle M5 yang kuat, 3 petang hingga 2 pagi.'}</div>`;}}
+  rkSet('rkMain',h);$('rkCard').style.borderColor=p?(p.dir>0?'rgba(34,197,94,.5)':'rgba(239,68,68,.5)'):'';
+  const n=nowS(),nw=gold?news.filter(e=>e.impact==='High'&&e.country==='USD'&&e.t>n-1800&&e.t<n+10800).sort((a,b)=>a.t-b.t)[0]:null,mn=nw?Math.round((nw.t-n)/60):0;$('rkNews').hidden=!nw;
+  if(nw)rkSet('rkNews',`⚠️ Berita besar USD ${mn>0?(mn<60?mn+' min lagi':Math.floor(mn/60)+' jam '+mn%60+' min lagi'):'baru keluar'} (${fH(nw.t)}). Elak masuk trade baru sekitar waktu ini.`);
+  const o=gold&&r&&!r.arah?outcomes(r).filter(x=>x.res!=='run'&&x.exit!=null).pop():null,op1=o?pipsOf(Object.assign({sym,tf:'M5'},o)):0;
+  rkSet('rkLast',o?`Signal lepas: <b class="${o.d>0?'bull':'bear'}">${o.d>0?'BUY':'SELL'}</b> ${op1>=0?'untung':'rugi'} <b class="${op1>=0?'bull':'bear'}">${sgP(op1)} pip</b> · ${ago(o.exitT||o.t)}`:'');
+  try{rkDraw(p);}catch(e){console.log('ringkas',e);}}
+setInterval(()=>{try{rkTick();}catch(e){console.log('ringkas',e);}},700);
+if(!store.get('rkMula',0)){store.set('rkMula',1);store.set('view','ringkas');}   // sekali sahaja: buka di tab Ringkas
+{const v=store.get('view','ringkas');if(v!=='dash')showView(v);}
 })();
 
 </script>
