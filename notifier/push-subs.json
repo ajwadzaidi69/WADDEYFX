@@ -1,19 +1,37 @@
 [
- {
-  "nama": "Android",
-  "endpoint": "https://fcm.googleapis.com/fcm/send/fFSXshu6jMA:APA91bHu6mVISqma9gJJtGNceXAvCVUf7JPTiaHIwhtF_ky_whJmUYL58I-0ecswysvYmYotGu51d2hEjGM7tfwvh7gyP6Qq4p04OPwkfTH2GR2IiKLDqRDFmhVoB5oNR92kWoQbbpeW",
-  "expirationTime": null,
-  "keys": {
-   "p256dh": "BMMgQrFv2D2h3FQr75S4yiTE7MPcia8xA1u0-vNDJ8egeR8Wag2HD1ozLlxv9r6JO3xM2nM42t74COjfcn70fTE",
-   "auth": "lu2kLWmUT1t1gQkY2Au55w"
+  {
+    "endpoint": "https://web.push.apple.com/QJItkjq9jwTzKjmMXj-lx-cZdSyxB1E7nMv54tAyvH8VxyXfcc6nqD1WYfZOrZKvSu20Ql6OnPQA92tG5kJzb7AxDwefS0bU5oICyuF8jqQGMv7A5OtZJxCEQEd3OKeEDD-P8EQkcJWy_buTxA4zKq2DHc9oBUBkp4yXhgBATZ8",
+    "expirationTime": null,
+    "keys": {
+      "p256dh": "BL4YgGXXP8AREp-OILWBLC5UdGBNVRAiWM38I0zrdg5noxakSpvcVTfydd4hcGv7CudFsxfOv0CEW7L3yaDpK6M",
+      "auth": "tzcovwVCURFysYJ949-XGg"
+    }
+  },
+  {
+    "nama": "iPad",
+    "endpoint": "https://web.push.apple.com/QA4prcbincklXK2NjYLP23f--t0_8nxugoTOtwqRozPfmZh6JruNkIGo2pDrJeOSEIIAlH82wLpYa_zD7uFLsOtJ5poJ5buvC-2Jbq2H2Sdy9ovnC84a_QlY2Go1sZ8W4xuo22eUWr6C0xp8RaENfmokTq_rUFVYBcnC1s5ID4s",
+    "expirationTime": null,
+    "keys": {
+      "p256dh": "BDR01o1eoYJolybY4at8vqfyAogTM6evcdJkHu6b8i_DDe1K984hOr9Twf6GfmZ2tDLMluJEP7NFLziywDmiM0I",
+      "auth": "lgqoG42korkKGMgVF-mLWw"
+    }
+  },
+  {
+    "nama": "iPhone",
+    "endpoint": "https://web.push.apple.com/QC7pVO6hohwyaQ9kCOHveHIEPQ7n739EKFBqL5atf_BuPxCEO_spGrjXk6sRN0ijM3lBJ5hySRkqhELVSj5ONdUvZwxpBccYyK_UVubnPTPV0Om8iYvpZ57sXO-cQv-CZ3lv4YuaUjQAaNcwpDqiuMc1ZRNIhlzjjL27rk51lZ4",
+    "expirationTime": null,
+    "keys": {
+      "p256dh": "BHX9FNFxScgxFpRk94fgazDayujTO44c8J5nnR9FObdFCxs3Y7uPnjKrj78BhDnf3aEfMii7DUtLw8Uoulf8zPs",
+      "auth": "xJPVoJ3gCx-ax-4C5nNv6w"
+    }
+  },
+  {
+    "nama": "Android",
+    "endpoint": "https://fcm.googleapis.com/fcm/send/fOTmABIxbJU:APA91bHJldpyboBoznaof_KVwO0jhJsSrdLHQXKq72cTqqivV3PezS5AdixM-Qxef_7MtNu6vecUURsHNq-M1vpCB7SoG7Gh8QG3pPxIxFqG_1iaWoSc__jJkCgHNlCu8V4w3NYqJ-ih",
+    "expirationTime": null,
+    "keys": {
+      "p256dh": "BGz23ejvDgg89O2nalYLTRmPhus46aNt6riBiyffttKa7uV6trzRxa5Ar3HNCWEMkuHD6LlxakoVBBhjnt0HlJk",
+      "auth": "sOQ-33tiVAaNJB0nnn-9Uw"
+    }
   }
- },
- {
-  "endpoint": "https://web.push.apple.com/QJItkjq9jwTzKjmMXj-lx-cZdSyxB1E7nMv54tAyvH8VxyXfcc6nqD1WYfZOrZKvSu20Ql6OnPQA92tG5kJzb7AxDwefS0bU5oICyuF8jqQGMv7A5OtZJxCEQEd3OKeEDD-P8EQkcJWy_buTxA4zKq2DHc9oBUBkp4yXhgBATZ8",
-  "expirationTime": null,
-  "keys": {
-   "p256dh": "BL4YgGXXP8AREp-OILWBLC5UdGBNVRAiWM38I0zrdg5noxakSpvcVTfydd4hcGv7CudFsxfOv0CEW7L3yaDpK6M",
-   "auth": "tzcovwVCURFysYJ949-XGg"
-  }
- }
 ]
