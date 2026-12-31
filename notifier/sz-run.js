@@ -15,10 +15,11 @@ const TFLIST = env('SZ_TFS', 'M5,M15,M30,H1').split(',').map(s => s.trim().toUpp
 if (env('SZ_METHOD', 'v53') !== 'custom' && !TFLIST.includes('M30')) TFLIST.splice(Math.max(0, TFLIST.indexOf('H1')), 0, 'M30');   // v50: M30 sentiasa ada
 const STATUS_TFS = TFLIST.slice();   // widget phone kekal dengan TF asal
 if (env('SZ_METHOD', 'v53') !== 'custom') TFLIST.splice(0, TFLIST.length, 'M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1');   // v53: notifikasi semua timeframe. W1 tiada: Deriv beri 53 candle sahaja, ujian menunjukkan signal palsu
-// 30 Dis 2026: telefon hanya terima Trend H4, Tembus Swing D1 dan berita. Signal TF lain kekal dalam dashboard sebagai rujukan.
-// Untuk hidupkan semula: tukar '' kepada 'semua' atau senarai TF, contoh 'M15,H1'. Symbol selain emas tiada dua kaedah itu, jadi semua TF kekal dihantar.
-const NOTI = env('SZ_NOTIFY_TFS', SYMBOL === 'frxXAUUSD' && env('SZ_METHOD', 'v53') !== 'custom' ? '' : 'semua');
-const NOTI_TF = NOTI === 'semua' ? TFLIST.slice() : NOTI.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+// v54 (31 Dis 2026): emas = signal Scalping M5 sahaja (sama dengan dashboard) dan berita. Trend H4 dan Tembus Swing D1 tidak lagi memberi signal baru;
+// hanya trade yang dibuka SEBELUM pertukaran masih dihantar notifikasi keluarnya. SZ_KAD_LAMA=true untuk hidupkan semula kedua-duanya.
+const SCM = SYMBOL === 'frxXAUUSD' && env('SZ_METHOD', 'v53') !== 'custom', MULA = 1798687425, LAMA = env('SZ_KAD_LAMA', 'false') === 'true';
+const NOTI = env('SZ_NOTIFY_TFS', SCM ? 'M5' : 'semua');
+const NOTI_TF = NOTI === 'semua' ? (SCM ? ['M5'] : TFLIST.slice()) : NOTI.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 const OFFSET = parseFloat(env('BROKER_OFFSET', '0')) || 0;
 const CFG = {
   requireZone: env('SZ_REQUIRE_ZONE', 'false') === 'true',
@@ -51,7 +52,7 @@ const METHOD_V53 = { requireZone: false, requireBBMA: false, requireHTF: false, 
 if (env('SZ_METHOD', 'v53') !== 'custom') Object.assign(CFG, METHOD_V53);
 // v53.13 (emas): M15 dan H1 = TP1 tetap, SL di swing TF besar (+3 pip, disentuh, jarak 0.5x hingga 2x TP); M5 SL $8, keras $16; semua TF tiada TP1 10 pip atau kurang. SAMA dengan slGold dalam dashboard
 const SWG = { M15: 15, H1: 25 }, SWTF = { M15: 'M30', H1: 'D1' };
-const slOf = tf => { if (SYMBOL !== 'frxXAUUSD' || env('SZ_METHOD', 'v53') === 'custom') return {}; const g = SWG[tf]; return Object.assign({ minTP: 1 }, g ? { fixTP: g, tp2Zone: false, swSL: true, slTouch: true, slMin: g * 0.5, slMax: g * 2 } : tf === 'M5' ? { fixSL: 8, hardSL: 16 } : {}); };
+const slOf = tf => { if (SCM) return tf === 'M5' ? { entrySrc: 'scm', kuat: env('SZ_KUAT', 'false') === 'true' } : {}; if (SYMBOL !== 'frxXAUUSD' || env('SZ_METHOD', 'v53') === 'custom') return {}; const g = SWG[tf]; return Object.assign({ minTP: 1 }, g ? { fixTP: g, tp2Zone: false, swSL: true, slTouch: true, slMin: g * 0.5, slMax: g * 2 } : tf === 'M5' ? { fixSL: 8, hardSL: 16 } : {}); };
 const ALERT_TPSL = env('SZ_ALERT_TPSL', 'true') === 'true';
 const ALERT_NEWS = env('SZ_ALERT_NEWS', 'true') === 'true';
 const SETUP_ALERT = env('SZ_SETUP_ALERT', 'off');   // off | re3 | lengkap | all3 | all
@@ -93,7 +94,7 @@ async function getBars(send, tf, count, now) {   // simpan dalam ingatan: TF yan
   const key = tf + '|' + count; if (BC[key]) return BC[key];
   for (let a = 0; ; a++) {
     try { return BC[key] = await getBars0(send, tf, count, now); }
-    catch (e) { if (a >= 2 || !/rate limit|tiada jawapan/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 12000)); }   // had permintaan Deriv: tunggu dan cuba lagi
+    catch (e) { if (a >= 2 || !/rate limit|tiada jawapan|server error/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 12000)); }   // had permintaan Deriv: tunggu dan cuba lagi
   }
 }
 async function getBars0(send, tf, count, now) {
@@ -114,6 +115,11 @@ async function getMa5(send, tf, now) {   // arah MA M5 (SMA 60 lawan 250): emas 
 async function getSw(send, tf, now) {   // swing TF besar untuk SL; gagal = TF itu dilangkau, bukan dikira tanpa SL
   const b = SWTF[tf]; if (!slOf(tf).swSL) return null;
   return SZ.swings(await getBars(send, b, 1600, now), TFS[b]);
+}
+async function getSc(send, tf, now, bars) {   // arah M15 + H1 untuk scalping M5; candle yang lewat sampai dilengkapkan daripada M5
+  if (!SCM || tf !== 'M5') return null;
+  const a = SZ.isiTF(await getBars(send, 'M15', 1600, now), 900, bars), b = SZ.isiTF(await getBars(send, 'H1', 1600, now), 3600, bars);
+  if (a.length < 400 || b.length < 450) throw new Error('data M15/H1 tak cukup'); return SZ.scalpCtx(a, b);
 }
 const HC = {};
 async function getHtf(send, tf, now) {   // arah EMA 5/13 TF besar, sekali sahaja setiap TF
@@ -186,7 +192,7 @@ async function main() {
   }
 
   if (String(process.env.TEST) === 'true') {
-    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Notifikasi berjaya sampai ✅ ${sym}: ${NOTI_TF.length ? NOTI_TF.join(', ') + ', ' : ''}Trend H4, Tembus Swing D1 dan berita akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
+    await sendAll(subs, { title: 'Waddey Signal Zone', body: `Notifikasi berjaya sampai ✅ ${sym}: ${SCM ? 'Signal Scalping M5' : NOTI_TF.join(', ')} dan berita akan dihantar ke sini.`, tag: 'wsz-test' }); writeState(state);
     return;
   }
 
@@ -241,24 +247,25 @@ async function main() {
   const sun = new Date(Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate() - (wd0 === 0 ? 0 : wd0))).toISOString().slice(0, 10);
   const dueWeekly = MODE === 'signal' && ((wd0 === 0 && hr0 >= 13) || (wd0 === 1 && hr0 < 6)) && state.weeklySent !== sun;
   if (MODE === 'weekly' || dueWeekly) {
-    const since = now - 7 * 86400, lines = []; let tot = { n: 0, tp: 0, sl: 0, r: 0 }, sea = { w: 0, n: 0 }, law = { w: 0, n: 0 };
-    for (const tf of TFLIST) {
+    const since = now - 7 * 86400, lines = []; let rosak = 0; let tot = { n: 0, tp: 0, sl: 0, r: 0 }, sea = { w: 0, n: 0 }, law = { w: 0, n: 0 };
+    for (const tf of SCM ? ['M5'] : TFLIST) {
       const sec = TFS[tf]; if (!sec) continue;
       try {
-        const bars = await getBars(send, tf, tf === 'M1' ? 9000 : tf === 'M5' ? 5000 : 1600, now), htf = await getHtf(send, tf, now), swT = await getSw(send, tf, now), ma5 = await getMa5(send, tf, now);
-        const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, bias: sec < 86400 ? bias : null, newsT: CFG.newsT }), bars.length);
+        const bars = await getBars(send, tf, tf === 'M1' ? 9000 : tf === 'M5' ? 5000 : 1600, now), htf = await getHtf(send, tf, now), swT = await getSw(send, tf, now), ma5 = await getMa5(send, tf, now), zmd = await getSc(send, tf, now, bars);
+        const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, zmd, bias: sec < 86400 ? bias : null, newsT: CFG.newsT }), bars.length);
         const out = []; let open = null;
         R.marks.forEach(x => { if (x.type === 'buy' || x.type === 'sell') { if (open && !open.res) { open.res = 'inv'; open.r = 0; } open = { t: x.t, d: x.type === 'buy' ? 1 : -1, e: x.price, sl: x.sl, tags: x.tags || [], res: null }; out.push(open); }
-          else if (open && !open.res) { const rk = Math.abs(open.e - open.sl); if (x.r != null) { const v = x.r * rk - SPR; open.res = v > 0 ? 'tp' : 'sl'; open.r = v / rk; open.h1 = x.type === 'tp'; } else if (x.type === 'tp') { open.res = 'tp'; open.r = CFG.rr; } else if (x.type === 'sl') { open.res = 'sl'; open.r = -1; } else if (x.type === 'be') { open.res = 'be'; open.r = 0; } else if (x.type === 'inv') { open.res = 'inv'; open.r = (R.C[x.k] - open.e) * open.d / rk; } } });
+          else if (open && !open.res) { const rk = Math.abs(open.e - open.sl); if (x.r != null) { const v = x.r * rk - SPR; open.res = v > 0 ? 'tp' : 'sl'; open.r = v / rk; open.h1 = x.type === 'tp' && !x.dot; } else if (x.type === 'tp') { open.res = 'tp'; open.r = CFG.rr; } else if (x.type === 'sl') { open.res = 'sl'; open.r = -1; } else if (x.type === 'be') { open.res = 'be'; open.r = 0; } else if (x.type === 'inv') { open.res = 'inv'; open.r = (R.C[x.k] - open.e) * open.d / rk; } } });
         const wk = out.filter(o => o.t >= since && o.res), tp = wk.filter(o => o.res === 'tp').length, sl = wk.filter(o => o.res === 'sl').length, rr = wk.reduce((a, o) => a + (o.r || 0), 0), pipW = /XAU/.test(SYMBOL) ? 0.1 : /XAG/.test(SYMBOL) ? 0.01 : /JPY/.test(SYMBOL) ? 0.01 : /^frx/.test(SYMBOL) ? 0.0001 : 1, pw = Math.round(wk.reduce((a, o) => a + (o.r || 0) * Math.abs(o.e - o.sl), 0) / pipW); tot.p = (tot.p || 0) + pw;
         const win = o => o.res === 'tp' || (o.res === 'inv' && o.r > 0);
         wk.forEach(o => { if (o.tags.includes('Searah D1')) { sea.n++; if (win(o)) sea.w++; } else if (o.tags.includes('Lawan D1')) { law.n++; if (win(o)) law.w++; } });
         tot.n += wk.length; tot.tp += tp; tot.sl += sl; tot.r += rr;
-        if (wk.length) lines.push(`${tf}: ${wk.length} signal · kena TP1 ${Math.round(wk.filter(o => o.h1).length / wk.length * 100)}% · untung ${Math.round(wk.filter(win).length / wk.length * 100)}% · ${rr >= 0 ? '+' : ''}${rr.toFixed(1)}R · ${pw >= 0 ? '+' : ''}${pw} pip`);
-      } catch (e) { console.log(tf, 'gagal:', e.message); }
+        if (wk.length) lines.push(`${tf}: ${wk.length} signal${SCM ? ` (★ ${wk.filter(o => o.tags.includes('KUAT')).length})` : ''} · kena TP ${Math.round(wk.filter(o => o.h1).length / wk.length * 100)}% · untung ${Math.round(wk.filter(win).length / wk.length * 100)}% · ${rr >= 0 ? '+' : ''}${rr.toFixed(1)}R · ${pw >= 0 ? '+' : ''}${pw} pip`);
+      } catch (e) { rosak++; console.log(tf, 'gagal:', e.message); }
     }
+    if (rosak && !lines.length) { console.log('Laporan mingguan ditangguh: data gagal diambil.'); try { ws.close(); } catch (e) {} return; }   // jangan hantar laporan kosong; larian seterusnya cuba lagi
     const pc = o => o.n ? Math.round(o.w / o.n * 100) + '%' : '—';
-    const body = lines.join('\n') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R · ${(tot.p || 0) >= 0 ? '+' : ''}${tot.p || 0} pip (untung ${tot.tp} / rugi ${tot.sl}, selepas spread)`;
+    const body = (lines.join('\n') || 'Tiada signal selesai minggu ini.') + `\nSearah D1 menang ${pc(sea)} · Lawan D1 ${pc(law)}\nJumlah: ${tot.r >= 0 ? '+' : ''}${tot.r.toFixed(1)}R · ${(tot.p || 0) >= 0 ? '+' : ''}${tot.p || 0} pip (untung ${tot.tp} / rugi ${tot.sl}, selepas spread)`;
     console.log(body);
     await sendAll(subs, { title: `📊 Laporan mingguan ${sym}`, body, tag: 'wsz-weekly' });
     if (MODE === 'signal' || dueWeekly) { state.weeklySent = sun; writeState(state); }
@@ -284,7 +291,9 @@ async function main() {
     let htf = null; try { htf = await getHtf(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil TF besar:', e.message); }
     let swT = null; try { swT = await getSw(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil swing TF besar:', e.message); continue; }
     let ma5 = null; try { ma5 = await getMa5(send, tf, now); } catch (e) { console.log(tf, 'gagal ambil arah MA M5:', e.message); continue; }
-    const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, bias: sec < 86400 ? bias : null }), 1500);
+    let zmd = null; try { zmd = await getSc(send, tf, now, bars); } catch (e) { console.log(tf, 'gagal ambil arah M15/H1:', e.message); continue; }
+    const R = SZ.compute(bars, Object.assign({}, CFG, slOf(tf), { tfSec: sec, htf, swT, ma5, zmd, bias: sec < 86400 ? bias : null }), 1500);
+    if (SCM && tf !== 'M5') { R.marks = []; R.pos = null; R.pend = null; R.blocks = []; R.funnel = []; }   // TF lain arah sahaja, sama dengan dashboard
     if (wdg) {
       const r2 = v => Math.round(v * 100) / 100, P = R.pos, Q = R.pend;
       const lastSig = R.marks.filter(m => m.type === 'buy' || m.type === 'sell').pop();
@@ -312,7 +321,7 @@ async function main() {
     const st = state.tf[tf] = state.tf[tf] || {};
     // peristiwa baru sejak candle terakhir yang disemak. GitHub selalunya jalankan workflow ~sekali sejam
     // (bukan setiap 5 minit), jadi semak semua candle sejak run lepas, maksimum 3 jam ke belakang.
-    const since = Math.max(st.lastBar || (lastT - sec * 2), lastT - 3 * 3600);
+    const since = Math.max(st.lastBar || (lastT - sec * 2), lastT - 3 * 3600, SCM ? MULA - sec : 0);
     const fresh = R.marks.filter(m => m.t > since && (['buy', 'sell', 'tp', 'tpn', 'sl', 'be', 'inv'].includes(m.type) || SZ.setupMatch(m, SETUP_ALERT)));
     st.lastBar = lastT;
     if (!noti) { console.log(tf, 'semak OK · notifikasi TF ini dimatikan'); continue; }
@@ -320,8 +329,22 @@ async function main() {
     const age = m => { const mn = Math.round((now - (m.t + sec)) / 60); return mn >= 10 ? ` · ${mn >= 60 ? Math.floor(mn / 60) + 'j' + (mn % 60 ? ' ' + (mn % 60) + 'm' : '') : mn + 'm'} lalu` : ''; };
     // gabung: setup BBMA yang searah dengan signal BUY/SELL pada candle yang sama masuk ke dalam notifikasi signal
     const endOf = m => R.marks.slice(R.marks.indexOf(m) + 1).find(x => ['tp', 'sl', 'be', 'inv', 'buy', 'sell'].includes(x.type));
-    const arah = SYMBOL === 'frxXAUUSD' && CFG.zoneTP && ['M1', 'M5', 'M30'].includes(tf) ? ' (arah sahaja)' : '';   // v53.13: rugi dalam ujian, bukan arahan masuk
+    const arah = !SCM && SYMBOL === 'frxXAUUSD' && CFG.zoneTP && ['M1', 'M5', 'M30'].includes(tf) ? ' (arah sahaja)' : '';   // v53.13: rugi dalam ujian, bukan arahan masuk
     for (const m of fresh) {
+      if (SCM) {   // scalping M5: satu notifikasi masuk, satu notifikasi keluar
+        const pp = v => Math.round(Math.abs(v - m.price) / PIP), g2 = v => `${v >= 0 ? '+' : ''}${Math.round(v / PIP)} pip`;
+        if (m.type === 'buy' || m.type === 'sell') {
+          if (endOf(m)) continue;   // sudah tamat sebelum sempat dihantar: hantar keputusan sahaja
+          const lewat = now - (m.t + sec) >= 600, law = m.tags.includes('Lawan D1');
+          await sendAll(subs, { title: `${m.type === 'buy' ? '🟢 BUY' : '🔴 SELL'} M5 ${m.star ? '★ KUAT' : 'BIASA'} @ ${fmt(m.price, ref)}${age(m)}`,
+            body: `TP ${fmt(m.tp1, ref)} (${pp(m.tp1)} pip) · SL ${fmt(m.sl, ref)} (${pp(m.sl)} pip)\nLetak TP dan SL di MT5. Keluar awal bila notifikasi arah M15 bertukar.${lewat ? '\n⚠️ Lewat: semak harga dahulu' : ''}${law ? '\n⚠️ Lawan D1' : ''}${OFFSET ? ' · harga broker' : ''}`, tag: 'wsz-M5-' + m.t });
+        } else if ((m.type === 'tp' || m.type === 'sl') && ALERT_TPSL) {
+          const sg = R.marks.slice(0, R.marks.indexOf(m)).reverse().find(x => x.type === 'buy' || x.type === 'sell'); if (!sg || sg.t + sec < MULA) continue;
+          const D = sg.type === 'buy' ? 1 : -1, nm = `${D > 0 ? 'BUY' : 'SELL'} M5`, net = ((m.exit != null ? m.exit : m.type === 'tp' ? sg.tp : sg.sl) - sg.price) * D - SPR;
+          await sendAll(subs, { title: `${m.dot ? '🔁 KELUAR' : m.type === 'tp' ? '✅ TP' : '❌ SL'} ${nm} · ${g2(net)}${age(m)}`, body: `${m.dot ? `Arah M15 bertukar @ ${fmt(m.exit, ref)}. Tutup trade ini. ` : 'Trade selesai. '}Entry ${fmt(sg.price, ref)}. Pip bersih selepas spread.`, tag: 'wsz-res-M5-' + m.t });
+        }
+        continue;
+      }
       if ((m.type === 'buy' || m.type === 'sell') && CFG.zoneTP) {
         const e = endOf(m); if (e && (e.type === 'tp' || e.type === 'sl')) continue;   // sudah tamat sebelum sempat dihantar: hantar keputusan sahaja
         const buy = m.type === 'buy', pp = v => Math.round(Math.abs(v - m.price) / PIP), near = SPR && Math.abs(m.tp1 - m.price) / m.price * 3600 < 1, law = m.tags.includes('Lawan D1');
@@ -381,6 +404,7 @@ async function main() {
         state.sw = { t: end }; writeState(state);
         for (const x of r.trades) {
           const nm = x.d > 0 ? 'BUY' : 'SELL', pp = v => Math.round(Math.abs(v - x.e) / PIP);
+          if (SCM && !LAMA && x.t >= MULA) continue;
           if (x.t > dari && !x.res) await sendAll(subs, { title: `${x.d > 0 ? '🟢' : '🔴'} ${nm} Tembus Swing D1 @ ${fmt(x.e, ref)}${ago(x.t)}`, body: `TP ${fmt(x.tp, ref)} (${pp(x.tp)} pip)\nSL ${fmt(x.sl, ref)} (${pp(x.sl)} pip, keluar bila disentuh, letak di MT5)${OFFSET ? ' · harga broker' : ''}`, tag: 'wsz-sw-' + x.t });
           if (x.res && x.x > dari && ALERT_TPSL) { const g = Math.round(((x.px - x.e) * x.d - SPR) / PIP); await sendAll(subs, { title: `${x.res === 'tp' ? '✅ TP' : '❌ SL'} ${nm} Tembus Swing D1 · ${g >= 0 ? '+' : ''}${g} pip${ago(x.x)}`, body: `Entry ${fmt(x.e, ref)}. Trade selesai. Pip bersih selepas spread.`, tag: 'wsz-sw-res-' + x.t }); }
         }
@@ -397,6 +421,7 @@ async function main() {
         state.th = { t: end }; writeState(state);
         for (const x of r.trades) {
           const nm = x.d > 0 ? 'BUY' : 'SELL';
+          if (SCM && !LAMA && x.t >= MULA) continue;
           if (x.t > dari && !x.res) await sendAll(subs, { title: `${x.d > 0 ? '🟢' : '🔴'} ${nm} Trend H4 @ ${fmt(x.e, ref)}${ago(x.t)}`, body: `SL ${fmt(x.sl, ref)} (${Math.round(Math.abs(x.sl - x.e) / PIP)} pip, letak di MT5)\nTiada TP: keluar bila notifikasi dot bertukar${OFFSET ? ' · harga broker' : ''}`, tag: 'wsz-th-' + x.t });
           if (x.res && x.x > dari) { const g = Math.round(((x.px - x.e) * x.d - SPR) / PIP); await sendAll(subs, { title: `${x.res === 'sl' ? '❌ SL' : '🔁 KELUAR'} ${nm} Trend H4 · ${g >= 0 ? '+' : ''}${g} pip${ago(x.x)}`, body: x.res === 'sl' ? `Entry ${fmt(x.e, ref)}. Trade selesai.` : `Dot H4 bertukar @ ${fmt(x.px, ref)}. Tutup trade ini. Entry ${fmt(x.e, ref)}.`, tag: 'wsz-th-res-' + x.t }); }
         }
