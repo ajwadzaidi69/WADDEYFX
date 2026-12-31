@@ -1,4 +1,4 @@
-// Waddey Signal Zone: DOT dan garisan MA (rujukan sahaja, tiada kaitan dengan signal, alert atau rekod).
+// Waddey Signal Zone: DOT dan garisan MA untuk chart (signal guna kiraan yang sama dalam sz-engine.js: dotMa).
 // Dikira dari candle yang SUDAH TUTUP, jadi dot tidak hilang atau berpindah.
 // bars: [{t,o,h,l,c}] lama -> baru
 (function (g) {
@@ -8,7 +8,7 @@
     dn: 49,              // dot SELL bila %K jatuh bawah paras ini
     fast: 120,           // MA laju (SMA harga tutup)
     slow: 360,           // MA perlahan (SMA harga tutup)
-    khas: { M5: [60, 250] }   // M5 guna 60/250. Buang baris ini jika mahu 120/360 di semua timeframe
+    khas: null          // v54: semua timeframe guna 120/360, sama dengan signal
   };
   function sma(c, p) {
     const o = new Array(c.length).fill(null); let s = 0;
